@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import { devtools, subscribeWithSelector } from 'zustand/middleware';
 import StorageAdapter from '@/core/storage/StorageAdapter';
-import { supabaseService } from '@/services/SupabaseService';
+import { supabaseService } from '@/services/CloudflareSyncService';
 
 const storage = new StorageAdapter();
 
@@ -137,11 +137,13 @@ const useAppStore = create(
                 storage.get('sundayRituals'),
               ]);
 
-              // H1: dark mode — unify: stored as boolean in storage, toggle also stores boolean
-              // If legacy string value found, convert it
-              const darkModeValue = typeof darkMode === 'boolean'
-                ? darkMode
-                : darkMode === 'enabled';
+              // Check local theme preference first
+              const savedTheme = localStorage.getItem('life_theme');
+              const darkModeValue = savedTheme !== null
+                ? savedTheme === 'dark'
+                : (typeof darkMode === 'boolean'
+                  ? darkMode
+                  : darkMode === 'enabled');
 
               set({
                 tasks: tasks || [],
@@ -854,6 +856,7 @@ const useAppStore = create(
           toggleDarkMode: async () => {
             const darkMode = !get().darkMode;
             set({ darkMode });
+            localStorage.setItem('life_theme', darkMode ? 'dark' : 'light');
             // Store as boolean — initialize() reads it as boolean too
             await storage.set('darkMode', darkMode);
 
@@ -862,6 +865,11 @@ const useAppStore = create(
               document.documentElement.classList.add('dark');
             } else {
               document.documentElement.classList.remove('dark');
+            }
+
+            // Immediately sync to cloud so preference is saved in D1
+            if (get().isAuthenticated) {
+              get().syncToCloud();
             }
           },
 
@@ -1707,15 +1715,39 @@ const useAppStore = create(
 
               if (error) throw error;
 
+              // Complete wipe of user state to guarantee zero cross-user data leakage
               set({
                 isAuthenticated: false,
                 userEmail: null,
                 userId: null,
-                syncStatus: 'idle'
+                syncStatus: 'idle',
+                _realtimeSubscribed: false,
+                tasks: [],
+                expenses: [],
+                notes: [],
+                habits: [],
+                habitHistory: {},
+                meals: [],
+                callReminders: [],
+                completedCallReminders: [],
+                bucketList: [],
+                visionBoard: [],
+                journalEntries: [],
+                quotes: [],
+                streakData: {},
+                alarms: [],
+                movies: [],
+                links: [],
+                trash: [],
+                budget: null,
+                budgetAlerts: [],
+                engagementStats: {},
+                locationReminders: [],
+                sundayRituals: {}
               });
 
-              await storage.remove('userEmail');
-              await storage.remove('userId');
+              // Clear local storage & IndexedDB so next user starts 100% clean
+              await storage.clear();
             } catch (error) {
               console.error('Sign out failed:', error);
             }
@@ -1787,28 +1819,34 @@ const useAppStore = create(
               if (error) throw error;
 
               if (data) {
-                // Merge arrays by id to prevent local-only items from being lost
-                const mergedTasks = mergeById(state.tasks, data.tasks);
-                const mergedExpenses = mergeById(state.expenses, data.expenses);
-                const mergedNotes = mergeById(state.notes, data.notes);
-                const mergedHabits = mergeById(state.habits, data.habits);
-                const mergedMeals = mergeById(state.meals, data.meals);
-                const mergedCallReminders = mergeById(state.callReminders, data.callReminders);
-                const mergedCompletedCallReminders = mergeById(state.completedCallReminders, data.completedCallReminders);
-                const mergedBucketList = mergeById(state.bucketList, data.bucketList);
-                const mergedVisionBoard = mergeById(state.visionBoard, data.visionBoard);
-                const mergedJournalEntries = mergeById(state.journalEntries, data.journalEntries);
-                const mergedQuotes = mergeById(state.quotes, data.quotes);
-                const mergedAlarms = mergeById(state.alarms, data.alarms);
-                const mergedMovies = mergeById(state.movies, data.movies);
-                const mergedTrash = mergeById(state.trash, data.trash);
-                const mergedBudgetAlerts = mergeById(state.budgetAlerts, data.budgetAlerts);
-                const mergedLinks = mergeById(state.links, data.links);
-                const mergedLocationReminders = mergeById(state.locationReminders, data.locationReminders);
-                const mergedHabitHistory = { ...(state.habitHistory || {}), ...(data.habitHistory || {}) };
-                const mergedStreakData = { ...(state.streakData || {}), ...(data.streakData || {}) };
-                const mergedEngagementStats = { ...(state.engagementStats || {}), ...(data.engagementStats || {}) };
-                const mergedSundayRituals = { ...(state.sundayRituals || {}), ...(data.sundayRituals || {}) };
+                // If local state was empty (fresh session/login), adopt cloud data directly
+                // If local state has unsynced items, merge by id
+                const mergedTasks = state.tasks.length === 0 ? (data.tasks || []) : mergeById(state.tasks, data.tasks);
+                const mergedExpenses = state.expenses.length === 0 ? (data.expenses || []) : mergeById(state.expenses, data.expenses);
+                const mergedNotes = state.notes.length === 0 ? (data.notes || []) : mergeById(state.notes, data.notes);
+                const mergedHabits = state.habits.length === 0 ? (data.habits || []) : mergeById(state.habits, data.habits);
+                const mergedMeals = state.meals.length === 0 ? (data.meals || []) : mergeById(state.meals, data.meals);
+                const mergedCallReminders = state.callReminders.length === 0 ? (data.callReminders || []) : mergeById(state.callReminders, data.callReminders);
+                const mergedCompletedCallReminders = state.completedCallReminders.length === 0 ? (data.completedCallReminders || []) : mergeById(state.completedCallReminders, data.completedCallReminders);
+                const mergedBucketList = state.bucketList.length === 0 ? (data.bucketList || []) : mergeById(state.bucketList, data.bucketList);
+                const mergedVisionBoard = state.visionBoard.length === 0 ? (data.visionBoard || []) : mergeById(state.visionBoard, data.visionBoard);
+                const mergedJournalEntries = state.journalEntries.length === 0 ? (data.journalEntries || []) : mergeById(state.journalEntries, data.journalEntries);
+                const mergedQuotes = state.quotes.length === 0 ? (data.quotes || []) : mergeById(state.quotes, data.quotes);
+                const mergedAlarms = state.alarms.length === 0 ? (data.alarms || []) : mergeById(state.alarms, data.alarms);
+                const mergedMovies = state.movies.length === 0 ? (data.movies || []) : mergeById(state.movies, data.movies);
+                const mergedTrash = state.trash.length === 0 ? (data.trash || []) : mergeById(state.trash, data.trash);
+                const mergedBudgetAlerts = state.budgetAlerts.length === 0 ? (data.budgetAlerts || []) : mergeById(state.budgetAlerts, data.budgetAlerts);
+                const mergedLinks = state.links.length === 0 ? (data.links || []) : mergeById(state.links, data.links);
+                const mergedLocationReminders = state.locationReminders.length === 0 ? (data.locationReminders || []) : mergeById(state.locationReminders, data.locationReminders);
+                const mergedHabitHistory = { ...(data.habitHistory || {}), ...(state.habitHistory || {}) };
+                const mergedStreakData = { ...(data.streakData || {}), ...(state.streakData || {}) };
+                const mergedEngagementStats = { ...(data.engagementStats || {}), ...(state.engagementStats || {}) };
+                const mergedSundayRituals = { ...(data.sundayRituals || {}), ...(state.sundayRituals || {}) };
+
+                const savedTheme = localStorage.getItem('life_theme');
+                const finalDarkMode = savedTheme !== null
+                  ? (savedTheme === 'dark')
+                  : (data.darkMode !== undefined ? data.darkMode : state.darkMode);
 
                 set({
                   tasks: mergedTasks,
@@ -1829,7 +1867,7 @@ const useAppStore = create(
                   trash: mergedTrash,
                   budget: data.budget !== undefined ? data.budget : state.budget,
                   budgetAlerts: mergedBudgetAlerts,
-                  darkMode: data.darkMode !== undefined ? data.darkMode : state.darkMode,
+                  darkMode: finalDarkMode,
                   links: mergedLinks,
                   engagementStats: mergedEngagementStats,
                   locationReminders: mergedLocationReminders,
@@ -1839,6 +1877,12 @@ const useAppStore = create(
                   syncStatus: 'success',
                   lastSyncTime: new Date().toISOString()
                 });
+
+                if (finalDarkMode) {
+                  document.documentElement.classList.add('dark');
+                } else {
+                  document.documentElement.classList.remove('dark');
+                }
 
                 // Persist merged data to local storage
                 await storage.setBatch({
@@ -1860,12 +1904,14 @@ const useAppStore = create(
                   trash: mergedTrash,
                   budget: data.budget !== undefined ? data.budget : state.budget,
                   budgetAlerts: mergedBudgetAlerts,
-                  darkMode: data.darkMode !== undefined ? data.darkMode : state.darkMode,
+                  darkMode: finalDarkMode,
                   links: mergedLinks,
                   engagementStats: mergedEngagementStats,
                   locationReminders: mergedLocationReminders,
                   sundayRituals: mergedSundayRituals
                 });
+              } else {
+                set({ syncStatus: 'success' });
               }
             } catch (error) {
               console.error('Pull from cloud failed:', error);
@@ -1879,8 +1925,12 @@ const useAppStore = create(
 
             try {
               supabaseService.subscribeToChanges(state.userId, (data) => {
-                // Merge cloud changes with local state using id-based merge
                 const currentState = get();
+                const savedTheme = localStorage.getItem('life_theme');
+                const finalDarkMode = savedTheme !== null
+                  ? (savedTheme === 'dark')
+                  : (data.darkMode !== undefined ? data.darkMode : currentState.darkMode);
+
                 set({
                   tasks: mergeById(currentState.tasks, data.tasks),
                   expenses: mergeById(currentState.expenses, data.expenses),
@@ -1900,12 +1950,18 @@ const useAppStore = create(
                   trash: mergeById(currentState.trash, data.trash),
                   budget: data.budget !== undefined ? data.budget : currentState.budget,
                   budgetAlerts: mergeById(currentState.budgetAlerts, data.budgetAlerts),
-                  darkMode: data.darkMode !== undefined ? data.darkMode : currentState.darkMode,
+                  darkMode: finalDarkMode,
                   links: mergeById(currentState.links, data.links),
                   engagementStats: { ...(currentState.engagementStats || {}), ...(data.engagementStats || {}) },
                   locationReminders: mergeById(currentState.locationReminders, data.locationReminders),
                   sundayRituals: { ...(currentState.sundayRituals || {}), ...(data.sundayRituals || {}) }
                 });
+
+                if (finalDarkMode) {
+                  document.documentElement.classList.add('dark');
+                } else {
+                  document.documentElement.classList.remove('dark');
+                }
               });
 
               set({ _realtimeSubscribed: true });

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabaseService } from '../../services/SupabaseService';
+import { cloudflareSyncService as supabaseService } from '../../services/CloudflareSyncService';
 import '@/styles/fonts.css';
 
 export default function AuthModal({ onSuccess, onClose }) {

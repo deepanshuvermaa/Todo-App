@@ -2,13 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import VoiceButton from '@/shared/components/VoiceButton';
 import NaturalLanguageParser from './NaturalLanguageParser';
+import { Plus, ArrowRight, CornerDownLeft, Sparkles, Clock, MapPin, Tag } from 'lucide-react';
 
 const TaskInput = ({ onAddTask }) => {
   const [taskText, setTaskText] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [parsedTask, setParsedTask] = useState(null);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [showQuickAdd, setShowQuickAdd] = useState(false);
   const inputRef = useRef(null);
 
   // Parse input as user types
@@ -16,21 +15,17 @@ const TaskInput = ({ onAddTask }) => {
     if (taskText.trim()) {
       const parsed = NaturalLanguageParser.parse(taskText);
       setParsedTask(parsed);
-      setShowSuggestions(parsed.suggestions.length > 0);
     } else {
       setParsedTask(null);
-      setShowSuggestions(false);
     }
   }, [taskText]);
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!taskText.trim()) return;
+    if (e) e.preventDefault();
+    if (!taskText.trim() || isAdding) return;
 
     setIsAdding(true);
 
-    // Use parsed task data if available
     const taskData = parsedTask ? {
       text: parsedTask.text,
       time: parsedTask.time,
@@ -45,231 +40,99 @@ const TaskInput = ({ onAddTask }) => {
     await onAddTask(taskData);
     setTaskText('');
     setParsedTask(null);
-    setShowSuggestions(false);
     setIsAdding(false);
   };
 
   const handleVoiceResult = (transcript) => {
     setTaskText(transcript);
-  };
-
-  const handleQuickSuggestion = (suggestion) => {
-    setTaskText(suggestion);
-    setShowQuickAdd(false);
     inputRef.current?.focus();
   };
 
-  const applySuggestion = (suggestion, option) => {
-    let newText = taskText;
-    switch (suggestion.type) {
-      case 'time':
-        newText += ` at ${option}`;
-        break;
-      case 'date':
-        if (option === 'Today') newText += ' today';
-        else if (option === 'Tomorrow') newText += ' tomorrow';
-        else newText += ' this week';
-        break;
-      case 'priority':
-        if (option === 'High Priority') newText += ' urgent';
-        break;
-    }
-    setTaskText(newText);
-    setShowSuggestions(false);
-  };
-
   return (
-    <div className="task-input-container">
-      <form onSubmit={handleSubmit} className="task-input-form mt-4">
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <input
-              ref={inputRef}
-              type="text"
-              value={taskText}
-              onChange={(e) => setTaskText(e.target.value)}
-              placeholder="Try: 'Call John tomorrow at 2pm' or 'Buy groceries urgent'"
-              className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              disabled={isAdding}
-            />
-            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-              <VoiceButton
-                onResult={handleVoiceResult}
-                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors text-blue-500"
-                title="Voice Input"
-              />
-            </div>
+    <div className="w-full">
+      <form onSubmit={handleSubmit} className="relative">
+        <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-[#0E1017] border border-gray-200/80 dark:border-gray-800/80 rounded-2xl shadow-sm focus-within:border-indigo-500/60 focus-within:ring-2 focus-within:ring-indigo-500/10 transition-all duration-200">
+          <div className="pl-3 text-gray-400 dark:text-gray-500 shrink-0">
+            <Plus size={18} />
           </div>
-          <motion.button
-            type="submit"
-            disabled={!taskText.trim() || isAdding}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className={`px-6 py-3 rounded-lg font-medium transition-colors ${
-              taskText.trim() && !isAdding
-                ? 'bg-blue-500 hover:bg-blue-600 text-white'
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-            }`}
-          >
-            {isAdding ? (
-              <span className="flex items-center gap-2">
-                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  />
-                </svg>
-                Adding...
-              </span>
-            ) : (
-              'Add Task'
-            )}
-          </motion.button>
-        </div>
 
-        {/* Natural Language Preview */}
-        <AnimatePresence>
-          {parsedTask && taskText.trim() && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Smart Parse Preview:</span>
-                <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-300 rounded-full">
-                  {Math.round(parsedTask.confidence * 100)}% confident
-                </span>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
-                <div>
-                  <span className="font-medium text-gray-600 dark:text-gray-400">Task:</span>
-                  <p className="text-gray-800 dark:text-gray-200">{parsedTask.text}</p>
-                </div>
-                {parsedTask.date !== new Date().toISOString().split('T')[0] && (
-                  <div>
-                    <span className="font-medium text-gray-600 dark:text-gray-400">Date:</span>
-                    <p className="text-gray-800 dark:text-gray-200">{parsedTask.date}</p>
-                  </div>
-                )}
-                {parsedTask.time && (
-                  <div>
-                    <span className="font-medium text-gray-600 dark:text-gray-400">Time:</span>
-                    <p className="text-gray-800 dark:text-gray-200">{parsedTask.time}</p>
-                  </div>
-                )}
-                {parsedTask.priority !== 'medium' && (
-                  <div>
-                    <span className="font-medium text-gray-600 dark:text-gray-400">Priority:</span>
-                    <p className={`capitalize ${
-                      parsedTask.priority === 'high' ? 'text-red-600 dark:text-red-400' :
-                      parsedTask.priority === 'low' ? 'text-green-600 dark:text-green-400' :
-                      'text-gray-800 dark:text-gray-200'
-                    }`}>{parsedTask.priority}</p>
-                  </div>
-                )}
-                {parsedTask.location && (
-                  <div>
-                    <span className="font-medium text-gray-600 dark:text-gray-400">Location:</span>
-                    <p className="text-gray-800 dark:text-gray-200">{parsedTask.location}</p>
-                  </div>
-                )}
-                {parsedTask.tags.length > 0 && (
-                  <div>
-                    <span className="font-medium text-gray-600 dark:text-gray-400">Tags:</span>
-                    <p className="text-gray-800 dark:text-gray-200">{parsedTask.tags.map(tag => `#${tag}`).join(' ')}</p>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          <input
+            ref={inputRef}
+            type="text"
+            value={taskText}
+            onChange={(e) => setTaskText(e.target.value)}
+            placeholder="Add task... (try 'Call Sarah at 3pm !high #work')"
+            className="flex-1 min-w-0 bg-transparent py-2.5 px-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
+            disabled={isAdding}
+          />
 
-        {/* Smart Suggestions */}
-        <AnimatePresence>
-          {showSuggestions && parsedTask?.suggestions.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="mt-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800"
-            >
-              {parsedTask.suggestions.map((suggestion, idx) => (
-                <div key={idx} className="mb-2 last:mb-0">
-                  <span className="text-sm font-medium text-yellow-700 dark:text-yellow-300 mr-2">
-                    {suggestion.text}
-                  </span>
-                  <div className="flex gap-1 mt-1">
-                    {suggestion.options.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => applySuggestion(suggestion, option)}
-                        className="px-2 py-1 text-xs bg-yellow-100 hover:bg-yellow-200 dark:bg-yellow-800 dark:hover:bg-yellow-700 text-yellow-700 dark:text-yellow-200 rounded transition-colors"
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+          <div className="flex items-center gap-1.5 pr-1.5 shrink-0">
+            <VoiceButton
+              onResult={handleVoiceResult}
+              className="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-800/80 rounded-xl transition"
+              title="Voice Input"
+            />
 
-        {/* Quick Add Examples */}
-        <div className="flex flex-wrap gap-2 mt-3">
-          <button
-            type="button"
-            onClick={() => setShowQuickAdd(!showQuickAdd)}
-            className="px-3 py-1 text-xs bg-purple-100 hover:bg-purple-200 dark:bg-purple-800 dark:hover:bg-purple-700 text-purple-700 dark:text-purple-200 rounded-full transition-colors"
-          >
-            {showQuickAdd ? '✕' : '💡'} Examples
-          </button>
-          {['Meeting', 'Email', 'Review', 'Call', 'Research'].map((shortcut) => (
             <button
-              key={shortcut}
-              type="button"
-              onClick={() => setTaskText(shortcut + ' ')}
-              className="px-3 py-1 text-xs bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-full transition-colors"
+              type="submit"
+              disabled={!taskText.trim() || isAdding}
+              className={`p-2 rounded-xl transition-all duration-150 flex items-center justify-center ${
+                taskText.trim() && !isAdding
+                  ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:scale-105 shadow-sm'
+                  : 'text-gray-300 dark:text-gray-700 cursor-not-allowed'
+              }`}
+              title="Press Enter to Add"
+              aria-label="Add task"
             >
-              {shortcut}
+              <CornerDownLeft size={14} />
             </button>
-          ))}
+          </div>
         </div>
 
-        {/* Quick Suggestions Dropdown */}
+        {/* Smart Inline Tokens Preview */}
         <AnimatePresence>
-          {showQuickAdd && (
+          {parsedTask && taskText.trim() && (parsedTask.time || parsedTask.priority !== 'medium' || parsedTask.tags.length > 0 || parsedTask.location) && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.15 }}
+              className="flex flex-wrap items-center gap-2 mt-2 px-3 text-[11px] text-gray-500 dark:text-gray-400"
             >
-              <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Try these examples:</div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
-                {NaturalLanguageParser.getQuickSuggestions().map((suggestion, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => handleQuickSuggestion(suggestion)}
-                    className="text-left px-2 py-1 text-xs text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-                  >
-                    "{suggestion}"
-                  </button>
-                ))}
-              </div>
+              <span className="font-semibold text-gray-400 uppercase tracking-wider text-[10px]">
+                Auto-parsed:
+              </span>
+
+              {parsedTask.time && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-medium">
+                  <Clock size={10} />
+                  <span>{parsedTask.time}</span>
+                </span>
+              )}
+
+              {parsedTask.priority !== 'medium' && (
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-md font-semibold uppercase text-[9px] ${
+                  parsedTask.priority === 'high'
+                    ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400'
+                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
+                }`}>
+                  {parsedTask.priority} priority
+                </span>
+              )}
+
+              {parsedTask.location && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+                  <MapPin size={10} />
+                  <span>{parsedTask.location}</span>
+                </span>
+              )}
+
+              {parsedTask.tags.map((tag) => (
+                <span key={tag} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+                  <Tag size={9} />
+                  <span>{tag}</span>
+                </span>
+              ))}
             </motion.div>
           )}
         </AnimatePresence>

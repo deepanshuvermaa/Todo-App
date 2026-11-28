@@ -1,66 +1,24 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
 import {
-  TaskIcon,
-  CheckIcon,
-  MoneyIcon,
-  NoteIcon,
-  HabitIcon,
-  MealIcon,
-  JournalIcon,
-  ReminderIcon,
-  DreamIcon,
-  CaloriesIcon,
-  SunnyIcon,
-  GreetingIcon,
-  DashboardIcon,
-  VoiceIcon,
-  TextExtractIcon,
-  LinkIcon,
-  HistoryIcon,
-  AboutIcon,
-  SettingsIcon,
-  MoonIcon,
-  SignOutIcon
-} from '@/components/icons/Icons';
+  LayoutDashboard, CheckSquare, DollarSign, FileText,
+  Repeat, Utensils, Bell, Film, Sun, BookOpen, Sparkles,
+  Mic, ScanText, Bookmark, Clock, Settings as SettingsIcon,
+  Shield, Moon, LogOut, X
+} from 'lucide-react';
 import SyncStatus from './SyncStatus';
 
 const Sidebar = ({ isOpen, onToggle }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Icon mapping function
-  const getIcon = (iconId) => {
-    const iconMap = {
-      'dashboard': <DashboardIcon className="w-5 h-5" />,
-      'tasks': <TaskIcon className="w-5 h-5" />,
-      'expenses': <MoneyIcon className="w-5 h-5" />,
-      'notes': <NoteIcon className="w-5 h-5" />,
-      'habits': <HabitIcon className="w-5 h-5" />,
-      'meals': <MealIcon className="w-5 h-5" />,
-      'alarms': <span className="text-lg">⏰</span>,
-      'movies': <span className="text-lg">🎬</span>,
-      'sunday-ritual': <span className="text-lg">☀️</span>,
-      'journal': <JournalIcon className="w-5 h-5" />,
-      'reminders': <ReminderIcon className="w-5 h-5" />,
-      'bucket': <DreamIcon className="w-5 h-5" />,
-      'voice': <VoiceIcon className="w-5 h-5" />,
-      'ocr': <TextExtractIcon className="w-5 h-5" />,
-      'links': <LinkIcon className="w-5 h-5" />,
-      'history': <HistoryIcon className="w-5 h-5" />,
-      'about': <AboutIcon className="w-5 h-5" />,
-      'settings': <SettingsIcon className="w-5 h-5" />
-    };
-    return iconMap[iconId] || <TaskIcon className="w-5 h-5" />;
-  };
   const {
     tasks,
     expenses,
     notes,
     habits,
-    habitHistory,
     meals,
     callReminders,
     bucketList,
@@ -71,273 +29,192 @@ const Sidebar = ({ isOpen, onToggle }) => {
     userEmail
   } = useAppStore();
 
-  const menuItems = [
+  const todayStr = new Date().toISOString().split('T')[0];
+  const pendingTasksCount = tasks.filter(t => !t.completed && t.date === todayStr).length;
+
+  const navigationSections = [
     {
-      id: 'dashboard',
-      label: 'Dashboard',
-      icon: 'dashboard',
-      path: '/',
-      count: null
+      title: 'Focus',
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/', count: null },
+        { id: 'tasks', label: 'Today', icon: CheckSquare, path: '/tasks', count: pendingTasksCount },
+        { id: 'reminders', label: 'Reminders', icon: Bell, path: '/reminders', count: callReminders.length }
+      ]
     },
     {
-      id: 'tasks',
-      label: 'Tasks',
-      icon: 'tasks',
-      path: '/tasks',
-      count: tasks.filter(t => !t.completed && t.date === new Date().toISOString().split('T')[0]).length
+      title: 'Life Systems',
+      items: [
+        { id: 'habits', label: 'Habits', icon: Repeat, path: '/habits', count: habits.length },
+        { id: 'sunday-ritual', label: 'Sunday Ritual', icon: Sun, path: '/sunday-ritual', count: null },
+        { id: 'journal', label: 'Daily Journal', icon: BookOpen, path: '/journal', count: journalEntries.length },
+        { id: 'meals', label: 'Meal Tracker', icon: Utensils, path: '/meals', count: meals.filter(m => m.date === todayStr).length }
+      ]
     },
     {
-      id: 'expenses',
-      label: 'Expenses',
-      icon: 'expenses',
-      path: '/expenses',
-      count: expenses.length
+      title: 'Vault',
+      items: [
+        { id: 'notes', label: 'Notes', icon: FileText, path: '/notes', count: notes.length },
+        { id: 'expenses', label: 'Expenses', icon: DollarSign, path: '/expenses', count: expenses.length },
+        { id: 'links', label: 'Link Manager', icon: Bookmark, path: '/links', count: null },
+        { id: 'bucket', label: 'Bucket List', icon: Sparkles, path: '/bucket', count: bucketList.filter(b => b.status !== 'completed').length }
+      ]
     },
     {
-      id: 'notes',
-      label: 'Notes',
-      icon: 'notes',
-      path: '/notes',
-      count: notes.length
-    },
-    {
-      id: 'habits',
-      label: 'Habits',
-      icon: 'habits',
-      path: '/habits',
-      count: habits.length
-    },
-    {
-      id: 'meals',
-      label: 'Meals',
-      icon: 'meals',
-      path: '/meals',
-      count: meals.filter(m => m.date === new Date().toISOString().split('T')[0]).length
-    },
-    {
-      id: 'alarms',
-      label: 'Alarms',
-      icon: 'alarms',
-      path: '/alarms',
-      count: null
-    },
-    {
-      id: 'movies',
-      label: 'Movies',
-      icon: 'movies',
-      path: '/movies',
-      count: null
-    },
-    {
-      id: 'journal',
-      label: 'Journal',
-      icon: 'journal',
-      path: '/journal',
-      count: journalEntries.length
-    },
-    {
-      id: 'reminders',
-      label: 'Reminders',
-      icon: 'reminders',
-      path: '/reminders',
-      count: callReminders.length
-    },
-    {
-      id: 'bucket',
-      label: 'Bucket List',
-      icon: 'bucket',
-      path: '/bucket',
-      count: bucketList.filter(b => b.status !== 'completed').length
-    },
-    {
-      id: 'sunday-ritual',
-      label: 'Sunday Ritual',
-      icon: 'sunday-ritual',
-      path: '/sunday-ritual',
-      count: null
-    },
-    {
-      id: 'voice',
-      label: 'Voice Commands',
-      icon: 'voice',
-      path: '/voice',
-      count: null
-    },
-    {
-      id: 'ocr',
-      label: 'Text Extract',
-      icon: 'ocr',
-      path: '/ocr',
-      count: null
-    },
-    {
-      id: 'links',
-      label: 'Link Manager',
-      icon: 'links',
-      path: '/links',
-      count: null
-    },
-    {
-      id: 'history',
-      label: 'History',
-      icon: 'history',
-      path: '/history',
-      count: null
-    },
-    {
-      id: 'about',
-      label: 'About',
-      icon: 'about',
-      path: '/about',
-      count: null
-    },
-    {
-      id: 'settings',
-      label: 'Settings',
-      icon: 'settings',
-      path: '/settings',
-      count: null
+      title: 'Tools & Settings',
+      items: [
+        { id: 'voice', label: 'Voice Commands', icon: Mic, path: '/voice', count: null },
+        { id: 'ocr', label: 'Text Extract', icon: ScanText, path: '/ocr', count: null },
+        { id: 'alarms', label: 'Alarms', icon: Clock, path: '/alarms', count: null },
+        { id: 'settings', label: 'Settings', icon: SettingsIcon, path: '/settings', count: null },
+        ...(userEmail?.toLowerCase() === 'deepanshuverma966@gmail.com' ? [{
+          id: 'admin',
+          label: 'Admin Panel',
+          icon: Shield,
+          path: '/admin',
+          count: 'Admin'
+        }] : [])
+      ]
     }
   ];
 
-  const handleNavigation = (item) => {
-    navigate(item.path);
+  const handleNavigation = (path) => {
+    navigate(path);
     if (window.innerWidth < 768) {
-      onToggle(); // Close sidebar on mobile after navigation
+      onToggle();
     }
   };
 
-  const isActive = (path) => {
-    return location.pathname === path;
-  };
+  const isActive = (path) => location.pathname === path;
 
   return (
     <>
-      {/* Mobile Overlay */}
-      <AnimatePresence mode="wait">
+      {/* Mobile Backdrop */}
+      <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
             onClick={onToggle}
-            aria-hidden="true"
-            className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 md:hidden"
           />
         )}
       </AnimatePresence>
 
-      {/* Sidebar */}
+      {/* Sidebar Panel */}
       <motion.aside
         initial={false}
         animate={{
           x: isOpen ? 0 : window.innerWidth >= 768 ? 0 : -320
         }}
-        transition={{
-          type: "tween",
-          duration: 0.3,
-          ease: "easeInOut"
-        }}
-        className="fixed md:sticky top-0 left-0 h-full md:h-screen bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 z-50 w-80 md:w-64"
-        style={{
-          willChange: 'transform'
-        }}
-        aria-label="Main navigation"
-        aria-hidden={!isOpen && window.innerWidth < 768}
+        transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+        className="fixed md:sticky top-0 left-0 h-screen bg-[#FDFDFD] dark:bg-[#0B0D12] border-r border-gray-200/70 dark:border-gray-800/80 z-50 w-72 md:w-64 flex flex-col shrink-0 select-none"
       >
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-            <div className="flex items-center justify-between">
-              <h1 className="text-xl font-bold text-blue-600 dark:text-blue-400">
-                LIFE
-              </h1>
-              <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onToggle();
-                }}
-                aria-label="Close navigation menu"
-                className="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+        {/* Header Branding */}
+        <div className="h-14 px-5 flex items-center justify-between border-b border-gray-200/50 dark:border-gray-800/60 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-indigo-600 dark:bg-indigo-500 flex items-center justify-center text-white shadow-sm font-black text-xs tracking-tighter">
+              LF
             </div>
-
+            <span className="font-bold text-sm tracking-tight text-gray-900 dark:text-white">
+              LIFE
+            </span>
+            <span className="px-1.5 py-0.5 text-[9px] font-mono font-medium rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+              PRO
+            </span>
           </div>
 
-          {/* Navigation Menu */}
-          <nav className="flex-1 overflow-y-auto p-2" aria-label="Application sections">
-            <div className="space-y-1" role="list">
-              {menuItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavigation(item)}
-                  role="listitem"
-                  aria-current={isActive(item.path) ? 'page' : undefined}
-                  aria-label={item.count !== null && item.count > 0 ? `${item.label} (${item.count})` : item.label}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-colors ${
-                    isActive(item.path)
-                      ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-3" aria-hidden="true">
-                    {getIcon(item.icon)}
-                    <span className="font-medium">{item.label}</span>
-                  </div>
-                  {item.count !== null && item.count > 0 && (
-                    <span aria-hidden="true" className={`px-2 py-1 text-xs rounded-full ${
-                      isActive(item.path)
-                        ? 'bg-blue-200 dark:bg-blue-800 text-blue-700 dark:text-blue-300'
-                        : 'bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-300'
-                    }`}>
-                      {item.count}
-                    </span>
-                  )}
-                </button>
-              ))}
+          <button
+            onClick={onToggle}
+            className="md:hidden p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {/* Grouped Navigation */}
+        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-5 scrollbar-thin">
+          {navigationSections.map((section) => (
+            <div key={section.title} className="space-y-0.5">
+              <h3 className="px-3 pb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+                {section.title}
+              </h3>
+              {section.items.map((item) => {
+                const IconComponent = item.icon;
+                const active = isActive(item.path);
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNavigation(item.path)}
+                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
+                      active
+                        ? 'bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-semibold'
+                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100/70 dark:hover:bg-gray-850/60 hover:text-gray-900 dark:hover:text-gray-200'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <IconComponent
+                        size={15}
+                        className={active ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-400 dark:text-gray-500'}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </div>
+
+                    {item.count !== null && item.count > 0 && (
+                      <span
+                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-medium font-mono ${
+                          active
+                            ? 'bg-indigo-200/60 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300'
+                            : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
-          </nav>
+          ))}
+        </nav>
 
-          {/* Footer Actions */}
-          <div className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
-            {/* User info & Logout */}
-            {userEmail && (
-              <div className="px-3 py-2 mb-2">
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{userEmail}</p>
+        {/* Profile & Dock Footer */}
+        <div className="p-3 border-t border-gray-200/50 dark:border-gray-800/60 space-y-2 shrink-0 bg-gray-50/40 dark:bg-[#0E1017]/60">
+          <SyncStatus />
+
+          {/* User pill & quick toggles */}
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <div className="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 flex items-center justify-center font-bold text-[10px] shrink-0">
+                {userEmail ? userEmail.charAt(0).toUpperCase() : 'U'}
               </div>
-            )}
-            {signOut && (
+              <p className="text-[11px] font-mono text-gray-600 dark:text-gray-400 truncate">
+                {userEmail || 'Guest'}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-0.5 shrink-0">
               <button
-                onClick={async () => {
-                  await signOut();
-                  window.location.reload();
-                }}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                onClick={toggleDarkMode}
+                title={darkMode ? 'Light mode' : 'Dark mode'}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
               >
-                <SignOutIcon className="w-5 h-5" />
-                <span>Logout</span>
+                {darkMode ? <Sun size={14} /> : <Moon size={14} />}
               </button>
-            )}
 
-            {/* Dark Mode Toggle */}
-            <button
-              onClick={toggleDarkMode}
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-pressed={darkMode}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            >
-              {darkMode ? <SunnyIcon className="w-5 h-5" aria-hidden="true" /> : <MoonIcon className="w-5 h-5" aria-hidden="true" />}
-              <span>{darkMode ? 'Light Mode' : 'Dark Mode'}</span>
-            </button>
-
-            {/* Cloud Sync Status */}
-            <SyncStatus />
+              {signOut && (
+                <button
+                  onClick={async () => {
+                    await signOut();
+                    window.location.reload();
+                  }}
+                  title="Logout"
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+                >
+                  <LogOut size={14} />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </motion.aside>

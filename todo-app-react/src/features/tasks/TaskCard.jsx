@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { haptics } from '@/utils/haptics';
+import {
+  Clock, MapPin, Timer, Folder, RotateCcw,
+  Pencil, Trash2, Check, AlertCircle
+} from 'lucide-react';
 
 const TaskCard = ({ task, onToggle, onUpdate, onDelete }) => {
-  // L1 fix: sync editText when task.text changes externally (e.g. voice command, sync)
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(task.text);
   const [showActions, setShowActions] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
-    // Keep editText in sync when not actively editing
     if (!isEditing) {
       setEditText(task.text);
     }
@@ -22,7 +25,14 @@ const TaskCard = ({ task, onToggle, onUpdate, onDelete }) => {
     setIsEditing(!isEditing);
   };
 
-  const handleDelete = () => {
+  const handleToggleClick = (e) => {
+    e.stopPropagation();
+    haptics.tick();
+    onToggle();
+  };
+
+  const handleDelete = (e) => {
+    e.stopPropagation();
     setShowDeleteConfirm(true);
   };
 
@@ -31,77 +41,80 @@ const TaskCard = ({ task, onToggle, onUpdate, onDelete }) => {
     onDelete();
   };
 
-  // F4: overdue = date is past AND task not done
   const isOverdue = task.isOverdue && !task.completed;
 
   const recurrenceLabel = () => {
     if (!task.recurrence) return null;
     const r = task.recurrence;
-    if (r === 'daily') return '↺ Daily';
-    if (r === 'weekly') return '↺ Weekly';
-    if (r === 'monthly') return '↺ Monthly';
-    if (r === 'weekdays') return '↺ Weekdays';
-    if (r === 'weekends') return '↺ Weekends';
-    if (r && typeof r === 'object') return '↺ Custom';
+    if (r === 'daily') return 'Daily';
+    if (r === 'weekly') return 'Weekly';
+    if (r === 'monthly') return 'Monthly';
+    if (r === 'weekdays') return 'Weekdays';
+    if (r === 'weekends') return 'Weekends';
+    if (r && typeof r === 'object') return 'Custom';
     return null;
   };
 
   return (
-    <motion.div
-      className={`ultra-card hover-lift p-4 relative ${
-        task.completed ? 'opacity-60' : ''
-      } ${isOverdue ? 'border-l-4 border-red-400 bg-red-50/30 dark:bg-red-900/10' : ''}`}
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.99 }}
+    <div
+      className={`group relative rounded-xl border transition-all duration-200 ${
+        task.completed
+          ? 'bg-gray-50/50 dark:bg-gray-900/20 border-gray-200/40 dark:border-gray-800/40 opacity-60'
+          : isOverdue
+          ? 'bg-red-50/20 dark:bg-red-950/10 border-red-200/60 dark:border-red-900/40 shadow-sm'
+          : 'bg-white dark:bg-[#0E1017] border-gray-200/70 dark:border-gray-800/80 shadow-sm hover:border-gray-300 dark:hover:border-gray-700/80 hover:shadow-md'
+      } p-3.5 sm:p-4`}
       onMouseEnter={() => setShowActions(true)}
       onMouseLeave={() => setShowActions(false)}
     >
-      {/* Inline delete confirm — no window.confirm() */}
+      {/* Inline delete confirmation */}
       {showDeleteConfirm && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/95 dark:bg-gray-800/95 rounded-xl">
-          <div className="text-center p-4">
-            <p className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-3">
-              Move this task to trash?
-            </p>
-            <div className="flex gap-2 justify-center">
-              <button
-                onClick={() => setShowDeleteConfirm(false)}
-                className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="px-3 py-1.5 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600"
-              >
-                Move to Trash
-              </button>
-            </div>
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/95 dark:bg-[#0E1017]/95 rounded-xl backdrop-blur-sm px-4">
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+              Delete task?
+            </span>
+            <button
+              onClick={() => setShowDeleteConfirm(false)}
+              className="px-2.5 py-1 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={confirmDelete}
+              className="px-2.5 py-1 text-xs font-medium bg-red-600 hover:bg-red-500 text-white rounded-md transition"
+            >
+              Delete
+            </button>
           </div>
         </div>
       )}
 
-      <div className="flex items-start gap-3">
-        {/* Checkbox */}
+      <div className="flex items-start gap-3.5">
+        {/* Things 3 Tactile Circular Checkbox */}
         <button
-          onClick={onToggle}
+          onClick={handleToggleClick}
           aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
-          className={`mt-1 w-5 h-5 rounded border-2 transition-colors flex-shrink-0 ${
+          className={`mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center transition-all duration-200 shrink-0 ${
             task.completed
-              ? 'bg-green-500 border-green-500'
+              ? 'bg-emerald-500 border-emerald-500 text-white scale-95 shadow-sm'
               : isOverdue
-              ? 'border-red-400 hover:border-red-600'
-              : 'border-gray-300 hover:border-blue-500'
+              ? 'border-red-400 dark:border-red-500 hover:border-red-600 hover:scale-105'
+              : 'border-gray-300 dark:border-gray-600 hover:border-indigo-500 hover:scale-105 hover:bg-indigo-50/30 dark:hover:bg-indigo-950/30'
           }`}
         >
           {task.completed && (
-            <svg className="w-3 h-3 text-white mx-auto" viewBox="0 0 20 20">
-              <path fill="currentColor" d="M0 11l2-2 5 5L18 3l2 2L7 18z" />
-            </svg>
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+            >
+              <Check size={11} strokeWidth={3} />
+            </motion.div>
           )}
         </button>
 
-        {/* Task Content */}
+        {/* Task Title & Inline Edit */}
         <div className="flex-1 min-w-0">
           {isEditing ? (
             <input
@@ -109,126 +122,132 @@ const TaskCard = ({ task, onToggle, onUpdate, onDelete }) => {
               value={editText}
               onChange={(e) => setEditText(e.target.value)}
               onBlur={handleEdit}
-              onKeyDown={(e) => { // L1: use onKeyDown instead of deprecated onKeyPress
+              onKeyDown={(e) => {
                 if (e.key === 'Enter') handleEdit();
-                if (e.key === 'Escape') { setIsEditing(false); setEditText(task.text); }
+                if (e.key === 'Escape') {
+                  setIsEditing(false);
+                  setEditText(task.text);
+                }
               }}
-              className="w-full px-2 py-1 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              className="w-full px-2 py-1 text-sm bg-gray-50 dark:bg-gray-800 border border-indigo-400 rounded-lg text-gray-900 dark:text-white focus:outline-none"
               autoFocus
-              aria-label="Edit task text"
+              aria-label="Edit task"
             />
           ) : (
-            <p className={`${task.completed ? 'line-through text-gray-400' : isOverdue ? 'text-red-700 dark:text-red-400 font-medium' : 'text-gray-800 dark:text-gray-200'}`}>
+            <p
+              onClick={() => setIsEditing(true)}
+              className={`text-sm leading-relaxed cursor-text transition-all ${
+                task.completed
+                  ? 'line-through text-gray-400 dark:text-gray-500'
+                  : isOverdue
+                  ? 'text-red-950 dark:text-red-300 font-medium'
+                  : 'text-gray-900 dark:text-gray-100 font-medium'
+              }`}
+            >
               {task.text}
             </p>
           )}
 
-          {/* Task Meta Badges */}
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            {/* F4: Overdue badge */}
+          {/* Clean Micro Badges (Zero Cartoon Emojis) */}
+          <div className="flex flex-wrap items-center gap-1.5 mt-2">
+            {/* Overdue */}
             {isOverdue && (
-              <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full font-semibold">
-                Overdue
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold bg-red-100/80 dark:bg-red-950/40 text-red-700 dark:text-red-400 rounded-md border border-red-200/50 dark:border-red-800/40">
+                <AlertCircle size={10} />
+                <span>Overdue</span>
               </span>
             )}
 
-            {/* F1: Recurring badge */}
+            {/* Recurring */}
             {recurrenceLabel() && (
-              <span className="px-2 py-0.5 text-xs bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400 rounded-full">
-                {recurrenceLabel()}
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 rounded-md border border-purple-200/40 dark:border-purple-800/40">
+                <RotateCcw size={10} />
+                <span>{recurrenceLabel()}</span>
               </span>
             )}
 
             {/* Priority */}
             {task.priority && task.priority !== 'medium' && (
-              <span className={`px-2 py-0.5 text-xs rounded-full ${
-                task.priority === 'high'
-                  ? 'bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400'
-                  : 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400'
-              }`}>
-                {task.priority === 'high' ? '🔥 High' : '🟢 Low'}
+              <span
+                className={`inline-flex items-center px-2 py-0.5 text-[10px] font-semibold rounded-md uppercase tracking-wider ${
+                  task.priority === 'high'
+                    ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/50 dark:border-rose-900/40'
+                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-900/40'
+                }`}
+              >
+                {task.priority === 'high' ? 'High' : 'Low'}
               </span>
             )}
 
             {/* Time */}
             {task.time && (
-              <span className="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full">
-                🕐 {task.time}
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded-md">
+                <Clock size={10} />
+                <span>{task.time}</span>
               </span>
             )}
 
             {/* Location */}
             {task.location && (
-              <span className="px-2 py-0.5 text-xs bg-purple-100 text-purple-700 dark:bg-purple-900/20 dark:text-purple-400 rounded-full">
-                📍 {task.location}
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded-md">
+                <MapPin size={10} />
+                <span>{task.location}</span>
               </span>
             )}
 
             {/* Duration */}
             {task.duration && (
-              <span className="px-2 py-0.5 text-xs bg-orange-100 text-orange-700 dark:bg-orange-900/20 dark:text-orange-400 rounded-full">
-                ⏱️ {task.duration}min
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded-md">
+                <Timer size={10} />
+                <span>{task.duration}m</span>
               </span>
             )}
 
             {/* Category */}
             {task.category && (
-              <span className="px-2 py-0.5 text-xs bg-indigo-100 text-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-400 rounded-full">
-                📁 {task.category}
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 rounded-md border border-indigo-200/40 dark:border-indigo-800/40">
+                <Folder size={10} />
+                <span>{task.category}</span>
               </span>
             )}
 
             {/* Tags */}
             {task.tags && task.tags.map((tag) => (
-              <span key={tag} className="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 rounded-full">
+              <span
+                key={tag}
+                className="px-1.5 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800/80 text-gray-500 dark:text-gray-400 rounded"
+              >
                 #{tag}
               </span>
             ))}
           </div>
-
-          {/* Date / completion info */}
-          <div className="flex gap-4 mt-1.5 text-xs text-gray-400">
-            {task.date !== new Date().toISOString().split('T')[0] && (
-              <span className={isOverdue ? 'text-red-500' : ''}>
-                {isOverdue ? 'Was due: ' : 'Due: '}
-                {new Date(task.date + 'T00:00:00').toLocaleDateString()}
-              </span>
-            )}
-            {task.completed && task.completedDate && (
-              <span>Done: {new Date(task.completedDate).toLocaleTimeString()}</span>
-            )}
-          </div>
         </div>
 
-        {/* Actions */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: showActions ? 1 : 0 }}
-          className="flex gap-1 flex-shrink-0"
+        {/* Hover Quick Actions */}
+        <div
+          className={`flex items-center gap-1 transition-opacity duration-150 ${
+            showActions ? 'opacity-100' : 'opacity-0 sm:opacity-0 group-hover:opacity-100'
+          }`}
         >
           <button
             onClick={() => setIsEditing(!isEditing)}
-            className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
+            className="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition"
             title="Edit task"
             aria-label="Edit task"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-            </svg>
+            <Pencil size={13} />
           </button>
           <button
             onClick={handleDelete}
-            className="p-1.5 text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-            title="Delete task (moves to trash)"
+            className="p-1.5 text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition"
+            title="Delete task"
             aria-label="Delete task"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
+            <Trash2 size={13} />
           </button>
-        </motion.div>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

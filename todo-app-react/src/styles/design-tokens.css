@@ -1,0 +1,212 @@
+/**
+ * LIFE Craft Design Tokens & Micro-Interactions
+ * Inspired by Things 3, Linear, and Apple Human Interface Guidelines
+ */
+
+:root {
+  --life-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", -system-ui, sans-serif;
+  
+  /* Studio Paper (Light Mode) */
+  --life-canvas: #F8F9FA;
+  --life-surface-1: #FFFFFF;
+  --life-surface-2: #F1F3F6;
+  --life-surface-hover: #EAECEF;
+  --life-border: rgba(0, 0, 0, 0.07);
+  --life-border-focus: rgba(94, 106, 210, 0.4);
+  --life-text-primary: #121316;
+  --life-text-secondary: #525768;
+  --life-text-muted: #8A90A2;
+  --life-accent: #5E6AD2;
+  --life-accent-subtle: rgba(94, 106, 210, 0.08);
+  --life-success: #10B981;
+  --life-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --life-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.dark {
+  /* Obsidian (Dark Mode) */
+  --life-canvas: #090A0F;
+  --life-surface-1: #0E1017;
+  --life-surface-2: #151821;
+  --life-surface-hover: #1C202B;
+  --life-border: rgba(255, 255, 255, 0.07);
+  --life-border-focus: rgba(94, 106, 210, 0.5);
+  --life-text-primary: #F1F3F9;
+  --life-text-secondary: #9BA2B4;
+  --life-text-muted: #646A7E;
+  --life-accent: #6875E5;
+  --life-accent-subtle: rgba(104, 117, 229, 0.12);
+  --life-success: #10B981;
+  --life-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --life-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+body {
+  font-family: var(--life-font);
+  background-color: var(--life-canvas);
+  color: var(--life-text-primary);
+  letter-spacing: -0.015em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Apple / Things 3 Typographic Scale ─── */
+.life-headline {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.life-subhead {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--life-text-muted);
+  letter-spacing: -0.01em;
+}
+
+/* ─── Linear Surface Card ─── */
+.life-card {
+  background: var(--life-surface-1);
+  border: 1px solid var(--life-border);
+  border-radius: 12px;
+  box-shadow: var(--life-shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.life-card:hover {
+  border-color: var(--life-border-focus);
+}
+
+/* ─── Tactile Circular Checkbox (Things 3 Mechanics) ─── */
+.life-checkbox-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--life-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.life-checkbox-btn:hover {
+  border-color: var(--life-accent);
+  background: var(--life-accent-subtle);
+  transform: scale(1.08);
+}
+
+.life-checkbox-btn.checked {
+  background: var(--life-success);
+  border-color: var(--life-success);
+  transform: scale(0.96);
+}
+
+.life-checkbox-btn.checked:hover {
+  opacity: 0.88;
+}
+
+/* ─── Task Row ─── */
+.life-task-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--life-surface-1);
+  border: 1px solid var(--life-border);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.life-task-row:hover {
+  border-color: rgba(94, 106, 210, 0.3);
+  transform: translateY(-1px);
+  box-shadow: var(--life-shadow-sm);
+}
+
+.life-task-row.completed {
+  opacity: 0.55;
+  background: var(--life-surface-2);
+}
+
+.life-task-text {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--life-text-primary);
+  transition: color 0.15s ease;
+  word-break: break-word;
+}
+
+.life-task-row.completed .life-task-text {
+  text-decoration: line-through;
+  color: var(--life-text-muted);
+}
+
+/* ─── Inline Quick Capture Bar ─── */
+.life-quick-input-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--life-surface-1);
+  border: 1px solid var(--life-border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  margin-bottom: 20px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: var(--life-shadow-sm);
+}
+
+.life-quick-input-container:focus-within {
+  border-color: var(--life-accent);
+  box-shadow: 0 0 0 3px var(--life-accent-subtle);
+}
+
+.life-quick-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--life-text-primary);
+  font-family: inherit;
+}
+
+.life-quick-input::placeholder {
+  color: var(--life-text-muted);
+  font-weight: 400;
+}
+
+/* ─── Modern Pills & Badges ─── */
+.life-tag-pill {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--life-surface-2);
+  color: var(--life-text-secondary);
+}
+
+.life-tag-pill.priority-high {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.life-tag-pill.priority-medium {
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+}
+
+.life-tag-pill.priority-low {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}

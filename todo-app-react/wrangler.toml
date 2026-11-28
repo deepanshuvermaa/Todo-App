@@ -1,0 +1,8 @@
+name = "todo-app"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "todo_db"
+database_name = "todo-db"
+database_id = "4d38d587-e6e7-412c-8abb-7af77038d60f"
