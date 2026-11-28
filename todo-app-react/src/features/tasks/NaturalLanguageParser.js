@@ -15,8 +15,9 @@ export class NaturalLanguageParser {
       { pattern: /(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})/gi, type: 'monthDay' },
 
       // Priority patterns
-      { pattern: /(urgent|important|high priority|asap|!!)/gi, type: 'highPriority' },
-      { pattern: /(low priority|later|when possible)/gi, type: 'lowPriority' },
+      { pattern: /(!high|!urgent|!p1|urgent|important|high priority|asap|!!)/gi, type: 'highPriority' },
+      { pattern: /(!low|!p3|low priority|later|when possible)/gi, type: 'lowPriority' },
+      { pattern: /(!med|!medium|!p2)/gi, type: 'mediumPriority' },
 
       // Duration patterns
       { pattern: /(for|takes?|duration)\s+(\d+)\s*(hour|hours|hr|hrs|minute|minutes|min|mins)/gi, type: 'duration' },
@@ -136,6 +137,10 @@ export class NaturalLanguageParser {
 
       case 'lowPriority':
         extracted.priority = 'low';
+        break;
+
+      case 'mediumPriority':
+        extracted.priority = 'medium';
         break;
 
       case 'duration':

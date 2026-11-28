@@ -95,7 +95,8 @@ const TaskCard = ({ task, onToggle, onUpdate, onDelete }) => {
         <button
           onClick={handleToggleClick}
           aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
-          className={`mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center transition-all duration-200 shrink-0 ${
+          style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px', maxWidth: '20px', maxHeight: '20px' }}
+          className={`mt-1 w-5 h-5 min-w-[20px] min-h-[20px] max-w-[20px] max-h-[20px] aspect-square rounded-full border flex items-center justify-center shrink-0 self-start transition-all duration-200 ${
             task.completed
               ? 'bg-emerald-500 border-emerald-500 text-white scale-95 shadow-sm'
               : isOverdue

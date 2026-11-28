@@ -210,3 +210,62 @@ body {
   background: rgba(16, 185, 129, 0.1);
   color: #10b981;
 }
+
+/* ─── Global Dark Mode Overrides (Obsidian Caliber) ─── */
+html.dark,
+html.dark body,
+html.dark .app,
+html.dark main,
+html.dark [role="main"] {
+  background-color: #090A0F !important;
+  color: #F1F3F9 !important;
+}
+
+html.dark .bg-white {
+  background-color: #0E1017 !important;
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-gray-50\/50,
+html.dark .bg-gray-50\/80,
+html.dark .bg-gray-50\/40 {
+  background-color: #090A0F !important;
+}
+
+html.dark .bg-gray-100,
+html.dark .bg-gray-100\/70 {
+  background-color: #151821 !important;
+}
+
+html.dark .border-gray-200,
+html.dark .border-gray-200\/40,
+html.dark .border-gray-200\/50,
+html.dark .border-gray-200\/60,
+html.dark .border-gray-200\/70,
+html.dark .border-gray-200\/80 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .text-gray-900 {
+  color: #F1F3F9 !important;
+}
+
+html.dark .text-gray-800 {
+  color: #E2E6F0 !important;
+}
+
+html.dark .text-gray-700 {
+  color: #C5CBD8 !important;
+}
+
+html.dark .text-gray-600 {
+  color: #9BA2B4 !important;
+}
+
+html.dark .text-gray-500 {
+  color: #7E8494 !important;
+}
+
+html.dark .text-gray-400 {
+  color: #646A7E !important;
+}
