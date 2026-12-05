@@ -49,7 +49,7 @@ class EngagementService {
         id: 'first_task',
         name: 'First Step',
         description: 'Complete your first task',
-        icon: '🎯',
+        icon: 'target',
         points: 10,
         condition: (stats) => stats.totalTasksCompleted >= 1
       },
@@ -57,7 +57,7 @@ class EngagementService {
         id: 'profile_complete',
         name: 'All Set Up',
         description: 'Complete your profile setup',
-        icon: '✅',
+        icon: 'check',
         points: 20,
         condition: (stats) => stats.profileComplete
       },
@@ -67,7 +67,7 @@ class EngagementService {
         id: 'streak_3',
         name: 'Getting Started',
         description: '3-day streak',
-        icon: '🔥',
+        icon: 'flame',
         points: 30,
         condition: (stats) => stats.dailyStreak >= 3
       },
@@ -75,7 +75,7 @@ class EngagementService {
         id: 'streak_7',
         name: 'Week Warrior',
         description: '7-day streak',
-        icon: '💪',
+        icon: 'award',
         points: 70,
         condition: (stats) => stats.dailyStreak >= 7
       },
@@ -83,7 +83,7 @@ class EngagementService {
         id: 'streak_30',
         name: 'Habit Former',
         description: '30-day streak',
-        icon: '🏆',
+        icon: 'trophy',
         points: 300,
         condition: (stats) => stats.dailyStreak >= 30
       },
@@ -91,7 +91,7 @@ class EngagementService {
         id: 'streak_100',
         name: 'Centurion',
         description: '100-day streak',
-        icon: '💎',
+        icon: 'gem',
         points: 1000,
         condition: (stats) => stats.dailyStreak >= 100
       },
@@ -101,7 +101,7 @@ class EngagementService {
         id: 'tasks_10',
         name: 'Task Master',
         description: 'Complete 10 tasks',
-        icon: '📝',
+        icon: 'file-text',
         points: 50,
         condition: (stats) => stats.totalTasksCompleted >= 10
       },
@@ -109,7 +109,7 @@ class EngagementService {
         id: 'tasks_50',
         name: 'Productivity Pro',
         description: 'Complete 50 tasks',
-        icon: '⚡',
+        icon: 'zap',
         points: 200,
         condition: (stats) => stats.totalTasksCompleted >= 50
       },
@@ -117,7 +117,7 @@ class EngagementService {
         id: 'tasks_100',
         name: 'Achievement Hunter',
         description: 'Complete 100 tasks',
-        icon: '🎖️',
+        icon: 'medal',
         points: 500,
         condition: (stats) => stats.totalTasksCompleted >= 100
       },
@@ -127,7 +127,7 @@ class EngagementService {
         id: 'voice_user',
         name: 'Voice Commander',
         description: 'Use voice commands 10 times',
-        icon: '🎤',
+        icon: 'mic',
         points: 40,
         condition: (stats) => (stats.favoriteFeatures.voice || 0) >= 10
       },
@@ -135,7 +135,7 @@ class EngagementService {
         id: 'expense_tracker',
         name: 'Money Manager',
         description: 'Track 20 expenses',
-        icon: '💰',
+        icon: 'dollar-sign',
         points: 60,
         condition: (stats) => (stats.favoriteFeatures.expenses || 0) >= 20
       },
@@ -143,7 +143,7 @@ class EngagementService {
         id: 'habit_builder',
         name: 'Habit Builder',
         description: 'Track 5 habits for a week',
-        icon: '🎯',
+        icon: 'target',
         points: 80,
         condition: (stats) => (stats.favoriteFeatures.habits || 0) >= 35
       },
@@ -151,7 +151,7 @@ class EngagementService {
         id: 'meal_logger',
         name: 'Nutrition Ninja',
         description: 'Log 30 meals',
-        icon: '🥗',
+        icon: 'utensils',
         points: 70,
         condition: (stats) => (stats.favoriteFeatures.meals || 0) >= 30
       },
@@ -161,7 +161,7 @@ class EngagementService {
         id: 'early_bird',
         name: 'Early Bird',
         description: 'Complete 5 tasks before 9 AM',
-        icon: '🌅',
+        icon: 'sunrise',
         points: 50,
         condition: (stats) => (stats.earlyTasks || 0) >= 5
       },
@@ -169,7 +169,7 @@ class EngagementService {
         id: 'night_owl',
         name: 'Night Owl',
         description: 'Complete 5 tasks after 9 PM',
-        icon: '🦉',
+        icon: 'moon',
         points: 50,
         condition: (stats) => (stats.lateTasks || 0) >= 5
       },
@@ -177,7 +177,7 @@ class EngagementService {
         id: 'weekend_warrior',
         name: 'Weekend Warrior',
         description: 'Use the app every weekend for a month',
-        icon: '🌟',
+        icon: 'star',
         points: 100,
         condition: (stats) => (stats.weekendUsage || 0) >= 8
       },
@@ -185,7 +185,7 @@ class EngagementService {
         id: 'perfect_week',
         name: 'Perfect Week',
         description: 'Complete all daily goals for 7 days',
-        icon: '⭐',
+        icon: 'award',
         points: 150,
         condition: (stats) => (stats.perfectWeeks || 0) >= 1
       }
@@ -195,32 +195,32 @@ class EngagementService {
   defineDailyChallenges() {
     const challenges = {
       monday: [
-        { id: 'monday_planning', task: 'Plan your week', points: 20, icon: '📅' },
-        { id: 'monday_goals', task: 'Set 3 goals for the week', points: 15, icon: '🎯' }
+        { id: 'monday_planning', task: 'Plan your week', points: 20, icon: 'calendar' },
+        { id: 'monday_goals', task: 'Set 3 goals for the week', points: 15, icon: 'target' }
       ],
       tuesday: [
-        { id: 'tuesday_habits', task: 'Complete all habits', points: 20, icon: '✅' },
-        { id: 'tuesday_expense', task: 'Log today\'s expenses', points: 10, icon: '💰' }
+        { id: 'tuesday_habits', task: 'Complete all habits', points: 20, icon: 'check' },
+        { id: 'tuesday_expense', task: 'Log today\'s expenses', points: 10, icon: 'dollar-sign' }
       ],
       wednesday: [
-        { id: 'wednesday_meal', task: 'Log all meals with nutrition', points: 25, icon: '🍽️' },
-        { id: 'wednesday_voice', task: 'Use voice command 3 times', points: 15, icon: '🎤' }
+        { id: 'wednesday_meal', task: 'Log all meals with nutrition', points: 25, icon: 'utensils' },
+        { id: 'wednesday_voice', task: 'Use voice command 3 times', points: 15, icon: 'mic' }
       ],
       thursday: [
-        { id: 'thursday_journal', task: 'Write in your journal', points: 20, icon: '📖' },
-        { id: 'thursday_review', task: 'Review and update tasks', points: 15, icon: '📝' }
+        { id: 'thursday_journal', task: 'Write in your journal', points: 20, icon: 'book-open' },
+        { id: 'thursday_review', task: 'Review and update tasks', points: 15, icon: 'file-text' }
       ],
       friday: [
-        { id: 'friday_complete', task: 'Complete 5 tasks', points: 25, icon: '🏁' },
-        { id: 'friday_organize', task: 'Organize notes', points: 15, icon: '📂' }
+        { id: 'friday_complete', task: 'Complete 5 tasks', points: 25, icon: 'flag' },
+        { id: 'friday_organize', task: 'Organize notes', points: 15, icon: 'folder' }
       ],
       saturday: [
-        { id: 'saturday_bucket', task: 'Add to bucket list', points: 20, icon: '🪣' },
-        { id: 'saturday_movie', task: 'Find a movie to watch', points: 10, icon: '🎬' }
+        { id: 'saturday_bucket', task: 'Add to bucket list', points: 20, icon: 'compass' },
+        { id: 'saturday_movie', task: 'Find a movie to watch', points: 10, icon: 'film' }
       ],
       sunday: [
-        { id: 'sunday_reflect', task: 'Weekly reflection', points: 25, icon: '🤔' },
-        { id: 'sunday_prepare', task: 'Prepare for next week', points: 20, icon: '🚀' }
+        { id: 'sunday_reflect', task: 'Weekly reflection', points: 25, icon: 'sparkles' },
+        { id: 'sunday_prepare', task: 'Prepare for next week', points: 20, icon: 'rocket' }
       ]
     };
 
@@ -383,29 +383,29 @@ class EngagementService {
   setupDailyReminders() {
     // Morning motivation (9 AM)
     this.scheduleNotification(9, 0, {
-      title: '🌅 Good Morning!',
-      body: 'Ready to make today productive? Check your daily challenges!',
+      title: 'Good Morning',
+      body: 'Ready to make today productive? Check your daily challenges.',
       tag: 'morning-motivation'
     });
 
     // Afternoon check-in (2 PM)
     this.scheduleNotification(14, 0, {
-      title: '☀️ Afternoon Check-in',
-      body: 'How\'s your day going? Don\'t forget to log your progress!',
+      title: 'Afternoon Check-in',
+      body: 'How is your day going? Log your progress when ready.',
       tag: 'afternoon-checkin'
     });
 
     // Evening reminder (7 PM)
     this.scheduleNotification(19, 0, {
-      title: '🌙 Evening Reminder',
-      body: 'End your day strong! Review your tasks and plan for tomorrow.',
+      title: 'Evening Reminder',
+      body: 'End your day strong. Review your tasks and plan for tomorrow.',
       tag: 'evening-reminder'
     });
 
     // Streak reminder (9 PM)
     this.scheduleNotification(21, 0, {
-      title: `🔥 Keep Your ${this.userStats.dailyStreak} Day Streak!`,
-      body: 'Don\'t break your streak! Complete at least one task.',
+      title: `Keep Your ${this.userStats.dailyStreak} Day Streak`,
+      body: 'Complete at least one task today to maintain your streak.',
       tag: 'streak-reminder'
     });
   }
@@ -434,8 +434,8 @@ class EngagementService {
     if ('Notification' in window && Notification.permission === 'granted') {
       new Notification(notification.title, {
         body: notification.body,
-        icon: '/favicon.ico',
-        badge: '/favicon.ico',
+        icon: '/pwa-192x192.png',
+        badge: '/favicon.svg',
         tag: notification.tag
       });
     }
@@ -445,7 +445,7 @@ class EngagementService {
   showAchievementNotification(achievements) {
     achievements.forEach(achievement => {
       this.showNotification({
-        title: `🏆 Achievement Unlocked!`,
+        title: `Achievement Unlocked`,
         body: `${achievement.name}: ${achievement.description} (+${achievement.points} points)`,
         tag: `achievement-${achievement.id}`
       });
@@ -455,8 +455,8 @@ class EngagementService {
   // Show level up notification
   showLevelUpNotification(level, levelsGained) {
     this.showNotification({
-      title: `🎉 Level ${level}!`,
-      body: `Congratulations! You've reached level ${level}!`,
+      title: `Level ${level}`,
+      body: `Congratulations! You've reached level ${level}.`,
       tag: 'level-up'
     });
   }
@@ -464,16 +464,16 @@ class EngagementService {
   // Show streak messages
   showStreakMessage(streak) {
     const messages = {
-      3: "🔥 3 days! You're building momentum!",
-      7: "💪 One week strong! Keep it up!",
-      14: "⚡ Two weeks! You're unstoppable!",
-      30: "🏆 One month! You're a productivity champion!",
-      100: "💎 100 days! You're a legend!"
+      3: "3 days in a row. You're building momentum.",
+      7: "One week strong. Keep it going.",
+      14: "Two weeks consistent. Unstoppable pace.",
+      30: "One month milestone reached.",
+      100: "100 days consistent. Incredible discipline."
     };
 
     if (messages[streak]) {
       this.showNotification({
-        title: `🔥 ${streak} Day Streak!`,
+        title: `${streak} Day Streak`,
         body: messages[streak],
         tag: 'streak-milestone'
       });
@@ -483,8 +483,8 @@ class EngagementService {
   // Show streak broken message
   showStreakBrokenMessage(lostStreak) {
     this.showNotification({
-      title: '😔 Streak Broken',
-      body: `You lost your ${lostStreak} day streak. Start a new one today!`,
+      title: 'Streak Reset',
+      body: `Your ${lostStreak} day streak ended. Start a fresh one today.`,
       tag: 'streak-broken'
     });
   }
@@ -493,7 +493,7 @@ class EngagementService {
   showWelcomeMessage() {
     const quote = this.getRandomQuote();
     this.showNotification({
-      title: '👋 Welcome Back!',
+      title: 'Welcome Back',
       body: quote.text,
       tag: 'welcome'
     });

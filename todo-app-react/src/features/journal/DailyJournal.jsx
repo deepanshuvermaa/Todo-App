@@ -5,6 +5,7 @@ import JournalCalendar from './JournalCalendar';
 import JournalStats from './JournalStats';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Smile, SmilePlus, Meh, Frown, AlertCircle } from 'lucide-react';
 
 const DailyJournal = () => {
   const { journalEntries, addJournalEntry, updateJournalEntry, deleteJournalEntry } = useAppStore();
@@ -303,7 +304,10 @@ const DailyJournal = () => {
                       </h3>
                       <div className="flex items-center gap-2 mt-1">
                         {entry.mood && (
-                          <span className="text-2xl">{getMoodEmoji(entry.mood)}</span>
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                            {getMoodIcon(entry.mood)}
+                            <span className="capitalize">{entry.mood}</span>
+                          </span>
                         )}
                         {entry.weather && (
                           <span className="text-sm text-gray-500">{entry.weather}</span>
@@ -366,15 +370,16 @@ const DailyJournal = () => {
   );
 };
 
-const getMoodEmoji = (mood) => {
+const getMoodIcon = (mood) => {
+  const cls = "w-4 h-4";
   const moods = {
-    amazing: '😄',
-    good: '😊',
-    okay: '😐',
-    bad: '😟',
-    terrible: '😢'
+    amazing: <SmilePlus className={cls} />,
+    good: <Smile className={cls} />,
+    okay: <Meh className={cls} />,
+    bad: <Frown className={cls} />,
+    terrible: <AlertCircle className={cls} />
   };
-  return moods[mood] || '😐';
+  return moods[mood] || <Meh className={cls} />;
 };
 
 export default DailyJournal;

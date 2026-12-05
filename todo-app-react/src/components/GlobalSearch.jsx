@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { CheckSquare, FileText, DollarSign, Flame, BookOpen, Compass, Search } from 'lucide-react';
 import useAppStore from '@/store/useAppStore';
 
 /**
@@ -32,42 +33,42 @@ const GlobalSearch = ({ isOpen, onClose, onNavigate }) => {
     // Tasks
     tasks.forEach(t => {
       if ((t.text || '').toLowerCase().includes(lower)) {
-        found.push({ type: 'task', icon: '✓', label: t.text, sub: `${t.date}${t.isOverdue ? ' • Overdue' : ''}${t.recurrence ? ' • Recurring' : ''}`, view: 'tasks', item: t });
+        found.push({ type: 'task', Icon: CheckSquare, label: t.text, sub: `${t.date}${t.isOverdue ? ' • Overdue' : ''}${t.recurrence ? ' • Recurring' : ''}`, view: 'tasks', item: t });
       }
     });
 
     // Notes
     notes.forEach(n => {
       if ((n.title || '').toLowerCase().includes(lower) || extractNoteText(n.content).toLowerCase().includes(lower)) {
-        found.push({ type: 'note', icon: '📝', label: n.title || 'Untitled Note', sub: n.folder || 'Notes', view: 'notes', item: n });
+        found.push({ type: 'note', Icon: FileText, label: n.title || 'Untitled Note', sub: n.folder || 'Notes', view: 'notes', item: n });
       }
     });
 
     // Expenses
     expenses.forEach(e => {
       if ((e.description || '').toLowerCase().includes(lower)) {
-        found.push({ type: 'expense', icon: '💰', label: e.description, sub: `${e.category} • ₹${e.amount}`, view: 'expenses', item: e });
+        found.push({ type: 'expense', Icon: DollarSign, label: e.description, sub: `${e.category} • ₹${e.amount}`, view: 'expenses', item: e });
       }
     });
 
     // Habits
     habits.forEach(h => {
       if ((h.name || '').toLowerCase().includes(lower)) {
-        found.push({ type: 'habit', icon: '🔥', label: h.name, sub: h.description || 'Habit', view: 'habits', item: h });
+        found.push({ type: 'habit', Icon: Flame, label: h.name, sub: h.description || 'Habit', view: 'habits', item: h });
       }
     });
 
     // Journal
     journalEntries.forEach(j => {
       if ((j.entry || '').toLowerCase().includes(lower) || (j.gratitude || '').toLowerCase().includes(lower)) {
-        found.push({ type: 'journal', icon: '📖', label: `Journal — ${j.date}`, sub: (j.entry || '').slice(0, 60), view: 'journal', item: j });
+        found.push({ type: 'journal', Icon: BookOpen, label: `Journal — ${j.date}`, sub: (j.entry || '').slice(0, 60), view: 'journal', item: j });
       }
     });
 
     // Bucket List
     bucketList.forEach(b => {
       if ((b.title || '').toLowerCase().includes(lower)) {
-        found.push({ type: 'bucket', icon: '🪣', label: b.title, sub: `${b.category || ''} • ${b.status}`, view: 'bucket', item: b });
+        found.push({ type: 'bucket', Icon: Compass, label: b.title, sub: `${b.category || ''} • ${b.status}`, view: 'bucket', item: b });
       }
     });
 
@@ -144,7 +145,9 @@ const GlobalSearch = ({ isOpen, onClose, onNavigate }) => {
           {/* Results */}
           {results.length > 0 ? (
             <div className="max-h-96 overflow-y-auto">
-              {results.map((result, idx) => (
+              {results.map((result, idx) => {
+                const ResultIcon = result.Icon || Search;
+                return (
                 <button
                   key={`${result.type}-${result.item.id}`}
                   onClick={() => handleSelect(result)}
@@ -154,18 +157,19 @@ const GlobalSearch = ({ isOpen, onClose, onNavigate }) => {
                       : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
                   }`}
                 >
-                  <span className="text-xl flex-shrink-0">{result.icon}</span>
+                  <ResultIcon className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-gray-900 dark:text-white truncate">{result.label}</div>
                     <div className="text-xs text-gray-500 dark:text-gray-400 truncate">{result.sub}</div>
                   </div>
                   <span className="text-xs text-gray-400 flex-shrink-0 capitalize">{result.type}</span>
                 </button>
-              ))}
+                );
+              })}
             </div>
           ) : query.trim() ? (
             <div className="py-12 text-center text-gray-400">
-              <div className="text-4xl mb-2">🔍</div>
+              <Search className="w-8 h-8 mx-auto mb-2 opacity-60" />
               <div>No results for "{query}"</div>
             </div>
           ) : (

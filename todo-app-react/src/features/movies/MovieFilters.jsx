@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SlidersHorizontal } from 'lucide-react';
 
 const MovieFilters = ({ onFiltersChange, currentFilters = {} }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -56,7 +57,10 @@ const MovieFilters = ({ onFiltersChange, currentFilters = {} }) => {
   return (
     <div className="movie-filters bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-200 dark:border-gray-700">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-semibold">🎛️ Filters</h3>
+        <h3 className="text-lg font-semibold inline-flex items-center gap-2">
+          <SlidersHorizontal className="w-4 h-4 text-indigo-500" />
+          <span>Filters</span>
+        </h3>
         <div className="flex gap-2">
           {hasActiveFilters && (
             <motion.button

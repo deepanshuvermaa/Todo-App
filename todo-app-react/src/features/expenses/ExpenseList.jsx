@@ -1,21 +1,35 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Utensils,
+  Car,
+  ShoppingBag,
+  Film,
+  Lightbulb,
+  HeartPulse,
+  BookOpen,
+  Plane,
+  Sparkles,
+  Package,
+  DollarSign
+} from 'lucide-react';
 
 const ExpenseList = ({ expenses, onEdit, onDelete }) => {
   const getCategoryIcon = (category) => {
+    const cls = "w-5 h-5 text-indigo-500";
     const icons = {
-      'Food & Dining': '🍔',
-      'Transportation': '🚗',
-      'Shopping': '🛍️',
-      'Entertainment': '🎬',
-      'Bills & Utilities': '💡',
-      'Healthcare': '🏥',
-      'Education': '📚',
-      'Travel': '✈️',
-      'Personal Care': '💅',
-      'Other': '📦'
+      'Food & Dining': <Utensils className={cls} />,
+      'Transportation': <Car className={cls} />,
+      'Shopping': <ShoppingBag className={cls} />,
+      'Entertainment': <Film className={cls} />,
+      'Bills & Utilities': <Lightbulb className={cls} />,
+      'Healthcare': <HeartPulse className={cls} />,
+      'Education': <BookOpen className={cls} />,
+      'Travel': <Plane className={cls} />,
+      'Personal Care': <Sparkles className={cls} />,
+      'Other': <Package className={cls} />
     };
-    return icons[category] || '💰';
+    return icons[category] || <DollarSign className={cls} />;
   };
 
   const getPaymentMethodColor = (method) => {

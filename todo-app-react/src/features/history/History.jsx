@@ -1,6 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import {
+  BarChart3,
+  CheckSquare,
+  Check,
+  DollarSign,
+  FileText,
+  Target,
+  Utensils,
+  Phone,
+  Trophy,
+  BookOpen,
+  Download
+} from 'lucide-react';
 import useAppStore from '@/store/useAppStore';
+
+const HISTORY_ICONS = {
+  all: BarChart3,
+  tasks: CheckSquare,
+  completed: Check,
+  expenses: DollarSign,
+  notes: FileText,
+  habits: Target,
+  meals: Utensils,
+  reminders: Phone,
+  bucket: Trophy,
+  journal: BookOpen
+};
 
 const History = () => {
   const {
@@ -20,15 +46,15 @@ const History = () => {
   const [selectedTimeframe, setSelectedTimeframe] = useState('all');
 
   const filters = [
-    { value: 'all', label: 'All Activities', icon: '📊' },
-    { value: 'tasks', label: 'Tasks', icon: '✅' },
-    { value: 'expenses', label: 'Expenses', icon: '💰' },
-    { value: 'notes', label: 'Notes', icon: '📝' },
-    { value: 'habits', label: 'Habits', icon: '🎯' },
-    { value: 'meals', label: 'Meals', icon: '🍽️' },
-    { value: 'reminders', label: 'Reminders', icon: '📞' },
-    { value: 'bucket', label: 'Bucket List', icon: '🏆' },
-    { value: 'journal', label: 'Journal', icon: '📖' }
+    { value: 'all', label: 'All Activities' },
+    { value: 'tasks', label: 'Tasks' },
+    { value: 'expenses', label: 'Expenses' },
+    { value: 'notes', label: 'Notes' },
+    { value: 'habits', label: 'Habits' },
+    { value: 'meals', label: 'Meals' },
+    { value: 'reminders', label: 'Reminders' },
+    { value: 'bucket', label: 'Bucket List' },
+    { value: 'journal', label: 'Journal' }
   ];
 
   const timeframes = [
@@ -57,7 +83,7 @@ const History = () => {
           title: `Created task: ${task.text}`,
           description: task.text,
           timestamp: task.createdAt,
-          icon: '✅',
+          iconKey: 'tasks',
           data: task
         });
       }
@@ -69,7 +95,7 @@ const History = () => {
           title: `Completed task: ${task.text}`,
           description: task.text,
           timestamp: task.completedAt,
-          icon: '✓',
+          iconKey: 'completed',
           data: task
         });
       }
@@ -85,7 +111,7 @@ const History = () => {
           title: `Added expense: ₹${expense.amount}`,
           description: `${expense.description} (${expense.category})`,
           timestamp: expense.createdAt,
-          icon: '💰',
+          iconKey: 'expenses',
           data: expense
         });
       }
@@ -101,7 +127,7 @@ const History = () => {
           title: `Created note: ${note.title}`,
           description: note.title,
           timestamp: note.createdAt,
-          icon: '📝',
+          iconKey: 'notes',
           data: note
         });
       }
@@ -113,7 +139,7 @@ const History = () => {
           title: `Updated note: ${note.title}`,
           description: note.title,
           timestamp: note.updatedAt,
-          icon: '📝',
+          iconKey: 'notes',
           data: note
         });
       }
@@ -129,7 +155,7 @@ const History = () => {
           title: `Created habit: ${habit.name}`,
           description: `${habit.name} - ${habit.frequency}`,
           timestamp: habit.createdAt,
-          icon: '🎯',
+          iconKey: 'habits',
           data: habit
         });
       }
@@ -145,7 +171,7 @@ const History = () => {
           title: `Logged ${meal.type}: ${meal.name}`,
           description: `${meal.name} - ${meal.calories} cal`,
           timestamp: meal.createdAt,
-          icon: '🍽️',
+          iconKey: 'meals',
           data: meal
         });
       }
@@ -161,7 +187,7 @@ const History = () => {
           title: `Created reminder: ${reminder.name}`,
           description: `Call ${reminder.name} - ${reminder.phone}`,
           timestamp: reminder.createdAt,
-          icon: '📞',
+          iconKey: 'reminders',
           data: reminder
         });
       }
@@ -173,7 +199,7 @@ const History = () => {
           title: `Completed call: ${reminder.name}`,
           description: `Called ${reminder.name}`,
           timestamp: reminder.completedAt,
-          icon: '✓',
+          iconKey: 'completed',
           data: reminder
         });
       }
@@ -189,7 +215,7 @@ const History = () => {
           title: `Added goal: ${item.title}`,
           description: item.title,
           timestamp: item.createdAt,
-          icon: '🏆',
+          iconKey: 'bucket',
           data: item
         });
       }
@@ -201,7 +227,7 @@ const History = () => {
           title: `Achieved goal: ${item.title}`,
           description: item.title,
           timestamp: item.completedAt,
-          icon: '🎉',
+          iconKey: 'bucket',
           data: item
         });
       }
@@ -217,7 +243,7 @@ const History = () => {
           title: `Journal entry for ${entry.date}`,
           description: entry.content?.substring(0, 100) + '...',
           timestamp: entry.updatedAt,
-          icon: '📖',
+          iconKey: 'journal',
           data: entry
         });
       }
@@ -300,8 +326,9 @@ const History = () => {
   return (
     <div className="history max-w-6xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-          📊 Activity History
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2.5">
+          <BarChart3 className="w-7 h-7 text-indigo-500" />
+          <span>Activity History</span>
         </h1>
         <p className="text-gray-600 dark:text-gray-400">
           Track your productivity and see all your activities in one place.
@@ -363,9 +390,10 @@ const History = () => {
             <div className="flex items-end">
               <button
                 onClick={exportHistory}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 inline-flex items-center gap-2"
               >
-                📤 Export
+                <Download className="w-4 h-4" />
+                <span>Export</span>
               </button>
             </div>
           </div>
@@ -387,7 +415,7 @@ const History = () => {
             <div className="p-6">
               {filteredData.length === 0 ? (
                 <div className="text-center py-8">
-                  <div className="text-6xl mb-4">📊</div>
+                  <BarChart3 className="w-12 h-12 mx-auto mb-4 text-gray-400" />
                   <h3 className="text-lg font-semibold mb-2">No activities found</h3>
                   <p className="text-gray-600 dark:text-gray-400">
                     {selectedFilter !== 'all' || selectedTimeframe !== 'all'
@@ -397,7 +425,9 @@ const History = () => {
                 </div>
               ) : (
                 <div className="space-y-4 max-h-96 overflow-y-auto">
-                  {filteredData.map((item, index) => (
+                  {filteredData.map((item, index) => {
+                    const ItemIcon = HISTORY_ICONS[item.iconKey || item.type] || BarChart3;
+                    return (
                     <motion.div
                       key={item.id}
                       initial={{ opacity: 0, y: 20 }}
@@ -405,7 +435,9 @@ const History = () => {
                       transition={{ delay: index * 0.05 }}
                       className="flex items-start gap-4 p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50"
                     >
-                      <div className="text-2xl">{item.icon}</div>
+                      <div className="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-indigo-500">
+                        <ItemIcon className="w-5 h-5" />
+                      </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium text-gray-900 dark:text-white">
                           {item.title}
@@ -422,7 +454,8 @@ const History = () => {
                         </div>
                       </div>
                     </motion.div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

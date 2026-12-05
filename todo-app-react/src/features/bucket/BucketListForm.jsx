@@ -22,15 +22,15 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
   const [resourceInput, setResourceInput] = useState('');
 
   const categories = [
-    { value: 'travel', label: 'Travel', icon: '✈️' },
-    { value: 'adventure', label: 'Adventure', icon: '🎢' },
-    { value: 'career', label: 'Career', icon: '💼' },
-    { value: 'education', label: 'Education', icon: '🎓' },
-    { value: 'fitness', label: 'Fitness', icon: '💪' },
-    { value: 'creative', label: 'Creative', icon: '🎨' },
-    { value: 'financial', label: 'Financial', icon: '💰' },
-    { value: 'personal', label: 'Personal', icon: '✨' },
-    { value: 'other', label: 'Other', icon: '🎯' }
+    { value: 'travel', label: 'Travel' },
+    { value: 'adventure', label: 'Adventure' },
+    { value: 'career', label: 'Career' },
+    { value: 'education', label: 'Education' },
+    { value: 'fitness', label: 'Fitness' },
+    { value: 'creative', label: 'Creative' },
+    { value: 'financial', label: 'Financial' },
+    { value: 'personal', label: 'Personal' },
+    { value: 'other', label: 'Other' }
   ];
 
   const priorities = [
@@ -154,7 +154,7 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
           >
             {categories.map(cat => (
               <option key={cat.value} value={cat.value}>
-                {cat.icon} {cat.label}
+                {cat.label}
               </option>
             ))}
           </select>

@@ -1,16 +1,29 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import {
+  BookOpen,
+  Flame,
+  PenLine,
+  Smile,
+  SmilePlus,
+  Meh,
+  Frown,
+  AlertCircle,
+  Heart,
+  Trophy
+} from 'lucide-react';
 
 const JournalStats = ({ stats }) => {
-  const getMoodEmoji = (mood) => {
+  const getMoodIcon = (mood) => {
+    const cls = "w-6 h-6 text-indigo-500";
     const moods = {
-      amazing: '😄',
-      good: '😊',
-      okay: '😐',
-      bad: '😟',
-      terrible: '😢'
+      amazing: <SmilePlus className={cls} />,
+      good: <Smile className={cls} />,
+      okay: <Meh className={cls} />,
+      bad: <Frown className={cls} />,
+      terrible: <AlertCircle className={cls} />
     };
-    return moods[mood] || '😐';
+    return moods[mood] || <Meh className={cls} />;
   };
 
   return (
@@ -27,7 +40,7 @@ const JournalStats = ({ stats }) => {
               {stats.totalEntries}
             </p>
           </div>
-          <span className="text-2xl">📖</span>
+          <BookOpen className="w-5 h-5 text-indigo-500" />
         </div>
       </motion.div>
 
@@ -43,7 +56,7 @@ const JournalStats = ({ stats }) => {
               {stats.currentStreak}
             </p>
           </div>
-          <span className="text-2xl">🔥</span>
+          <Flame className="w-5 h-5 text-orange-500" />
         </div>
       </motion.div>
 
@@ -59,7 +72,7 @@ const JournalStats = ({ stats }) => {
               {stats.avgWords}
             </p>
           </div>
-          <span className="text-2xl">📝</span>
+          <PenLine className="w-5 h-5 text-blue-500" />
         </div>
       </motion.div>
 
@@ -75,7 +88,7 @@ const JournalStats = ({ stats }) => {
               {stats.dominantMood}
             </p>
           </div>
-          <span className="text-2xl">{getMoodEmoji(stats.dominantMood)}</span>
+          {getMoodIcon(stats.dominantMood)}
         </div>
       </motion.div>
 
@@ -91,7 +104,7 @@ const JournalStats = ({ stats }) => {
               {stats.gratitudeItems}
             </p>
           </div>
-          <span className="text-2xl">🙏</span>
+          <Heart className="w-5 h-5 text-rose-500" />
         </div>
       </motion.div>
 
@@ -107,7 +120,7 @@ const JournalStats = ({ stats }) => {
               {Math.round((stats.totalEntries / 30) * 100)}%
             </p>
           </div>
-          <span className="text-2xl">🏆</span>
+          <Trophy className="w-5 h-5 text-emerald-500" />
         </div>
       </motion.div>
     </div>

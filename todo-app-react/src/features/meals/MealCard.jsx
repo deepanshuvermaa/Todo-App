@@ -1,15 +1,17 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Sunrise, Sun, Moon, Coffee, Utensils } from 'lucide-react';
 
 const MealCard = ({ meal, onEdit, onDelete, onDuplicate }) => {
   const getMealIcon = (type) => {
+    const cls = "w-6 h-6 text-indigo-500";
     const icons = {
-      breakfast: '🍳',
-      lunch: '🥗',
-      dinner: '🍽️',
-      snack: '🍿'
+      breakfast: <Sunrise className={cls} />,
+      lunch: <Sun className={cls} />,
+      dinner: <Moon className={cls} />,
+      snack: <Coffee className={cls} />
     };
-    return icons[type] || '🍴';
+    return icons[type] || <Utensils className={cls} />;
   };
 
   const getNutritionColor = (value, type) => {

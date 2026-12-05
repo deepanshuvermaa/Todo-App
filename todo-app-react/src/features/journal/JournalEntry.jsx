@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { Heart } from 'lucide-react';
 import VoiceButton from '@/shared/components/VoiceButton';
 import {
   AmazingMoodIcon,
@@ -241,7 +242,7 @@ const JournalEntry = ({ entry, date, onSave, onDelete }) => {
         className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-200 dark:border-gray-700"
       >
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-lg">🙏</span>
+          <Heart className="w-5 h-5 text-rose-500" />
           <h3 className="text-lg font-semibold">Three Things I'm Grateful For</h3>
         </div>
         {[0, 1, 2].map(index => (

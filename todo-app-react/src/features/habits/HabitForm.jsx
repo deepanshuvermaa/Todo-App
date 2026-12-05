@@ -1,5 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import {
+  Activity,
+  Dumbbell,
+  BookOpen,
+  PenLine,
+  Brain,
+  Droplets,
+  Utensils,
+  Moon,
+  Target,
+  Pill,
+  Ban,
+  Smartphone
+} from 'lucide-react';
 
 const HabitForm = ({ habit, onSave, onCancel }) => {
   const [formData, setFormData] = useState({
@@ -14,14 +28,14 @@ const HabitForm = ({ habit, onSave, onCancel }) => {
   });
 
   const categories = [
-    { value: 'health', label: 'Health & Fitness', icon: '💪' },
-    { value: 'productivity', label: 'Productivity', icon: '📈' },
-    { value: 'learning', label: 'Learning', icon: '📚' },
-    { value: 'mindfulness', label: 'Mindfulness', icon: '🧘' },
-    { value: 'social', label: 'Social', icon: '👥' },
-    { value: 'creativity', label: 'Creativity', icon: '🎨' },
-    { value: 'finance', label: 'Finance', icon: '💰' },
-    { value: 'other', label: 'Other', icon: '⭐' }
+    { value: 'health', label: 'Health & Fitness' },
+    { value: 'productivity', label: 'Productivity' },
+    { value: 'learning', label: 'Learning' },
+    { value: 'mindfulness', label: 'Mindfulness' },
+    { value: 'social', label: 'Social' },
+    { value: 'creativity', label: 'Creativity' },
+    { value: 'finance', label: 'Finance' },
+    { value: 'other', label: 'Other' }
   ];
 
   const frequencies = [
@@ -30,7 +44,20 @@ const HabitForm = ({ habit, onSave, onCancel }) => {
     { value: 'custom', label: 'Custom' }
   ];
 
-  const habitIcons = ['🏃', '💪', '📚', '✍️', '🧘', '💧', '🥗', '😴', '🎯', '💊', '🚫', '📱'];
+  const habitIcons = [
+    { key: 'run', label: 'Cardio', Icon: Activity },
+    { key: 'fitness', label: 'Strength', Icon: Dumbbell },
+    { key: 'book', label: 'Read', Icon: BookOpen },
+    { key: 'write', label: 'Write', Icon: PenLine },
+    { key: 'mindfulness', label: 'Mindful', Icon: Brain },
+    { key: 'water', label: 'Hydrate', Icon: Droplets },
+    { key: 'meal', label: 'Nutrition', Icon: Utensils },
+    { key: 'sleep', label: 'Sleep', Icon: Moon },
+    { key: 'other', label: 'Goal', Icon: Target },
+    { key: 'pill', label: 'Health', Icon: Pill },
+    { key: 'no', label: 'Avoid', Icon: Ban },
+    { key: 'phone', label: 'Focus', Icon: Smartphone }
+  ];
   const habitColors = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#14B8A6', '#6B7280'];
 
   useEffect(() => {
@@ -99,7 +126,7 @@ const HabitForm = ({ habit, onSave, onCancel }) => {
           >
             {categories.map(cat => (
               <option key={cat.value} value={cat.value}>
-                {cat.icon} {cat.label}
+                {cat.label}
               </option>
             ))}
           </select>
@@ -168,18 +195,19 @@ const HabitForm = ({ habit, onSave, onCancel }) => {
       <div className="mt-4">
         <label className="block text-sm font-medium mb-2">Choose an Icon</label>
         <div className="flex flex-wrap gap-2">
-          {habitIcons.map(icon => (
+          {habitIcons.map(({ key, label, Icon }) => (
             <button
-              key={icon}
+              key={key}
               type="button"
-              onClick={() => setFormData({ ...formData, icon })}
-              className={`text-2xl p-2 rounded-lg border-2 transition-colors ${
-                formData.icon === icon
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-900'
-                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
+              title={label}
+              onClick={() => setFormData({ ...formData, icon: key })}
+              className={`p-2.5 rounded-lg border-2 transition-colors ${
+                formData.icon === key
+                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-900 text-blue-600 dark:text-blue-300'
+                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 text-gray-600 dark:text-gray-300'
               }`}
             >
-              {icon}
+              <Icon className="w-5 h-5" />
             </button>
           ))}
         </div>

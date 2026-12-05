@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { BellRing } from 'lucide-react';
 
 const AlarmModal = ({ alarm, onDismiss, onSnooze, formatTime }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -62,9 +63,9 @@ const AlarmModal = ({ alarm, onDismiss, onSnooze, formatTime }) => {
           <motion.div
             animate={{ rotate: [0, 10, -10, 0] }}
             transition={{ duration: 0.5, repeat: Infinity }}
-            className="text-4xl mb-2"
+            className="flex justify-center mb-2"
           >
-            ⏰
+            <BellRing size={32} className="text-white" />
           </motion.div>
           <h2 className="text-2xl font-bold">ALARM</h2>
           <div className="text-sm opacity-90">
@@ -128,8 +129,7 @@ const AlarmModal = ({ alarm, onDismiss, onSnooze, formatTime }) => {
         {/* Bottom Info */}
         <div className="bg-red-700 px-6 py-3 text-center text-sm opacity-90">
           <div className="flex items-center justify-center gap-2">
-            <span>💡</span>
-            <span>Swipe or tap to dismiss</span>
+            <span>Tap Dismiss or Snooze to silence alarm</span>
           </div>
         </div>
       </motion.div>

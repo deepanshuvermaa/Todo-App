@@ -1,110 +1,105 @@
 import React, { useState, useMemo } from 'react';
 import useAppStore from '@/store/useAppStore';
 import NoteEditor from './NoteEditor';
-import NotionStyleEditor from './NotionStyleEditor';
 import NoteCard from './NoteCard';
 import NoteSidebar from './NoteSidebar';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, LayoutGrid, List, Search, Plus, RotateCcw, Trash2, FileText } from 'lucide-react';
 
 const NotesManager = () => {
-  const { notes, addNote, updateNote, deleteNote } = useAppStore();
+  const {
+    notes,
+    trash,
+    addNote,
+    updateNote,
+    deleteNote,
+    restoreFromTrash,
+    permanentlyDelete
+  } = useAppStore();
+
   const [selectedNote, setSelectedNote] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFolder, setSelectedFolder] = useState('all');
   const [selectedTag, setSelectedTag] = useState(null);
-  const [viewMode, setViewMode] = useState('grid'); // grid or list
-  const [sortBy, setSortBy] = useState('updated'); // updated, created, title
+  const [activeView, setActiveView] = useState('all'); // all | pinned | archive | trash
+  const [viewMode, setViewMode] = useState('grid');
+  const [sortBy, setSortBy] = useState('updated');
   const [showEditor, setShowEditor] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
-  const [editorMode, setEditorMode] = useState('notion'); // 'classic' or 'notion'
   const [confirmState, setConfirmState] = useState(null);
 
-  // Extract all unique tags from notes
+  const activeNotes = useMemo(() => notes.filter((n) => !n.archived), [notes]);
+  const archivedNotes = useMemo(() => notes.filter((n) => n.archived), [notes]);
+  const pinnedNotes = useMemo(() => activeNotes.filter((n) => n.isPinned), [activeNotes]);
+  const trashedNotes = useMemo(() => trash.filter((item) => item.deletedFrom === 'notes'), [trash]);
+
   const allTags = useMemo(() => {
     const tags = new Set();
-    notes.forEach(note => {
-      if (note.tags) {
-        note.tags.forEach(tag => tags.add(tag));
+    notes.forEach((note) => {
+      if (Array.isArray(note.tags)) {
+        note.tags.forEach((tag) => tags.add(tag));
       }
     });
     return Array.from(tags).sort();
   }, [notes]);
 
-  // Extract all unique folders
   const allFolders = useMemo(() => {
-    const folders = new Set(['Personal', 'Work', 'Ideas', 'Archive']);
-    notes.forEach(note => {
+    const folders = new Set(['Personal', 'Work', 'Ideas', 'OCR Extracts', 'Voice Notes']);
+    notes.forEach((note) => {
       if (note.folder) folders.add(note.folder);
     });
     return Array.from(folders).sort();
   }, [notes]);
 
-  // Safe content extractor — handles both plain string and Notion block JSON
   const getNoteSearchText = (note) => {
-    if (!note.content) return '';
     if (typeof note.content === 'string') return note.content;
-    // Notion blocks: content is JSON array of blocks
-    try {
-      const blocks = typeof note.content === 'object' ? note.content : JSON.parse(note.content);
-      if (Array.isArray(blocks)) {
-        return blocks.map(b => b.content || '').join(' ');
-      }
-    } catch (_) { /* ignore parse errors */ }
+    if (Array.isArray(note.blocks)) return note.blocks.map((b) => b.content || '').join(' ');
     return '';
   };
 
-  // Filter and sort notes
   const filteredNotes = useMemo(() => {
-    let filtered = [...notes];
+    let source = activeNotes;
+    if (activeView === 'pinned') source = pinnedNotes;
+    else if (activeView === 'archive') source = archivedNotes;
+    else if (activeView === 'trash') source = trashedNotes;
 
-    // Search filter — safe against non-string content fields
+    let filtered = [...source];
+
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      filtered = filtered.filter(note =>
-        (note.title || '').toLowerCase().includes(q) ||
-        getNoteSearchText(note).toLowerCase().includes(q)
+      filtered = filtered.filter(
+        (note) =>
+          (note.title || '').toLowerCase().includes(q) ||
+          getNoteSearchText(note).toLowerCase().includes(q)
       );
     }
 
-    // Folder filter
-    if (selectedFolder !== 'all') {
-      filtered = filtered.filter(note => note.folder === selectedFolder);
+    if (activeView === 'all' && selectedFolder !== 'all') {
+      filtered = filtered.filter((note) => note.folder === selectedFolder);
     }
 
-    // Tag filter
-    if (selectedTag) {
-      filtered = filtered.filter(note =>
-        note.tags && note.tags.includes(selectedTag)
-      );
+    if (selectedTag && activeView !== 'trash') {
+      filtered = filtered.filter((note) => note.tags && note.tags.includes(selectedTag));
     }
 
-    // Sort
     filtered.sort((a, b) => {
-      switch (sortBy) {
-        case 'title':
-          return a.title.localeCompare(b.title);
-        case 'created':
-          return new Date(b.createdAt) - new Date(a.createdAt);
-        case 'updated':
-        default:
-          return new Date(b.updatedAt) - new Date(a.updatedAt);
-      }
+      if (sortBy === 'title') return (a.title || '').localeCompare(b.title || '');
+      if (sortBy === 'created') return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+      return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
     });
 
     return filtered;
-  }, [notes, searchQuery, selectedFolder, selectedTag, sortBy]);
+  }, [activeNotes, pinnedNotes, archivedNotes, trashedNotes, activeView, searchQuery, selectedFolder, selectedTag, sortBy]);
 
-  const handleCreateNote = (mode = 'notion') => {
+  const handleCreateNote = () => {
     setSelectedNote(null);
-    setEditorMode(mode);
     setShowEditor(true);
   };
 
   const handleEditNote = (note) => {
+    if (activeView === 'trash') return;
     setSelectedNote(note);
-    // Check if note has blocks (Notion-style) or just content (classic)
-    setEditorMode(note.blocks ? 'notion' : 'classic');
     setShowEditor(true);
   };
 
@@ -123,9 +118,9 @@ const NotesManager = () => {
 
   const handleDeleteNote = (id) => {
     setConfirmState({
-      message: 'Delete this note?',
-      detail: 'The note will be moved to trash and can be recovered.',
-      confirmLabel: 'Delete Note',
+      message: 'Move note to trash?',
+      detail: 'You can restore it anytime from the Trash view in the notes sidebar.',
+      confirmLabel: 'Move to Trash',
       danger: true,
       onConfirm: async () => {
         await deleteNote(id);
@@ -133,41 +128,42 @@ const NotesManager = () => {
           setSelectedNote(null);
           setShowEditor(false);
         }
-      },
+      }
     });
   };
 
+  const viewTitle =
+    activeView === 'pinned'
+      ? 'Pinned Notes'
+      : activeView === 'archive'
+      ? 'Archived Notes'
+      : activeView === 'trash'
+      ? 'Trash'
+      : selectedFolder === 'all'
+      ? 'All Notes'
+      : selectedFolder;
+
   return (
-    <div className="notes-manager flex flex-col md:flex-row h-[calc(100vh-7rem)] life-panel overflow-hidden">
+    <div className="notes-manager max-w-[1440px] mx-auto flex flex-col md:flex-row h-[calc(100vh-7.5rem)] life-panel overflow-hidden">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-      {/* Mobile Overlay */}
+
       {showSidebar && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
           onClick={() => setShowSidebar(false)}
         />
       )}
 
-      {/* Sidebar */}
-      <div className={`
-        fixed md:relative
-        left-0 md:left-auto
-        top-0 md:top-auto
-        h-full
-        w-80
-        z-50 md:z-auto
-        transform transition-transform duration-300
-        ${showSidebar ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
-        bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700
-      `}>
-        {/* Mobile Close Button */}
+      <div
+        className={`fixed md:relative left-0 md:left-auto top-0 md:top-auto h-full z-50 md:z-auto transform transition-transform duration-200 ${
+          showSidebar ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
         <button
           onClick={() => setShowSidebar(false)}
-          className="absolute top-4 right-4 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 md:hidden"
+          className="absolute top-3 right-3 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.08] md:hidden"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <X size={18} />
         </button>
 
         <NoteSidebar
@@ -175,130 +171,178 @@ const NotesManager = () => {
           tags={allTags}
           selectedFolder={selectedFolder}
           selectedTag={selectedTag}
+          activeView={activeView}
+          onSelectView={(v) => {
+            setActiveView(v);
+            setShowSidebar(false);
+          }}
           onFolderSelect={(folder) => {
             setSelectedFolder(folder);
-            setShowSidebar(false); // Close sidebar on mobile after selection
+            setActiveView('all');
+            setShowSidebar(false);
           }}
           onTagSelect={(tag) => {
             setSelectedTag(tag);
-            setShowSidebar(false); // Close sidebar on mobile after selection
+            setShowSidebar(false);
           }}
           notesCount={filteredNotes.length}
+          pinnedCount={pinnedNotes.length}
+          archivedCount={archivedNotes.length}
+          trashCount={trashedNotes.length}
           onCreateNote={() => {
-            handleCreateNote('notion');
-            setShowSidebar(false); // Close sidebar on mobile after creating note
+            handleCreateNote();
+            setShowSidebar(false);
           }}
         />
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-h-0">
-        {/* Header */}
-        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 md:p-4">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+      <div className="flex-1 flex flex-col min-w-0">
+        <div className="bg-white dark:bg-[#12151E] border-b border-gray-200/80 dark:border-white/[0.08] p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div className="flex items-center gap-3">
-              {/* Mobile Sidebar Toggle */}
               <button
                 onClick={() => setShowSidebar(true)}
-                className="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200"
-                aria-label="Open menu"
+                className="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                aria-label="Open folders"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
+                <Menu size={18} />
               </button>
-              <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
-                {selectedFolder === 'all' ? 'All Notes' : selectedFolder}
-                {selectedTag && ` • #${selectedTag}`}
-              </h2>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  {viewTitle}
+                  {selectedTag && <span className="text-indigo-500 text-sm font-medium">#{selectedTag}</span>}
+                </h2>
+                <div className="flex items-center gap-4 mt-1.5 -mb-1 text-xs font-medium">
+                  {[
+                    { id: 'all', label: 'Documents', count: activeNotes.length },
+                    { id: 'pinned', label: 'Pinned', count: pinnedNotes.length },
+                    { id: 'archive', label: 'Archive', count: archivedNotes.length },
+                    { id: 'trash', label: 'Trash', count: trashedNotes.length }
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveView(tab.id)}
+                      className={`pb-1.5 border-b-2 transition inline-flex items-center gap-1.5 ${
+                        activeView === tab.id
+                          ? 'border-gray-900 dark:border-white text-gray-900 dark:text-white font-semibold'
+                          : 'border-transparent text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      {tab.count > 0 && <span className="font-mono text-[10px] opacity-70">{tab.count}</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              {/* View Mode Toggle */}
-              <div className="hidden sm:flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+              <div className="inline-flex bg-gray-100 dark:bg-[#181C27] rounded-xl p-1">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-white dark:bg-gray-600' : ''}`}
+                  className={`p-1.5 rounded-lg transition ${viewMode === 'grid' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'}`}
                   title="Grid view"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                  </svg>
+                  <LayoutGrid size={15} />
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-1.5 rounded ${viewMode === 'list' ? 'bg-white dark:bg-gray-600' : ''}`}
+                  className={`p-1.5 rounded-lg transition ${viewMode === 'list' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'}`}
                   title="List view"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                  </svg>
+                  <List size={15} />
                 </button>
               </div>
 
-              {/* Sort Dropdown */}
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-2 sm:px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-200"
+                className="px-3 py-1.5 bg-gray-100 dark:bg-[#181C27] border border-gray-200/70 dark:border-white/[0.08] rounded-xl text-xs font-medium text-gray-700 dark:text-gray-200"
               >
                 <option value="updated">Last Modified</option>
                 <option value="created">Date Created</option>
                 <option value="title">Title</option>
               </select>
 
-              {/* Create Button */}
               <button
                 onClick={handleCreateNote}
-                className="btn-ultra px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-1 sm:gap-2 text-sm sm:text-base"
+                className="btn-primary inline-flex items-center gap-1.5"
               >
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                <span className="hidden sm:inline">New Note</span>
-                <span className="sm:hidden">New</span>
+                <Plus size={15} />
+                <span>New Note</span>
               </button>
             </div>
           </div>
 
-          {/* Search Bar */}
           <div className="relative">
-            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
-              placeholder="Search notes..."
+              placeholder="Search notes, code blocks, tags..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-gray-100"
+              className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 dark:bg-[#181C27] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
             />
           </div>
         </div>
 
-        {/* Notes Grid/List */}
-        <div className="flex-1 overflow-y-auto p-3 md:p-4 bg-gray-50 dark:bg-gray-900">
+        {/* Notes Feed */}
+        <div className="flex-1 overflow-y-auto p-4 bg-[#F6F7F9] dark:bg-[#0B0D12]">
           {filteredNotes.length === 0 ? (
-            <div className="text-center py-12">
-              <svg className="w-16 h-16 mx-auto mb-4 text-gray-400 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <p className="text-lg text-gray-600 dark:text-gray-300">No notes found</p>
-              <p className="text-sm mt-2 text-gray-500 dark:text-gray-400">Create your first note to get started</p>
+            <div className="text-center py-16 space-y-2">
+              <FileText size={32} className="mx-auto text-gray-400" />
+              <p className="text-base font-medium text-gray-700 dark:text-gray-300">
+                {activeView === 'trash' ? 'Trash is empty' : 'No notes found'}
+              </p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {activeView === 'trash' ? 'Deleted notes appear here.' : 'Click New Note to start writing.'}
+              </p>
+            </div>
+          ) : activeView === 'trash' ? (
+            <div className="space-y-3">
+              {filteredNotes.map((note) => (
+                <div key={note.id} className="life-panel p-4 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-base text-gray-900 dark:text-white truncate">
+                      {note.title || 'Untitled Note'}
+                    </h3>
+                    <p className="text-sm text-gray-500 truncate">{getNoteSearchText(note)}</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      onClick={() => restoreFromTrash(note.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold"
+                    >
+                      <RotateCcw size={13} />
+                      <span>Restore</span>
+                    </button>
+                    <button
+                      onClick={() => permanentlyDelete(note.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold"
+                    >
+                      <Trash2 size={13} />
+                      <span>Delete Forever</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
-            <div className={viewMode === 'grid'
-              ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3'
-              : 'space-y-3'
-            }>
+            <div
+              className={
+                viewMode === 'grid'
+                  ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
+                  : 'space-y-3'
+              }
+            >
               <AnimatePresence>
-                {filteredNotes.map((note, index) => (
+                {filteredNotes.map((note) => (
                   <motion.div
                     key={note.id}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ delay: index * 0.05 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
                   >
                     <NoteCard
                       note={note}
@@ -314,43 +358,18 @@ const NotesManager = () => {
         </div>
       </div>
 
-      {/* Editor Modal */}
+      {/* Unified Editor Modal */}
       <AnimatePresence>
         {showEditor && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-auto"
-            >
-              {editorMode === 'notion' ? (
-                <NotionStyleEditor
-                  note={selectedNote}
-                  onSave={handleSaveNote}
-                  onCancel={() => {
-                    setShowEditor(false);
-                    setSelectedNote(null);
-                  }}
-                />
-              ) : (
-                <NoteEditor
-                  note={selectedNote}
-                  folders={allFolders}
-                  onSave={handleSaveNote}
-                  onClose={() => {
-                    setShowEditor(false);
-                    setSelectedNote(null);
-                  }}
-                />
-              )}
-            </motion.div>
-          </motion.div>
+          <NoteEditor
+            note={selectedNote}
+            folders={allFolders}
+            onSave={handleSaveNote}
+            onClose={() => {
+              setShowEditor(false);
+              setSelectedNote(null);
+            }}
+          />
         )}
       </AnimatePresence>
     </div>

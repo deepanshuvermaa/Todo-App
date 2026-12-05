@@ -1,5 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Target,
+  Check,
+  Cloud,
+  Lock,
+  Zap,
+  WifiOff,
+  Star,
+  Mic,
+  ScanText,
+  BarChart3
+} from 'lucide-react';
 import StorageAdapter from '@/core/storage/StorageAdapter';
 import AuthModal from '@/features/auth/AuthModal';
 
@@ -41,12 +53,12 @@ const OnboardingWalkthrough = ({ onComplete }) => {
     {
       title: 'Welcome to LIFE',
       subtitle: 'Your Personal Productivity Hub',
-      icon: '🎯',
-      description: 'Everything you need to organize your life in one beautiful app',
+      Icon: Target,
+      description: 'Everything you need to organize your life in one workspace',
       features: [
-        { icon: '✓', text: 'Tasks & Goal Tracking' },
-        { icon: '✓', text: 'Habit Building' },
-        { icon: '✓', text: 'Smart Sync Across Devices' }
+        { Icon: Check, text: 'Tasks & Goal Tracking' },
+        { Icon: Check, text: 'Habit Building' },
+        { Icon: Check, text: 'Smart Sync Across Devices' }
       ],
       buttons: [
         { label: 'Get Started', action: () => setCurrentSlide(1), primary: true },
@@ -56,12 +68,12 @@ const OnboardingWalkthrough = ({ onComplete }) => {
     {
       title: 'Your Data, Always Synced',
       subtitle: 'Access everywhere, offline-first',
-      icon: '☁️',
-      description: 'All your data is encrypted and synced in real-time across your devices',
+      Icon: Cloud,
+      description: 'All your data is synced reliably across your devices',
       features: [
-        { icon: '🔒', text: 'End-to-end Encrypted' },
-        { icon: '⚡', text: 'Instant Cross-Device Sync' },
-        { icon: '📵', text: 'Works Offline' }
+        { Icon: Lock, text: 'User-Isolated Storage' },
+        { Icon: Zap, text: 'Instant Cross-Device Sync' },
+        { Icon: WifiOff, text: 'Works Offline' }
       ],
       buttons: [
         { label: 'Create Account', action: () => setShowAuth(true), primary: true },
@@ -71,12 +83,12 @@ const OnboardingWalkthrough = ({ onComplete }) => {
     {
       title: 'Smart Features',
       subtitle: 'Everything at your fingertips',
-      icon: '⭐',
-      description: 'Voice commands, OCR, habit tracking, and intelligent insights',
+      Icon: Star,
+      description: 'Voice commands, OCR, habit tracking, and structured insights',
       features: [
-        { icon: '🎤', text: 'Voice Commands' },
-        { icon: '📸', text: 'OCR Text Recognition' },
-        { icon: '📊', text: 'Smart Analytics' }
+        { Icon: Mic, text: 'Voice Commands' },
+        { Icon: ScanText, text: 'OCR Text Recognition' },
+        { Icon: BarChart3, text: 'Smart Analytics' }
       ],
       buttons: [
         { label: 'Start Using LIFE', action: handleSkip, primary: true }
@@ -85,6 +97,7 @@ const OnboardingWalkthrough = ({ onComplete }) => {
   ];
 
   const slide = slides[currentSlide];
+  const SlideIcon = slide.Icon;
 
   return (
     <div className="fixed inset-0 bg-gradient-to-b from-indigo-600 via-indigo-500 to-purple-600 z-50 flex items-center justify-center p-4">
@@ -100,7 +113,9 @@ const OnboardingWalkthrough = ({ onComplete }) => {
           <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden">
             {/* Header with Icon */}
             <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-12 text-center">
-              <div className="text-6xl mb-4 animate-bounce">{slide.icon}</div>
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/15 flex items-center justify-center text-white">
+                <SlideIcon className="w-8 h-8" />
+              </div>
               <h1 className="text-3xl font-bold text-white mb-2">{slide.title}</h1>
               <p className="text-indigo-100 text-lg">{slide.subtitle}</p>
             </div>
@@ -114,7 +129,9 @@ const OnboardingWalkthrough = ({ onComplete }) => {
 
               {/* Features List */}
               <div className="space-y-3">
-                {slide.features.map((feature, idx) => (
+                {slide.features.map((feature, idx) => {
+                  const FIcon = feature.Icon;
+                  return (
                   <motion.div
                     key={idx}
                     initial={{ opacity: 0, x: -20 }}
@@ -122,12 +139,13 @@ const OnboardingWalkthrough = ({ onComplete }) => {
                     transition={{ delay: idx * 0.1 }}
                     className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-slate-800 rounded-lg"
                   >
-                    <span className="text-xl">{feature.icon}</span>
+                    <FIcon className="w-4 h-4 text-indigo-500 shrink-0" />
                     <span className="text-gray-700 dark:text-gray-300 font-medium">
                       {feature.text}
                     </span>
                   </motion.div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Progress Dots */}
@@ -167,10 +185,10 @@ const OnboardingWalkthrough = ({ onComplete }) => {
               {/* Tips */}
               <div className="text-xs text-gray-500 dark:text-gray-400 text-center pt-2">
                 {currentSlide === 1 && (
-                  <p>💡 You can sign in later in Settings</p>
+                  <p>You can sign in later in Settings</p>
                 )}
                 {currentSlide === 2 && (
-                  <p>✨ All features work offline and sync automatically</p>
+                  <p>All features work offline and sync automatically</p>
                 )}
               </div>
             </div>

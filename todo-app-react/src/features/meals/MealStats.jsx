@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Flame, Dumbbell, Wheat, Droplet } from 'lucide-react';
 
 const MealStats = ({ stats }) => {
   const getCalorieColor = (calories, goal) => {
@@ -28,8 +29,8 @@ const MealStats = ({ stats }) => {
             </p>
             <p className="text-xs text-gray-500">of {stats.calorieGoal} goal</p>
           </div>
-          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg">
-            <span className="text-xl">🔥</span>
+          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg text-orange-600 dark:text-orange-400">
+            <Flame className="w-5 h-5" />
           </div>
         </div>
         <div className="mt-3 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
@@ -56,8 +57,8 @@ const MealStats = ({ stats }) => {
             </p>
             <p className="text-xs text-gray-500">{getMacroPercentage(stats.totalProtein, stats.proteinGoal)}%</p>
           </div>
-          <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-            <span className="text-xl">💪</span>
+          <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg text-blue-600 dark:text-blue-400">
+            <Dumbbell className="w-5 h-5" />
           </div>
         </div>
       </motion.div>
@@ -75,8 +76,8 @@ const MealStats = ({ stats }) => {
             </p>
             <p className="text-xs text-gray-500">{getMacroPercentage(stats.totalCarbs, stats.carbGoal)}%</p>
           </div>
-          <div className="p-2 bg-yellow-100 dark:bg-yellow-900 rounded-lg">
-            <span className="text-xl">🌾</span>
+          <div className="p-2 bg-yellow-100 dark:bg-yellow-900 rounded-lg text-yellow-600 dark:text-yellow-400">
+            <Wheat className="w-5 h-5" />
           </div>
         </div>
       </motion.div>
@@ -94,8 +95,8 @@ const MealStats = ({ stats }) => {
             </p>
             <p className="text-xs text-gray-500">{getMacroPercentage(stats.totalFat, stats.fatGoal)}%</p>
           </div>
-          <div className="p-2 bg-red-100 dark:bg-red-900 rounded-lg">
-            <span className="text-xl">🥑</span>
+          <div className="p-2 bg-red-100 dark:bg-red-900 rounded-lg text-red-600 dark:text-red-400">
+            <Droplet className="w-5 h-5" />
           </div>
         </div>
       </motion.div>
@@ -109,11 +110,11 @@ const MealStats = ({ stats }) => {
         <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
           {stats.mealCount}
         </p>
-        <div className="flex gap-2 mt-2 text-xs">
-          <span>🍳 {stats.mealsByType.breakfast}</span>
-          <span>🥗 {stats.mealsByType.lunch}</span>
-          <span>🍽️ {stats.mealsByType.dinner}</span>
-          <span>🍿 {stats.mealsByType.snack}</span>
+        <div className="flex flex-wrap gap-2 mt-2 text-xs text-gray-500">
+          <span>B: {stats.mealsByType.breakfast}</span>
+          <span>L: {stats.mealsByType.lunch}</span>
+          <span>D: {stats.mealsByType.dinner}</span>
+          <span>S: {stats.mealsByType.snack}</span>
         </div>
       </motion.div>
 

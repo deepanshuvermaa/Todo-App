@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { BellRing } from 'lucide-react';
 
 const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
   const [formData, setFormData] = useState({
@@ -101,8 +102,8 @@ const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
       className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700"
     >
       <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-        <span className="text-2xl">⏰</span>
-        {alarm ? 'Edit Alarm' : 'Create New Alarm'}
+        <BellRing className="w-5 h-5 text-indigo-500" />
+        <span>{alarm ? 'Edit Alarm' : 'Create New Alarm'}</span>
       </h3>
 
       <div className="space-y-6">

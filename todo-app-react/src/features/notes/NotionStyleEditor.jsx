@@ -49,7 +49,7 @@ const NotionStyleEditor = ({ note, onSave, onCancel }) => {
     {
       id: 'meeting',
       name: 'Meeting Notes',
-      icon: '📝',
+      icon: 'M',
       blocks: [
         { type: 'heading1', content: 'Meeting Notes' },
         { type: 'heading2', content: 'Date & Attendees' },
@@ -68,7 +68,7 @@ const NotionStyleEditor = ({ note, onSave, onCancel }) => {
     {
       id: 'daily',
       name: 'Daily Journal',
-      icon: '📅',
+      icon: 'D',
       blocks: [
         { type: 'heading1', content: 'Daily Journal' },
         { type: 'text', content: `Date: ${new Date().toLocaleDateString()}` },
@@ -85,7 +85,7 @@ const NotionStyleEditor = ({ note, onSave, onCancel }) => {
     {
       id: 'project',
       name: 'Project Plan',
-      icon: '🚀',
+      icon: 'P',
       blocks: [
         { type: 'heading1', content: 'Project Plan' },
         { type: 'heading2', content: 'Project Overview' },
@@ -103,7 +103,7 @@ const NotionStyleEditor = ({ note, onSave, onCancel }) => {
     {
       id: 'brainstorm',
       name: 'Brainstorming',
-      icon: '💡',
+      icon: 'B',
       blocks: [
         { type: 'heading1', content: 'Brainstorming Session' },
         { type: 'heading2', content: 'Main Topic' },
@@ -120,7 +120,7 @@ const NotionStyleEditor = ({ note, onSave, onCancel }) => {
     {
       id: 'cornell',
       name: 'Cornell Notes',
-      icon: '📚',
+      icon: 'C',
       blocks: [
         { type: 'heading1', content: 'Cornell Notes' },
         { type: 'text', content: `Date: ${new Date().toLocaleDateString()}` },
@@ -144,13 +144,13 @@ const NotionStyleEditor = ({ note, onSave, onCancel }) => {
     { type: 'heading3', label: 'Heading 3', icon: 'H3', shortcut: 'h3' },
     { type: 'bullet', label: 'Bullet List', icon: '•', shortcut: 'bullet' },
     { type: 'numbered', label: 'Numbered List', icon: '1.', shortcut: 'number' },
-    { type: 'todo', label: 'To-do', icon: '☐', shortcut: 'todo' },
-    { type: 'toggle', label: 'Toggle', icon: '▶', shortcut: 'toggle' },
+    { type: 'todo', label: 'To-do', icon: '[ ]', shortcut: 'todo' },
+    { type: 'toggle', label: 'Toggle', icon: '>', shortcut: 'toggle' },
     { type: 'quote', label: 'Quote', icon: '"', shortcut: 'quote' },
-    { type: 'callout', label: 'Callout', icon: '💡', shortcut: 'callout' },
+    { type: 'callout', label: 'Callout', icon: 'i', shortcut: 'callout' },
     { type: 'divider', label: 'Divider', icon: '—', shortcut: 'divider' },
     { type: 'code', label: 'Code', icon: '</>', shortcut: 'code' },
-    { type: 'table', label: 'Table', icon: '⊞', shortcut: 'table' }
+    { type: 'table', label: 'Table', icon: '#', shortcut: 'table' }
   ];
 
   // Apply template
@@ -607,7 +607,7 @@ const NotionStyleEditor = ({ note, onSave, onCancel }) => {
               <option value="">Select Template</option>
               {templates.map(template => (
                 <option key={template.id} value={template.id}>
-                  {template.icon} {template.name}
+                  {template.name}
                 </option>
               ))}
             </select>
@@ -622,19 +622,19 @@ const NotionStyleEditor = ({ note, onSave, onCancel }) => {
                   onClick={() => exportNote('markdown')}
                   className="block w-full text-left px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-700"
                 >
-                  📝 Markdown
+                  Markdown
                 </button>
                 <button
                   onClick={() => exportNote('html')}
                   className="block w-full text-left px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-700"
                 >
-                  🌐 HTML
+                  HTML
                 </button>
                 <button
                   onClick={() => exportNote('json')}
                   className="block w-full text-left px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-700"
                 >
-                  📦 JSON
+                  JSON
                 </button>
               </div>
             </div>

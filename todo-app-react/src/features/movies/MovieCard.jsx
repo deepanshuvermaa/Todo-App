@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Film, Star } from 'lucide-react';
 
 const MovieCard = ({
   movie,
@@ -53,8 +54,8 @@ const MovieCard = ({
           />
         ) : (
           <div className="w-full h-64 bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-            <div className="text-center">
-              <div className="text-4xl mb-2">🎬</div>
+            <div className="text-center px-4">
+              <Film className="w-10 h-10 mx-auto mb-2 text-gray-400" />
               <div className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 {movie.title}
               </div>
@@ -64,8 +65,9 @@ const MovieCard = ({
 
         {/* Rating Badge */}
         {movie.rating > 0 && (
-          <div className={`absolute top-3 left-3 ${getRatingColor(movie.rating)} text-white px-2 py-1 rounded-full text-sm font-bold`}>
-            ⭐ {movie.rating.toFixed(1)}
+          <div className={`absolute top-3 left-3 ${getRatingColor(movie.rating)} text-white px-2 py-1 rounded-full text-sm font-bold inline-flex items-center gap-1`}>
+            <Star className="w-3.5 h-3.5 fill-current" />
+            <span>{movie.rating.toFixed(1)}</span>
           </div>
         )}
 
@@ -219,8 +221,8 @@ const MovieCard = ({
                       />
                     ) : (
                       <div className="w-full aspect-[2/3] bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                        <div className="text-center">
-                          <div className="text-4xl mb-2">🎬</div>
+                        <div className="text-center px-4">
+                          <Film className="w-10 h-10 mx-auto mb-2 text-gray-400" />
                           <div className="text-sm font-medium text-gray-600 dark:text-gray-400">
                             {movie.title}
                           </div>
@@ -240,8 +242,9 @@ const MovieCard = ({
                           </span>
                         )}
                         {movie.rating > 0 && (
-                          <span className={`${getRatingColor(movie.rating)} text-white px-3 py-1 rounded-full text-sm font-bold`}>
-                            ⭐ {movie.rating.toFixed(1)}
+                          <span className={`${getRatingColor(movie.rating)} text-white px-3 py-1 rounded-full text-sm font-bold inline-flex items-center gap-1`}>
+                            <Star className="w-3.5 h-3.5 fill-current" />
+                            <span>{movie.rating.toFixed(1)}</span>
                           </span>
                         )}
                       </div>

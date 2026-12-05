@@ -1,22 +1,35 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import {
+  BarChart3,
+  CheckSquare,
+  DollarSign,
+  FileText,
+  Target,
+  Utensils,
+  BellRing,
+  Film,
+  BookOpen,
+  Phone,
+  Compass
+} from 'lucide-react';
 
 const Navigation = ({ currentView, onViewChange }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const tabs = [
-    { id: 'dashboard', label: 'Dashboard', icon: '📊', path: '/' },
-    { id: 'tasks', label: 'Tasks', icon: '✓', path: '/tasks' },
-    { id: 'expenses', label: 'Expenses', icon: '💰', path: '/expenses' },
-    { id: 'notes', label: 'Notes', icon: '📝', path: '/notes' },
-    { id: 'habits', label: 'Habits', icon: '🎯', path: '/habits' },
-    { id: 'meals', label: 'Meals', icon: '🍽️', path: '/meals' },
-    { id: 'alarms', label: 'Alarms', icon: '⏰', path: '/alarms' },
-    { id: 'movies', label: 'Movies', icon: '🎬', path: '/movies' },
-    { id: 'journal', label: 'Journal', icon: '📖', path: '/journal' },
-    { id: 'reminders', label: 'Reminders', icon: '📞', path: '/reminders' },
-    { id: 'bucket', label: 'Bucket List', icon: '🎯', path: '/bucket' }
+    { id: 'dashboard', label: 'Dashboard', Icon: BarChart3, path: '/' },
+    { id: 'tasks', label: 'Tasks', Icon: CheckSquare, path: '/tasks' },
+    { id: 'expenses', label: 'Expenses', Icon: DollarSign, path: '/expenses' },
+    { id: 'notes', label: 'Notes', Icon: FileText, path: '/notes' },
+    { id: 'habits', label: 'Habits', Icon: Target, path: '/habits' },
+    { id: 'meals', label: 'Meals', Icon: Utensils, path: '/meals' },
+    { id: 'alarms', label: 'Alarms', Icon: BellRing, path: '/alarms' },
+    { id: 'movies', label: 'Movies', Icon: Film, path: '/movies' },
+    { id: 'journal', label: 'Journal', Icon: BookOpen, path: '/journal' },
+    { id: 'reminders', label: 'Reminders', Icon: Phone, path: '/reminders' },
+    { id: 'bucket', label: 'Bucket List', Icon: Compass, path: '/bucket' }
   ];
 
   const handleTabClick = (tab) => {
@@ -38,16 +51,19 @@ const Navigation = ({ currentView, onViewChange }) => {
   return (
     <nav className="mt-4">
       <div className="flex space-x-2 overflow-x-auto pb-2 nav-tabs">
-        {tabs.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => handleTabClick(tab)}
-            className={`nav-tab ${isActive(tab) ? 'active' : ''}`}
-          >
-            <span className="mr-2">{tab.icon}</span>
-            {tab.label}
-          </button>
-        ))}
+        {tabs.map(tab => {
+          const Icon = tab.Icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => handleTabClick(tab)}
+              className={`nav-tab inline-flex items-center gap-2 ${isActive(tab) ? 'active' : ''}`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
     </nav>
   );

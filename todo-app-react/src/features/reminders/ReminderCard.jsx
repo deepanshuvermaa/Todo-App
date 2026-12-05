@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { User, Briefcase, Users, HeartPulse, Building2, Phone, Repeat } from 'lucide-react';
 
 const ReminderCard = ({ reminder, onEdit, onDelete, onComplete, onSnooze }) => {
   const [showSnoozeOptions, setShowSnoozeOptions] = useState(false);
@@ -16,15 +17,16 @@ const ReminderCard = ({ reminder, onEdit, onDelete, onComplete, onSnooze }) => {
   };
 
   const getCategoryIcon = (category) => {
+    const cls = "w-5 h-5 text-indigo-500";
     const icons = {
-      personal: '👤',
-      work: '💼',
-      family: '👨‍👩‍👧‍👦',
-      medical: '🏥',
-      business: '🏢',
-      other: '📞'
+      personal: <User className={cls} />,
+      work: <Briefcase className={cls} />,
+      family: <Users className={cls} />,
+      medical: <HeartPulse className={cls} />,
+      business: <Building2 className={cls} />,
+      other: <Phone className={cls} />
     };
-    return icons[category] || '📞';
+    return icons[category] || <Phone className={cls} />;
   };
 
   const formatTime = (time) => {
@@ -191,8 +193,9 @@ const ReminderCard = ({ reminder, onEdit, onDelete, onComplete, onSnooze }) => {
           )}
 
           {reminder.recurring !== 'none' && (
-            <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs rounded-full">
-              🔁 {reminder.recurring}
+            <span className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs rounded-full">
+              <Repeat className="w-3 h-3" />
+              <span>{reminder.recurring}</span>
             </span>
           )}
         </div>

@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import VoiceButton from '@/shared/components/VoiceButton';
+import { runOCR, parseReceiptData } from '@/services/ocrService';
+import { Upload, Camera, Loader2, ScanText, CheckCircle2, Layers } from 'lucide-react';
 
-const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
+const ExpenseForm = ({ expense, categories, onSubmit, onBatchSubmit, onCancel }) => {
   const [formData, setFormData] = useState({
     amount: '',
     category: categories[0],
@@ -12,6 +14,15 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
     isRecurring: false,
     tags: ''
   });
+
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanProgress, setScanProgress] = useState(0);
+  const [scanPreview, setScanPreview] = useState(null);
+  const [ocrResult, setOcrResult] = useState(null);
+  const [scanStatus, setScanStatus] = useState('');
+
+  const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
 
   useEffect(() => {
     if (expense) {
@@ -27,6 +38,60 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
     }
   }, [expense]);
 
+  const handleReceiptScan = async (file) => {
+    if (!file || !file.type.startsWith('image/')) return;
+    setScanPreview(URL.createObjectURL(file));
+    setIsScanning(true);
+    setScanProgress(5);
+    setScanStatus('Extracting receipt fields...');
+    setOcrResult(null);
+
+    try {
+      const { text, confidence } = await runOCR(file, {
+        language: 'eng',
+        onProgress: (pct) => setScanProgress(pct)
+      });
+
+      const parsed = parseReceiptData(text);
+      setOcrResult({ ...parsed, confidence });
+
+      setFormData((prev) => ({
+        ...prev,
+        amount: parsed.amount || prev.amount,
+        category: categories.includes(parsed.category) ? parsed.category : prev.category,
+        description: parsed.description || prev.description,
+        date: parsed.date || prev.date,
+        paymentMethod: parsed.paymentMethod || prev.paymentMethod,
+        tags: prev.tags ? `${prev.tags}, ocr-receipt` : 'ocr-receipt'
+      }));
+
+      setScanStatus(
+        parsed.amount
+          ? `Sorted ₹${parsed.amount} under ${parsed.category} (${confidence}% confidence)`
+          : `Text extracted (${confidence}% confidence) — please verify amount`
+      );
+    } catch (error) {
+      setScanStatus(`Receipt scan failed: ${error.message}`);
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  const handleBatchImportItems = async () => {
+    if (!ocrResult?.items?.length || !onBatchSubmit) return;
+    await onBatchSubmit(
+      ocrResult.items.map((item) => ({
+        amount: item.amount,
+        category: categories.includes(item.category) ? item.category : formData.category,
+        description: item.description,
+        date: formData.date,
+        paymentMethod: formData.paymentMethod,
+        isRecurring: false,
+        tags: ['ocr-receipt', 'itemized']
+      }))
+    );
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -38,12 +103,11 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
     const expenseData = {
       ...formData,
       amount: parseFloat(formData.amount),
-      tags: formData.tags ? formData.tags.split(',').map(t => t.trim()).filter(Boolean) : []
+      tags: formData.tags ? formData.tags.split(',').map((t) => t.trim()).filter(Boolean) : []
     };
 
     onSubmit(expenseData);
 
-    // Reset form if adding new
     if (!expense) {
       setFormData({
         amount: '',
@@ -54,6 +118,9 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
         isRecurring: false,
         tags: ''
       });
+      setOcrResult(null);
+      setScanPreview(null);
+      setScanStatus('');
     }
   };
 
@@ -61,23 +128,109 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
 
   return (
     <motion.form
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit}
-      className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700"
+      className="life-panel p-6 space-y-5"
     >
-      <h3 className="text-lg font-semibold mb-4">
-        {expense ? 'Edit Expense' : 'Add New Expense'}
-      </h3>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100 dark:border-white/[0.06]">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {expense ? 'Edit Expense' : 'Add or Scan Expense'}
+          </h3>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Upload a bill, UPI screenshot, or click a receipt photo to auto-sort amount, merchant, date, and category
+          </p>
+        </div>
+
+        {!expense && (
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isScanning}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition disabled:opacity-50"
+            >
+              {isScanning ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+              <span>{isScanning ? `Scanning ${scanProgress}%` : 'Upload Receipt'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => cameraInputRef.current?.click()}
+              disabled={isScanning}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.08] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-gray-800 dark:text-gray-100 text-xs font-semibold transition disabled:opacity-50"
+            >
+              <Camera size={14} />
+              <span>Click Photo</span>
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                if (e.target.files?.[0]) handleReceiptScan(e.target.files[0]);
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => {
+                if (e.target.files?.[0]) handleReceiptScan(e.target.files[0]);
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Live Receipt Scan Feedback */}
+      {(scanPreview || scanStatus) && (
+        <div className="life-panel-muted p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          {scanPreview && (
+            <img
+              src={scanPreview}
+              alt="Receipt preview"
+              className="w-16 h-16 object-cover rounded-xl border border-gray-200 dark:border-white/10 shrink-0"
+            />
+          )}
+          <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+              {isScanning ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} className="text-emerald-500" />}
+              <span>{scanStatus}</span>
+            </div>
+            {ocrResult?.rawText && (
+              <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 font-mono">
+                {ocrResult.rawText}
+              </p>
+            )}
+          </div>
+          {ocrResult?.items?.length > 1 && onBatchSubmit && (
+            <button
+              type="button"
+              onClick={handleBatchImportItems}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0 transition"
+            >
+              <Layers size={13} />
+              <span>Import {ocrResult.items.length} Line Items</span>
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Amount */}
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Amount <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium mb-1.5 text-gray-700 dark:text-gray-300">
+            Amount <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 z-10 pointer-events-none">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 pointer-events-none">
               ₹
             </span>
             <input
@@ -85,17 +238,16 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
               step="0.01"
               value={formData.amount}
               onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-              className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+              className="input-field pl-8"
               placeholder="0.00"
               required
             />
           </div>
         </div>
 
-        {/* Category */}
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Category <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium mb-1.5 text-gray-700 dark:text-gray-300">
+            Category <span className="text-rose-500">*</span>
           </label>
           <select
             value={formData.category}
@@ -103,39 +255,37 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
             className="input-field"
             required
           >
-            {categories.map(cat => (
+            {categories.map((cat) => (
               <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>
         </div>
 
-        {/* Description */}
         <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">
-            Description <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium mb-1.5 text-gray-700 dark:text-gray-300">
+            Description / Merchant <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
             <input
               type="text"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full pr-12 px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+              className="input-field pr-12"
               placeholder="What did you spend on?"
               required
             />
-            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+            <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
               <VoiceButton
                 onResult={(transcript) => setFormData({ ...formData, description: transcript })}
-                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors text-blue-500"
-                title="Voice Input for Description"
+                className="p-1.5 rounded-lg"
+                title="Voice Input"
               />
             </div>
           </div>
         </div>
 
-        {/* Date */}
         <div>
-          <label className="block text-sm font-medium mb-2">Date</label>
+          <label className="block text-sm font-medium mb-1.5 text-gray-700 dark:text-gray-300">Date</label>
           <input
             type="date"
             value={formData.date}
@@ -145,15 +295,14 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
           />
         </div>
 
-        {/* Payment Method */}
         <div>
-          <label className="block text-sm font-medium mb-2">Payment Method</label>
+          <label className="block text-sm font-medium mb-1.5 text-gray-700 dark:text-gray-300">Payment Method</label>
           <select
             value={formData.paymentMethod}
             onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
             className="input-field"
           >
-            {paymentMethods.map(method => (
+            {paymentMethods.map((method) => (
               <option key={method} value={method}>
                 {method.charAt(0).toUpperCase() + method.slice(1).replace('-', ' ')}
               </option>
@@ -161,9 +310,8 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
           </select>
         </div>
 
-        {/* Tags */}
         <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">
+          <label className="block text-sm font-medium mb-1.5 text-gray-700 dark:text-gray-300">
             Tags <span className="text-xs text-gray-500">(comma separated)</span>
           </label>
           <input
@@ -175,33 +323,24 @@ const ExpenseForm = ({ expense, categories, onSubmit, onCancel }) => {
           />
         </div>
 
-        {/* Recurring */}
         <div className="md:col-span-2">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={formData.isRecurring}
               onChange={(e) => setFormData({ ...formData, isRecurring: e.target.checked })}
-              className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+              className="w-4 h-4 text-indigo-600 rounded"
             />
-            <span className="text-sm font-medium">This is a recurring expense</span>
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">This is a recurring expense</span>
           </label>
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="flex gap-3 mt-6">
-        <button
-          type="submit"
-          className="flex-1 btn-primary"
-        >
-          {expense ? 'Update Expense' : 'Add Expense'}
+      <div className="flex gap-3 pt-2">
+        <button type="submit" className="flex-1 btn-primary">
+          {expense ? 'Update Expense' : 'Save Expense'}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 btn-secondary"
-        >
+        <button type="button" onClick={onCancel} className="flex-1 btn-secondary">
           Cancel
         </button>
       </div>

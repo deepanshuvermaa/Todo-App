@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AlertTriangle, Zap, Eye, CheckCircle2 } from 'lucide-react';
 import useAppStore from '@/store/useAppStore';
 
 const BudgetManager = ({ expenses }) => {
@@ -17,10 +18,10 @@ const BudgetManager = ({ expenses }) => {
   const percentageUsed = budgetData.monthly > 0 ? (totalSpent / budgetData.monthly) * 100 : 0;
 
   const getBudgetStatus = () => {
-    if (percentageUsed >= 100) return { color: 'red', status: 'Exceeded', icon: '⚠️' };
-    if (percentageUsed >= 90) return { color: 'orange', status: 'Warning', icon: '⚡' };
-    if (percentageUsed >= 75) return { color: 'yellow', status: 'Caution', icon: '👀' };
-    return { color: 'green', status: 'On Track', icon: '✅' };
+    if (percentageUsed >= 100) return { color: 'red', status: 'Exceeded', Icon: AlertTriangle };
+    if (percentageUsed >= 90) return { color: 'orange', status: 'Warning', Icon: Zap };
+    if (percentageUsed >= 75) return { color: 'yellow', status: 'Caution', Icon: Eye };
+    return { color: 'green', status: 'On Track', Icon: CheckCircle2 };
   };
 
   const status = getBudgetStatus();
@@ -78,7 +79,8 @@ const BudgetManager = ({ expenses }) => {
                   status.color === 'yellow' ? 'text-yellow-600' :
                   'text-green-600'
                 }`}>
-                  {status.icon} {status.status}
+                  {status.Icon && <status.Icon className="w-4 h-4" />}
+                  <span>{status.status}</span>
                 </span>
                 <span className="text-sm text-gray-500">
                   {percentageUsed.toFixed(1)}% used

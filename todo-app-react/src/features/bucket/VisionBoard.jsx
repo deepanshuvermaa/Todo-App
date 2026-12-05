@@ -2,6 +2,18 @@ import React, { useState, useRef, useMemo } from 'react';
 import useAppStore from '@/store/useAppStore';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Target,
+  Plane,
+  Briefcase,
+  Activity,
+  Heart,
+  Home,
+  Trophy,
+  Palette,
+  DollarSign,
+  Sparkles
+} from 'lucide-react';
 
 const VisionBoard = () => {
   const {
@@ -37,16 +49,16 @@ const VisionBoard = () => {
   ];
 
   const categories = [
-    { value: 'all', label: 'All', icon: '🎯' },
-    { value: 'travel', label: 'Travel', icon: '✈️' },
-    { value: 'career', label: 'Career', icon: '💼' },
-    { value: 'health', label: 'Health', icon: '💪' },
-    { value: 'relationships', label: 'Relationships', icon: '💕' },
-    { value: 'lifestyle', label: 'Lifestyle', icon: '🏡' },
-    { value: 'achievement', label: 'Achievement', icon: '🏆' },
-    { value: 'creativity', label: 'Creativity', icon: '🎨' },
-    { value: 'finance', label: 'Finance', icon: '💰' },
-    { value: 'personal', label: 'Personal', icon: '✨' }
+    { value: 'all', label: 'All', Icon: Target },
+    { value: 'travel', label: 'Travel', Icon: Plane },
+    { value: 'career', label: 'Career', Icon: Briefcase },
+    { value: 'health', label: 'Health', Icon: Activity },
+    { value: 'relationships', label: 'Relationships', Icon: Heart },
+    { value: 'lifestyle', label: 'Lifestyle', Icon: Home },
+    { value: 'achievement', label: 'Achievement', Icon: Trophy },
+    { value: 'creativity', label: 'Creativity', Icon: Palette },
+    { value: 'finance', label: 'Finance', Icon: DollarSign },
+    { value: 'personal', label: 'Personal', Icon: Sparkles }
   ];
 
   // Filter images based on category and search
@@ -279,7 +291,7 @@ const VisionBoard = () => {
               >
                 {categories.slice(1).map(cat => (
                   <option key={cat.value} value={cat.value}>
-                    {cat.icon} {cat.label}
+                    {cat.label}
                   </option>
                 ))}
               </select>
@@ -520,8 +532,12 @@ const VisionBoard = () => {
           )}
 
           <div className="flex items-center gap-4 text-sm text-gray-500">
-            <span className="flex items-center gap-1">
-              {categories.find(c => c.value === image.category)?.icon}
+            <span className="flex items-center gap-1.5">
+              {(() => {
+                const found = categories.find(c => c.value === image.category);
+                const CIcon = found?.Icon;
+                return CIcon ? <CIcon className="w-4 h-4" /> : null;
+              })()}
               {categories.find(c => c.value === image.category)?.label}
             </span>
             {image.tags?.length > 0 && (
@@ -578,7 +594,9 @@ const VisionBoard = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Category Filter */}
           <div className="flex gap-2 overflow-x-auto pb-2">
-            {categories.map(cat => (
+            {categories.map(cat => {
+              const CIcon = cat.Icon;
+              return (
               <button
                 key={cat.value}
                 onClick={() => setSelectedCategory(cat.value)}
@@ -588,14 +606,16 @@ const VisionBoard = () => {
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                 }`}
               >
-                <span className="flex items-center gap-1">
-                  {cat.icon} {cat.label}
+                <span className="flex items-center gap-1.5 text-sm">
+                  <CIcon className="w-3.5 h-3.5" />
+                  <span>{cat.label}</span>
                   {cat.value === 'all' && visionBoard.length > 0 && (
-                    <span className="ml-1 text-xs">({visionBoard.length})</span>
+                    <span className="ml-0.5 text-xs">({visionBoard.length})</span>
                   )}
                 </span>
               </button>
-            ))}
+              );
+            })}
           </div>
 
           {/* View Mode Toggle */}

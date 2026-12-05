@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
+import { fetchLinkPreview, normalizeUrl } from '@/services/linkPreviewService';
+import {
+  Link2, Star, Trash2, ExternalLink, Copy, Check,
+  Download, Upload, Globe, Search, Plus, Loader2
+} from 'lucide-react';
 
 const LinkManager = () => {
   const { links, addLink, updateLink, deleteLink } = useAppStore();
@@ -10,142 +15,79 @@ const LinkManager = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [newCategory, setNewCategory] = useState('');
+  const [copiedId, setCopiedId] = useState(null);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const categories = ['all', 'work', 'personal', 'resources', 'social', 'news', 'entertainment'];
 
-  const extractLinkPreview = async (url) => {
-    // Simulate link preview extraction (in production, use a service like LinkPreview API)
+  const handleAddLink = async (e) => {
+    if (e) e.preventDefault();
+    if (!urlInput.trim() || isProcessing) return;
+
+    const normalized = normalizeUrl(urlInput);
+    try {
+      new URL(normalized);
+    } catch {
+      setErrorMsg('Please enter a valid URL');
+      return;
+    }
+
+    if (links.some((link) => normalizeUrl(link.url) === normalized)) {
+      setErrorMsg('This link is already saved');
+      return;
+    }
+
+    setErrorMsg('');
     setIsProcessing(true);
 
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
-      // Extract domain from URL
-      const urlObj = new URL(url);
-      const domain = urlObj.hostname.replace('www.', '');
-
-      // Sample link previews based on domain
-      const samplePreviews = {
-        'github.com': {
-          title: 'GitHub Repository',
-          description: 'A collaborative platform for version control and code hosting.',
-          favicon: '🐙',
-          image: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png'
-        },
-        'stackoverflow.com': {
-          title: 'Stack Overflow Question',
-          description: 'Programming questions and answers from the developer community.',
-          favicon: '📚',
-          image: null
-        },
-        'youtube.com': {
-          title: 'YouTube Video',
-          description: 'Video content on the world\'s largest video sharing platform.',
-          favicon: '📺',
-          image: null
-        },
-        'medium.com': {
-          title: 'Medium Article',
-          description: 'Thoughtful articles and stories from writers and experts.',
-          favicon: '📰',
-          image: null
-        },
-        'docs.google.com': {
-          title: 'Google Docs',
-          description: 'Collaborative document editing and sharing.',
-          favicon: '📄',
-          image: null
-        }
-      };
-
-      const preview = samplePreviews[domain] || {
-        title: `Website - ${domain}`,
-        description: `Content from ${domain}`,
-        favicon: '🌐',
-        image: null
-      };
-
-      return {
-        ...preview,
-        url,
-        domain,
+      const metadata = await fetchLinkPreview(normalized);
+      await addLink({
+        ...metadata,
+        category: newCategory || 'personal',
+        isBookmarked: false,
+        visitCount: 0,
+        lastVisited: null,
         addedAt: new Date().toISOString()
-      };
-
+      });
+      setUrlInput('');
+      setNewCategory('');
     } catch (error) {
-      throw new Error('Failed to fetch link preview');
+      setErrorMsg(error.message || 'Failed to save link');
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const handleAddLink = async () => {
-    if (!urlInput.trim()) return;
-
-    try {
-      // Validate URL
-      new URL(urlInput);
-
-      // Check if link already exists
-      if (links.some(link => link.url === urlInput)) {
-        alert('This link has already been saved!');
-        return;
-      }
-
-      const linkData = await extractLinkPreview(urlInput);
-
-      await addLink({
-        ...linkData,
-        category: newCategory || 'personal',
-        tags: [],
-        notes: '',
-        isBookmarked: false,
-        visitCount: 0,
-        lastVisited: null
-      });
-
-      setUrlInput('');
-      setNewCategory('');
-
-    } catch (error) {
-      alert('Please enter a valid URL');
-    }
+  const toggleBookmark = async (id) => {
+    const link = links.find((l) => l.id === id);
+    if (!link) return;
+    await updateLink(id, { isBookmarked: !link.isBookmarked });
   };
 
-  const removeLink = async (linkId) => {
-    await deleteLink(linkId);
-  };
-
-  const toggleBookmark = async (linkId) => {
-    const link = links.find(l => l.id === linkId);
+  const visitLink = async (id, url) => {
+    const link = links.find((l) => l.id === id);
     if (link) {
-      await updateLink(linkId, { isBookmarked: !link.isBookmarked });
-    }
-  };
-
-  const visitLink = async (linkId, url) => {
-    const link = links.find(l => l.id === linkId);
-    if (link) {
-      await updateLink(linkId, {
-        visitCount: link.visitCount + 1,
+      await updateLink(id, {
+        visitCount: (link.visitCount || 0) + 1,
         lastVisited: new Date().toISOString()
       });
     }
-    window.open(url, '_blank');
   };
 
-  const updateLinkNotes = async (linkId, notes) => {
-    await updateLink(linkId, { notes });
+  const handleCopy = (id, url) => {
+    navigator.clipboard.writeText(url);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 1500);
   };
 
-  const filteredLinks = links.filter(link => {
-    const matchesSearch = link.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         link.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         link.domain.toLowerCase().includes(searchTerm.toLowerCase());
-
+  const filteredLinks = links.filter((link) => {
+    const matchesSearch =
+      !searchTerm ||
+      (link.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (link.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (link.domain || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || link.category === selectedCategory;
-
     return matchesSearch && matchesCategory;
   });
 
@@ -155,24 +97,28 @@ const LinkManager = () => {
     const url = URL.createObjectURL(dataBlob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'my-links.json';
+    link.download = `life-links-${new Date().toISOString().split('T')[0]}.json`;
     link.click();
+    URL.revokeObjectURL(url);
   };
 
   const importLinks = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const importedLinks = JSON.parse(e.target.result);
-          setLinks(prev => [...prev, ...importedLinks]);
-        } catch (error) {
-          alert('Error importing links. Please check the file format.');
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (Array.isArray(imported)) {
+          for (const item of imported) {
+            if (item?.url) await addLink(item);
+          }
         }
-      };
-      reader.readAsText(file);
-    }
+      } catch {
+        setErrorMsg('Invalid JSON file');
+      }
+    };
+    reader.readAsText(file);
   };
 
   return (
@@ -182,224 +128,262 @@ const LinkManager = () => {
           Link Manager
         </h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Save, organize, and retrieve your important resources and notes
+          Save clickable bookmarks with automatic edge previews, favicons, and categories
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Add Link Section */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Add New Link */}
-          <div className="life-panel p-5 lg:p-6">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">Add New Link</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 space-y-6">
+          {/* Add New Link Form */}
+          <form onSubmit={handleAddLink} className="life-panel p-5 space-y-3">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Save New Link</h2>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                value={urlInput}
+                onChange={(e) => {
+                  setUrlInput(e.target.value);
+                  if (errorMsg) setErrorMsg('');
+                }}
+                placeholder="Paste any URL (e.g. https://linear.app/homepage/taskmanagement)"
+                className="input-field flex-1"
+              />
 
-            <div className="space-y-4">
-              <div>
-                <input
-                  type="url"
-                  value={urlInput}
-                  onChange={(e) => setUrlInput(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleAddLink()}
-                  placeholder="Enter URL (e.g., https://example.com)"
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
-                />
-              </div>
+              <select
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                className="px-3.5 py-2.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#181C27] text-gray-800 dark:text-gray-200 sm:w-40"
+              >
+                <option value="">Category</option>
+                {categories.slice(1).map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                  </option>
+                ))}
+              </select>
 
-              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-                <select
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value)}
-                  className="w-full sm:flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
-                >
-                  <option value="">Select category...</option>
-                  {categories.slice(1).map(cat => (
-                    <option key={cat} value={cat}>
-                      {cat.charAt(0).toUpperCase() + cat.slice(1)}
-                    </option>
-                  ))}
-                </select>
-
-                <button
-                  onClick={handleAddLink}
-                  disabled={isProcessing || !urlInput.trim()}
-                  className="w-full sm:w-auto px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
-                >
-                  {isProcessing ? 'Processing...' : 'Add Link'}
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={isProcessing || !urlInput.trim()}
+                className="btn-primary inline-flex items-center justify-center gap-2 shrink-0 disabled:opacity-50"
+              >
+                {isProcessing ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
+                <span>{isProcessing ? 'Fetching Preview...' : 'Save Link'}</span>
+              </button>
             </div>
-          </div>
+            {errorMsg && <p className="text-xs text-rose-500 font-medium">{errorMsg}</p>}
+          </form>
 
-          {/* Search and Filter */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border">
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+          {/* Search & Category Filter */}
+          <div className="life-panel p-4 flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search links..."
-                className="w-full sm:flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
+                placeholder="Search saved links..."
+                className="w-full pl-9 pr-3.5 py-2 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#181C27] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
               />
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full sm:w-auto px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
-              >
-                {categories.map(cat => (
-                  <option key={cat} value={cat}>
-                    {cat === 'all' ? 'All Categories' : cat.charAt(0).toUpperCase() + cat.slice(1)}
-                  </option>
-                ))}
-              </select>
             </div>
+
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="px-3.5 py-2 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#181C27] text-gray-800 dark:text-gray-200"
+            >
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat === 'all' ? 'All Categories' : cat.charAt(0).toUpperCase() + cat.slice(1)}
+                </option>
+              ))}
+            </select>
           </div>
 
-          {/* Links List */}
+          {/* Rich Clickable Preview Feed */}
           <div className="space-y-4">
             {filteredLinks.length === 0 ? (
-              <div className="bg-white dark:bg-gray-800 rounded-lg p-8 text-center shadow-sm border">
-                <div className="text-6xl mb-4">🔗</div>
-                <h3 className="text-lg font-semibold mb-2">No links yet</h3>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Add your first link to get started!
+              <div className="life-panel p-12 text-center space-y-2">
+                <Link2 size={32} className="mx-auto text-gray-400" />
+                <h3 className="text-base font-semibold text-gray-900 dark:text-white">No links saved yet</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Paste any URL above to automatically fetch a clickable preview card.
                 </p>
               </div>
             ) : (
-              filteredLinks.map((link) => (
-                <motion.div
-                  key={link.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border"
-                >
-                  <div className="flex items-start gap-4">
-                    {/* Favicon */}
-                    <div className="text-2xl">{link.favicon}</div>
+              filteredLinks.map((link) => {
+                const href = normalizeUrl(link.url);
+                const faviconUrl =
+                  link.favicon && link.favicon.startsWith('http')
+                    ? link.favicon
+                    : `https://www.google.com/s2/favicons?domain=${encodeURIComponent(link.domain || '')}&sz=64`;
 
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between mb-2">
-                        <h3 className="font-semibold text-lg line-clamp-1">{link.title}</h3>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => toggleBookmark(link.id)}
-                            className={`p-1 rounded ${link.isBookmarked ? 'text-yellow-500' : 'text-gray-400'}`}
-                          >
-                            {link.isBookmarked ? '⭐' : '☆'}
-                          </button>
-                          <button
-                            onClick={() => removeLink(link.id)}
-                            className="p-1 rounded text-red-500 hover:bg-red-50"
-                          >
-                            🗑️
-                          </button>
+                return (
+                  <motion.div
+                    key={link.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="life-panel overflow-hidden hover:border-indigo-400/70 transition group"
+                  >
+                    <div className="flex flex-col sm:flex-row">
+                      {/* Clickable OG Image Preview */}
+                      {link.image && (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => visitLink(link.id, href)}
+                          className="sm:w-52 h-40 sm:h-auto shrink-0 bg-gray-100 dark:bg-[#181C27] overflow-hidden block"
+                        >
+                          <img
+                            src={link.image}
+                            alt={link.title || link.domain}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            onError={(e) => {
+                              e.currentTarget.parentElement.style.display = 'none';
+                            }}
+                          />
+                        </a>
+                      )}
+
+                      <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between min-w-0">
+                        <div>
+                          <div className="flex items-start justify-between gap-3">
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => visitLink(link.id, href)}
+                              className="flex items-center gap-2 min-w-0 group/link"
+                            >
+                              <img
+                                src={faviconUrl}
+                                alt=""
+                                className="w-4 h-4 rounded-xs shrink-0"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
+                              />
+                              <h3 className="font-semibold text-base text-gray-900 dark:text-white group-hover/link:text-indigo-600 dark:group-hover/link:text-indigo-400 truncate transition-colors">
+                                {link.title || link.domain}
+                              </h3>
+                              <ExternalLink size={14} className="text-gray-400 shrink-0" />
+                            </a>
+
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                onClick={() => toggleBookmark(link.id)}
+                                className={`p-1.5 rounded-lg transition ${
+                                  link.isBookmarked
+                                    ? 'text-amber-500 bg-amber-50 dark:bg-amber-500/10'
+                                    : 'text-gray-400 hover:text-amber-500 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+                                }`}
+                                title="Bookmark"
+                              >
+                                <Star size={16} className={link.isBookmarked ? 'fill-amber-500' : ''} />
+                              </button>
+                              <button
+                                onClick={() => deleteLink(link.id)}
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition"
+                                title="Delete link"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          </div>
+
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1.5 line-clamp-2">
+                            {link.description}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-gray-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => visitLink(link.id, href)}
+                              className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-medium hover:underline"
+                            >
+                              <Globe size={12} />
+                              <span>{link.domain}</span>
+                            </a>
+                            <span className="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-white/[0.06] capitalize font-medium">
+                              {link.category || 'personal'}
+                            </span>
+                            <span>{link.visitCount || 0} visits</span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => handleCopy(link.id, href)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-white/[0.1] transition"
+                            >
+                              {copiedId === link.id ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+                              <span>{copiedId === link.id ? 'Copied' : 'Copy'}</span>
+                            </button>
+
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => visitLink(link.id, href)}
+                              className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition"
+                            >
+                              <span>Open</span>
+                              <ExternalLink size={12} />
+                            </a>
+                          </div>
                         </div>
                       </div>
-
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-2 line-clamp-2">
-                        {link.description}
-                      </p>
-
-                      <div className="flex items-center gap-4 text-xs text-gray-500 mb-3">
-                        <span>{link.domain}</span>
-                        <span>Category: {link.category}</span>
-                        <span>Visits: {link.visitCount}</span>
-                        {link.lastVisited && (
-                          <span>Last: {new Date(link.lastVisited).toLocaleDateString()}</span>
-                        )}
-                      </div>
-
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => visitLink(link.id, link.url)}
-                          className="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600"
-                        >
-                          Visit
-                        </button>
-                        <button
-                          onClick={() => navigator.clipboard.writeText(link.url)}
-                          className="px-3 py-1 bg-gray-500 text-white rounded text-sm hover:bg-gray-600"
-                        >
-                          Copy URL
-                        </button>
-                      </div>
                     </div>
-                  </div>
-                </motion.div>
-              ))
+                  </motion.div>
+                );
+              })
             )}
           </div>
         </div>
 
-        {/* Sidebar Stats & Actions */}
-        <div className="space-y-6">
-          {/* Stats */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <h3 className="text-lg font-semibold mb-4">Statistics</h3>
-            <div className="space-y-3">
+        {/* Right Sidebar Stats & Export */}
+        <div className="lg:col-span-4 space-y-6">
+          <div className="life-panel p-5 space-y-3">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-white">Library Stats</h3>
+            <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <span>Total Links:</span>
-                <span className="font-semibold">{links.length}</span>
+                <span className="text-gray-500 dark:text-gray-400">Total Links</span>
+                <span className="font-mono font-semibold text-gray-900 dark:text-white">{links.length}</span>
               </div>
               <div className="flex justify-between">
-                <span>Bookmarked:</span>
-                <span className="font-semibold">{links.filter(l => l.isBookmarked).length}</span>
+                <span className="text-gray-500 dark:text-gray-400">Bookmarked</span>
+                <span className="font-mono font-semibold text-gray-900 dark:text-white">
+                  {links.filter((l) => l.isBookmarked).length}
+                </span>
               </div>
               <div className="flex justify-between">
-                <span>Categories:</span>
-                <span className="font-semibold">{new Set(links.map(l => l.category)).size}</span>
+                <span className="text-gray-500 dark:text-gray-400">Categories</span>
+                <span className="font-mono font-semibold text-gray-900 dark:text-white">
+                  {new Set(links.map((l) => l.category)).size}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Category Breakdown */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <h3 className="text-lg font-semibold mb-4">Categories</h3>
-            <div className="space-y-2">
-              {categories.slice(1).map(category => {
-                const count = links.filter(l => l.category === category).length;
-                return count > 0 ? (
-                  <div key={category} className="flex justify-between text-sm">
-                    <span className="capitalize">{category}</span>
-                    <span className="font-semibold">{count}</span>
-                  </div>
-                ) : null;
-              })}
-            </div>
-          </div>
+          <div className="life-panel p-5 space-y-3">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-white">Backup & Portability</h3>
+            <button
+              onClick={exportLinks}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition"
+            >
+              <Download size={15} />
+              <span>Export Links (JSON)</span>
+            </button>
 
-          {/* Actions */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <h3 className="text-lg font-semibold mb-4">Actions</h3>
-            <div className="space-y-3">
-              <button
-                onClick={exportLinks}
-                className="w-full px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
-              >
-                📤 Export Links
-              </button>
-
-              <label className="w-full px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 cursor-pointer block text-center">
-                📥 Import Links
-                <input
-                  type="file"
-                  accept=".json"
-                  onChange={importLinks}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          </div>
-
-          {/* Quick Tips */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">💡 Tips</h4>
-            <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
-              <li>• Bookmark important links with the star</li>
-              <li>• Use categories to organize your links</li>
-              <li>• Export your links as backup</li>
-              <li>• Search works on title and description</li>
-            </ul>
+            <label className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-white/[0.08] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-gray-800 dark:text-gray-100 text-sm font-semibold cursor-pointer transition">
+              <Upload size={15} />
+              <span>Import Links</span>
+              <input type="file" accept=".json" onChange={importLinks} className="hidden" />
+            </label>
           </div>
         </div>
       </div>

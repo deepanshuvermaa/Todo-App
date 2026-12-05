@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Clock, Timer, Watch, Play, Pause, RotateCcw, Flag, VolumeX } from 'lucide-react';
+import AlarmSoundManager from './AlarmSoundManager';
 
 const DigitalTimer = ({ currentTime }) => {
   const [timerMode, setTimerMode] = useState('clock'); // clock, countdown, stopwatch
   const [countdownTime, setCountdownTime] = useState(0);
   const [countdownActive, setCountdownActive] = useState(false);
+  const [isRinging, setIsRinging] = useState(false);
   const [stopwatchTime, setStopwatchTime] = useState(0);
   const [stopwatchActive, setStopwatchActive] = useState(false);
   const [countdownInput, setCountdownInput] = useState({ hours: 0, minutes: 5, seconds: 0 });
@@ -12,25 +15,20 @@ const DigitalTimer = ({ currentTime }) => {
 
   const countdownRef = useRef(null);
   const stopwatchRef = useRef(null);
+  const countdownStartedRef = useRef(false);
 
   useEffect(() => {
     if (countdownActive && countdownTime > 0) {
+      countdownStartedRef.current = true;
       countdownRef.current = setInterval(() => {
-        setCountdownTime(prev => {
-          if (prev <= 1) {
-            setCountdownActive(false);
-            // Timer finished - play sound/notification
-            if ('Notification' in window && Notification.permission === 'granted') {
-              new Notification('Timer Finished!', {
-                body: 'Your countdown timer has reached zero.',
-                icon: '/favicon.ico'
-              });
-            }
-            return 0;
-          }
-          return prev - 1;
-        });
+        setCountdownTime(prev => Math.max(0, prev - 1));
       }, 1000);
+    } else if (countdownActive && countdownTime === 0 && countdownStartedRef.current) {
+      countdownStartedRef.current = false;
+      setCountdownActive(false);
+      setIsRinging(true);
+      AlarmSoundManager.startAlarm('classic', 0.85, 'LIFE Countdown Timer');
+      AlarmSoundManager.showPWANotification('Timer Finished', 'Your countdown timer has reached zero.');
     } else {
       clearInterval(countdownRef.current);
     }
@@ -65,12 +63,24 @@ const DigitalTimer = ({ currentTime }) => {
   const startCountdown = () => {
     const totalSeconds = countdownInput.hours * 3600 + countdownInput.minutes * 60 + countdownInput.seconds;
     if (totalSeconds > 0) {
+      AlarmSoundManager.stopAlarm();
+      setIsRinging(false);
+      AlarmSoundManager.unlockAudio();
+      AlarmSoundManager.requestWakeLock();
+      countdownStartedRef.current = true;
       setCountdownTime(totalSeconds);
       setCountdownActive(true);
     }
   };
 
+  const stopRinging = () => {
+    AlarmSoundManager.stopAlarm();
+    setIsRinging(false);
+  };
+
   const resetCountdown = () => {
+    countdownStartedRef.current = false;
+    stopRinging();
     setCountdownActive(false);
     setCountdownTime(0);
   };
@@ -171,31 +181,40 @@ const DigitalTimer = ({ currentTime }) => {
           {formatTime(countdownTime)}
         </motion.div>
 
-        <div className="flex gap-4 justify-center">
+        <div className="flex flex-wrap gap-3 justify-center">
+          {isRinging && (
+            <button
+              onClick={stopRinging}
+              className="px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold flex items-center gap-2 animate-pulse"
+            >
+              <VolumeX className="w-4 h-4" />
+              Stop Alarm
+            </button>
+          )}
           {!countdownActive ? (
             <button
               onClick={startCountdown}
               className="btn-primary flex items-center gap-2"
               disabled={countdownInput.hours === 0 && countdownInput.minutes === 0 && countdownInput.seconds === 0}
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1M12 3v18" />
-              </svg>
+              <Play className="w-4 h-4" />
               Start
             </button>
           ) : (
             <button
               onClick={() => setCountdownActive(false)}
-              className="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 transition-colors"
+              className="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 transition-colors flex items-center gap-2"
             >
+              <Pause className="w-4 h-4" />
               Pause
             </button>
           )}
 
           <button
             onClick={resetCountdown}
-            className="btn-secondary"
+            className="btn-secondary flex items-center gap-2"
           >
+            <RotateCcw className="w-4 h-4" />
             Reset
           </button>
         </div>
@@ -264,33 +283,36 @@ const DigitalTimer = ({ currentTime }) => {
         <div className="flex justify-center gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1 max-w-md mx-auto">
           <button
             onClick={() => setTimerMode('clock')}
-            className={`flex-1 px-4 py-2 rounded text-sm font-medium transition-colors ${
+            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded text-sm font-medium transition-colors ${
               timerMode === 'clock'
                 ? 'bg-white dark:bg-gray-600 shadow-sm'
                 : 'hover:bg-gray-200 dark:hover:bg-gray-600'
             }`}
           >
-            🕐 Clock
+            <Clock className="w-4 h-4" />
+            <span>Clock</span>
           </button>
           <button
             onClick={() => setTimerMode('countdown')}
-            className={`flex-1 px-4 py-2 rounded text-sm font-medium transition-colors ${
+            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded text-sm font-medium transition-colors ${
               timerMode === 'countdown'
                 ? 'bg-white dark:bg-gray-600 shadow-sm'
                 : 'hover:bg-gray-200 dark:hover:bg-gray-600'
             }`}
           >
-            ⏱️ Timer
+            <Timer className="w-4 h-4" />
+            <span>Timer</span>
           </button>
           <button
             onClick={() => setTimerMode('stopwatch')}
-            className={`flex-1 px-4 py-2 rounded text-sm font-medium transition-colors ${
+            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded text-sm font-medium transition-colors ${
               timerMode === 'stopwatch'
                 ? 'bg-white dark:bg-gray-600 shadow-sm'
                 : 'hover:bg-gray-200 dark:hover:bg-gray-600'
             }`}
           >
-            ⏲️ Stopwatch
+            <Watch className="w-4 h-4" />
+            <span>Stopwatch</span>
           </button>
         </div>
       </div>

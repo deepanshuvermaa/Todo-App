@@ -1,354 +1,351 @@
 import React, { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
+import { runOCR, parseReceiptData } from '@/services/ocrService';
+import {
+  Upload, Camera, CheckSquare, FileText, DollarSign,
+  Copy, Check, Trash2, Loader2, ScanText, Languages
+} from 'lucide-react';
 
 const TextExtraction = () => {
-  const { addTask, addNote } = useAppStore();
+  const { addTask, addNote, addExpense } = useAppStore();
 
   const [extractedText, setExtractedText] = useState('');
+  const [confidence, setConfidence] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [language, setLanguage] = useState('eng');
   const [history, setHistory] = useState([]);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [feedback, setFeedback] = useState('');
+  const [copied, setCopied] = useState(false);
 
   const fileInputRef = useRef(null);
-  const videoRef = useRef(null);
-  const canvasRef = useRef(null);
+  const cameraInputRef = useRef(null);
 
-  // Simulate OCR processing (in production, use Tesseract.js or cloud OCR)
-  const simulateOCR = async (imageData) => {
-    // Simulate processing delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
-
-    const sampleTexts = [
-      "Meeting Notes\n• Discuss project timeline\n• Review budget requirements\n• Plan next sprint",
-      "Shopping List\n- Milk\n- Bread\n- Eggs\n- Chicken\n- Vegetables",
-      "Important Reminders\n□ Call dentist appointment\n□ Submit expense report\n□ Review contract terms",
-      "Contact Information\nJohn Smith\nPhone: (555) 123-4567\nEmail: john@example.com\nAddress: 123 Main St",
-      "Recipe Instructions\n1. Preheat oven to 350°F\n2. Mix ingredients in bowl\n3. Bake for 25 minutes\n4. Let cool before serving",
-      "Event Details\nDate: Friday, Oct 15\nTime: 2:00 PM\nLocation: Conference Room A\nAttendees: Team leads",
-      "Quick Notes\n- Follow up with client\n- Update documentation\n- Schedule team meeting\n- Review performance metrics"
-    ];
-
-    return sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+  const languages = {
+    eng: 'English',
+    hin: 'Hindi',
+    fra: 'French',
+    deu: 'German',
+    spa: 'Spanish',
+    ita: 'Italian',
+    por: 'Portuguese',
+    jpn: 'Japanese'
   };
 
-  const handleFileUpload = async (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
+  const notify = (msg) => {
+    setFeedback(msg);
+    setTimeout(() => setFeedback(''), 3500);
+  };
 
-    if (!file.type.startsWith('image/')) {
-      alert('Please select an image file');
+  const processImageFile = async (file, sourceLabel) => {
+    if (!file || !file.type.startsWith('image/')) {
+      notify('Please select a valid image file');
       return;
     }
 
-    setSelectedImage(URL.createObjectURL(file));
+    const previewUrl = URL.createObjectURL(file);
+    setSelectedImage(previewUrl);
     setIsProcessing(true);
+    setProgress(5);
+    setFeedback('');
 
     try {
-      const extractedText = await simulateOCR(file);
-      setExtractedText(extractedText);
+      const result = await runOCR(file, {
+        language,
+        onProgress: (pct) => setProgress(pct)
+      });
 
-      // Add to history
-      const historyItem = {
-        id: Date.now(),
-        timestamp: new Date().toLocaleString(),
-        image: URL.createObjectURL(file),
-        text: extractedText,
-        source: 'File Upload'
-      };
+      setExtractedText(result.text);
+      setConfidence(result.confidence);
 
-      setHistory(prev => [historyItem, ...prev.slice(0, 9)]);
-
+      setHistory((prev) => [
+        {
+          id: Date.now(),
+          timestamp: new Date().toLocaleTimeString(),
+          image: previewUrl,
+          text: result.text,
+          confidence: result.confidence,
+          source: sourceLabel
+        },
+        ...prev.slice(0, 9)
+      ]);
     } catch (error) {
-      alert('Error processing image: ' + error.message);
+      notify('OCR error: ' + error.message);
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const captureFromCamera = async () => {
-    try {
-      setIsProcessing(true);
+  const saveAsTasks = async () => {
+    if (!extractedText.trim()) return;
+    const lines = extractedText
+      .split('\n')
+      .map((line) => line.replace(/^[•\-\u25a1\u2610\u2713\d.)]+\s*/, '').trim())
+      .filter((line) => line.length > 1);
 
-      // Get camera stream
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }
-      });
-
-      const video = videoRef.current;
-      video.srcObject = stream;
-      video.autoplay = true;
-
-      await new Promise((resolve) => {
-        video.onloadedmetadata = resolve;
-        video.play();
-      });
-
-      // Wait for camera to focus
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // Capture frame
-      const canvas = canvasRef.current;
-      const ctx = canvas.getContext('2d');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      ctx.drawImage(video, 0, 0);
-
-      // Stop camera
-      stream.getTracks().forEach(track => track.stop());
-
-      // Convert to image
-      const imageUrl = canvas.toDataURL('image/jpeg');
-      setSelectedImage(imageUrl);
-
-      // Process with OCR
-      const extractedText = await simulateOCR(imageUrl);
-      setExtractedText(extractedText);
-
-      // Add to history
-      const historyItem = {
-        id: Date.now(),
-        timestamp: new Date().toLocaleString(),
-        image: imageUrl,
-        text: extractedText,
-        source: 'Camera Capture'
-      };
-
-      setHistory(prev => [historyItem, ...prev.slice(0, 9)]);
-
-    } catch (error) {
-      alert('Camera error: ' + error.message);
-    } finally {
-      setIsProcessing(false);
+    for (const line of lines) {
+      await addTask(line);
     }
-  };
-
-  const saveAsTask = () => {
-    if (extractedText.trim()) {
-      // Split text into lines and create tasks
-      const lines = extractedText.split('\n').filter(line => line.trim());
-
-      lines.forEach(line => {
-        const cleanLine = line.replace(/^[•\-□☐✓\d\.]+\s*/, '').trim();
-        if (cleanLine) {
-          addTask(cleanLine);
-        }
-      });
-
-      alert(`Created ${lines.length} tasks from extracted text!`);
-      setExtractedText('');
-    }
-  };
-
-  const saveAsNote = () => {
-    if (extractedText.trim()) {
-      const title = extractedText.split('\n')[0].substring(0, 50) || 'OCR Extracted Note';
-
-      addNote({
-        title,
-        content: extractedText,
-        folder: 'OCR Extracts',
-        tags: ['ocr', 'extracted']
-      });
-
-      alert('Note created from extracted text!');
-      setExtractedText('');
-    }
-  };
-
-  const editText = (text) => {
-    setExtractedText(text);
-    setSelectedImage(null);
-  };
-
-  const clearAll = () => {
+    notify(`Created ${lines.length} task${lines.length === 1 ? '' : 's'} from extracted text`);
     setExtractedText('');
-    setSelectedImage(null);
-    setHistory([]);
+  };
+
+  const saveAsNote = async () => {
+    if (!extractedText.trim()) return;
+    const title = extractedText.split('\n')[0].substring(0, 50) || 'OCR Extracted Note';
+    await addNote({
+      title,
+      content: extractedText,
+      folder: 'OCR Extracts',
+      tags: ['ocr', 'extracted'],
+      updatedAt: new Date().toISOString(),
+      createdAt: new Date().toISOString()
+    });
+    notify('Saved extracted text to Notes');
+    setExtractedText('');
+  };
+
+  const sendToExpense = async () => {
+    if (!extractedText.trim()) return;
+    const parsed = parseReceiptData(extractedText);
+    const parsedAmount = parseFloat(parsed.amount);
+    if (!parsedAmount || parsedAmount <= 0) {
+      notify('No total amount detected in text — edit or enter amount manually on Expenses');
+      return;
+    }
+
+    await addExpense({
+      amount: parsedAmount,
+      category: parsed.category,
+      description: parsed.description,
+      date: parsed.date,
+      paymentMethod: parsed.paymentMethod,
+      isRecurring: false,
+      tags: ['ocr-receipt']
+    });
+    notify(`Added ₹${parsedAmount.toFixed(2)} (${parsed.category}) to Expenses`);
+    setExtractedText('');
+  };
+
+  const handleCopy = () => {
+    if (!extractedText) return;
+    navigator.clipboard.writeText(extractedText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
   };
 
   return (
-    <div className="text-extraction max-w-6xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-          📝 OCR Text Extraction
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400">
-          Extract text from images using OCR technology. Upload photos or capture with camera.
-        </p>
+    <div className="text-extraction max-w-[1440px] mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Text Extract (OCR)
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Extract text from receipts, screenshots, notes, or photos and route into Tasks, Notes, or Expenses
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Languages size={15} className="text-gray-400" />
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            disabled={isProcessing}
+            className="px-3 py-1.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#12151E] text-gray-800 dark:text-gray-200"
+          >
+            {Object.entries(languages).map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
-        {/* Image Input Section */}
-        <div className="space-y-6">
-          {/* Upload Options */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <h2 className="text-xl font-semibold mb-4">Image Input</h2>
+      {feedback && (
+        <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-sm font-medium text-indigo-700 dark:text-indigo-300">
+          {feedback}
+        </div>
+      )}
 
-            <div className="grid grid-cols-2 gap-4">
-              {/* File Upload */}
-              <motion.label
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="cursor-pointer border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-blue-500 transition-colors"
-              >
-                <div className="text-4xl mb-2">📁</div>
-                <p className="text-sm font-medium">Upload Image</p>
-                <p className="text-xs text-gray-500">JPG, PNG, GIF</p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileUpload}
-                  disabled={isProcessing}
-                  className="hidden"
-                />
-              </motion.label>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Capture & Preview */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="life-panel p-5 space-y-4">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Image Input</h2>
 
-              {/* Camera Capture */}
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={captureFromCamera}
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={() => fileInputRef.current?.click()}
                 disabled={isProcessing}
-                className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-green-500 transition-colors disabled:opacity-50"
+                className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border border-dashed border-gray-300 dark:border-white/15 hover:border-indigo-500 bg-gray-50/70 dark:bg-[#181C27] transition disabled:opacity-50"
               >
-                <div className="text-4xl mb-2">📷</div>
-                <p className="text-sm font-medium">Camera Capture</p>
-                <p className="text-xs text-gray-500">Live photo</p>
-              </motion.button>
+                <Upload size={20} className="text-indigo-600 dark:text-indigo-400" />
+                <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">Upload Image</span>
+                <span className="text-xs text-gray-500">PNG, JPG, WebP</span>
+              </button>
+
+              <button
+                onClick={() => cameraInputRef.current?.click()}
+                disabled={isProcessing}
+                className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border border-dashed border-gray-300 dark:border-white/15 hover:border-indigo-500 bg-gray-50/70 dark:bg-[#181C27] transition disabled:opacity-50"
+              >
+                <Camera size={20} className="text-emerald-600 dark:text-emerald-400" />
+                <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">Click Photo</span>
+                <span className="text-xs text-gray-500">Mobile / Webcam</span>
+              </button>
             </div>
 
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                if (e.target.files?.[0]) processImageFile(e.target.files[0], 'Upload');
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => {
+                if (e.target.files?.[0]) processImageFile(e.target.files[0], 'Camera');
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+
             {isProcessing && (
-              <div className="mt-4 text-center">
-                <div className="inline-flex items-center gap-2 text-blue-600">
-                  <div className="animate-spin w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full"></div>
-                  <span>Processing image...</span>
+              <div className="p-4 life-panel-muted space-y-2">
+                <div className="flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Loader2 size={14} className="animate-spin" />
+                    Running OCR engine...
+                  </span>
+                  <span className="font-mono">{progress}%</span>
+                </div>
+                <div className="h-1.5 bg-gray-200 dark:bg-white/[0.08] rounded-full overflow-hidden">
+                  <div className="h-full bg-indigo-600 transition-all duration-200" style={{ width: `${progress}%` }} />
                 </div>
               </div>
             )}
+
+            {selectedImage && (
+              <div className="rounded-xl overflow-hidden border border-gray-200 dark:border-white/[0.08] bg-black/5">
+                <img src={selectedImage} alt="OCR Source" className="w-full max-h-72 object-contain" />
+              </div>
+            )}
           </div>
-
-          {/* Selected Image Preview */}
-          {selectedImage && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-              <h3 className="text-lg font-semibold mb-4">Selected Image</h3>
-              <img
-                src={selectedImage}
-                alt="Selected for OCR"
-                className="w-full max-h-64 object-contain rounded-lg border"
-              />
-            </div>
-          )}
-
-          {/* Hidden elements for camera */}
-          <video ref={videoRef} style={{ display: 'none' }} />
-          <canvas ref={canvasRef} style={{ display: 'none' }} />
         </div>
 
-        {/* Results Section */}
-        <div className="space-y-6">
-          {/* Extracted Text */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold">Extracted Text</h3>
+        {/* Right: Extracted Text + Routing + History */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="life-panel p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ScanText size={18} className="text-indigo-600 dark:text-indigo-400" />
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Extracted Text</h2>
+                {confidence !== null && (
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-semibold">
+                    {confidence}% confidence
+                  </span>
+                )}
+              </div>
+
               {extractedText && (
-                <button
-                  onClick={() => setExtractedText('')}
-                  className="text-sm text-red-500 hover:text-red-600"
-                >
-                  Clear
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleCopy}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-white/[0.06] text-xs font-medium text-gray-700 dark:text-gray-200"
+                  >
+                    {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+                    <span>{copied ? 'Copied' : 'Copy'}</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setExtractedText('');
+                      setConfidence(null);
+                    }}
+                    className="p-1.5 rounded-lg text-gray-400 hover:text-rose-500"
+                    title="Clear"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               )}
             </div>
 
             <textarea
               value={extractedText}
               onChange={(e) => setExtractedText(e.target.value)}
-              placeholder="Extracted text will appear here..."
-              className="w-full h-40 p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 resize-none"
+              placeholder="Upload or capture an image to extract text here..."
+              rows={9}
+              className="input-field font-mono text-sm resize-y"
             />
 
-            {extractedText && (
-              <div className="flex gap-2 mt-4">
-                <button
-                  onClick={saveAsTask}
-                  className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
-                >
-                  📋 Create Tasks
-                </button>
-                <button
-                  onClick={saveAsNote}
-                  className="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
-                >
-                  📝 Save as Note
-                </button>
-              </div>
-            )}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button
+                onClick={saveAsTasks}
+                disabled={!extractedText.trim()}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition disabled:opacity-40"
+              >
+                <CheckSquare size={15} />
+                <span>Create Tasks</span>
+              </button>
+
+              <button
+                onClick={saveAsNote}
+                disabled={!extractedText.trim()}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold transition disabled:opacity-40"
+              >
+                <FileText size={15} />
+                <span>Save as Note</span>
+              </button>
+
+              <button
+                onClick={sendToExpense}
+                disabled={!extractedText.trim()}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition disabled:opacity-40"
+              >
+                <DollarSign size={15} />
+                <span>Sort to Expense</span>
+              </button>
+            </div>
           </div>
 
-          {/* Processing History */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold">Processing History</h3>
-              {history.length > 0 && (
-                <button
-                  onClick={clearAll}
-                  className="text-sm text-red-500 hover:text-red-600"
-                >
-                  Clear All
-                </button>
-              )}
-            </div>
-
-            {history.length === 0 ? (
-              <p className="text-gray-500 text-center py-4">No processed images yet</p>
-            ) : (
-              <div className="space-y-3 max-h-64 overflow-y-auto">
+          {history.length > 0 && (
+            <div className="life-panel p-5 space-y-3">
+              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Recent Scans</h3>
+              <div className="space-y-2.5 max-h-64 overflow-y-auto">
                 {history.map((item) => (
-                  <div key={item.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-3">
-                    <div className="flex items-start gap-3">
-                      <img
-                        src={item.image}
-                        alt="Processed"
-                        className="w-16 h-16 object-cover rounded border"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex justify-between items-start mb-1">
-                          <span className="text-xs text-gray-500">{item.timestamp}</span>
-                          <span className="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                            {item.source}
-                          </span>
-                        </div>
-                        <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-2 mb-2">
-                          {item.text}
-                        </p>
-                        <button
-                          onClick={() => editText(item.text)}
-                          className="text-xs text-blue-500 hover:text-blue-600"
-                        >
-                          Edit Text
-                        </button>
+                  <div
+                    key={item.id}
+                    onClick={() => {
+                      setExtractedText(item.text);
+                      setSelectedImage(item.image);
+                      setConfidence(item.confidence);
+                    }}
+                    className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 dark:bg-[#181C27] border border-gray-200/70 dark:border-white/[0.06] hover:border-indigo-400 cursor-pointer transition"
+                  >
+                    <img src={item.image} alt="" className="w-12 h-12 object-cover rounded-lg shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+                        <span className="font-semibold text-gray-700 dark:text-gray-200">{item.source}</span>
+                        <span>{item.timestamp}</span>
                       </div>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 line-clamp-2 font-mono">{item.text}</p>
                     </div>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
-      </div>
-
-      {/* Tips Section */}
-      <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-        <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">💡 OCR Tips</h4>
-        <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
-          <li>• Use high-contrast images with clear, readable text</li>
-          <li>• Ensure text is horizontal and not skewed</li>
-          <li>• Good lighting improves extraction accuracy</li>
-          <li>• Works best with printed text rather than handwriting</li>
-          <li>• Multiple languages supported</li>
-        </ul>
       </div>
     </div>
   );

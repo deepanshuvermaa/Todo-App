@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Flame, CheckCircle2, BarChart3 } from 'lucide-react';
 
 const HabitStats = ({ stats }) => {
   return (
@@ -88,8 +89,8 @@ const HabitStats = ({ stats }) => {
               {stats.totalStreakDays}
             </p>
           </div>
-          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg">
-            <span className="text-xl">🔥</span>
+          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg text-orange-600 dark:text-orange-400">
+            <Flame className="w-5 h-5" />
           </div>
         </div>
       </motion.div>
@@ -109,17 +110,15 @@ const HabitStats = ({ stats }) => {
             <p className={`text-lg font-bold ${
               stats.perfectToday ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'
             }`}>
-              {stats.perfectToday ? 'Perfect!' :
+              {stats.perfectToday ? 'Perfect' :
                stats.totalHabits === 0 ? 'No habits' :
                `${stats.activeToday}/${stats.totalHabits}`}
             </p>
           </div>
           <div className={`p-2 rounded-lg ${
-            stats.perfectToday ? 'bg-green-100 dark:bg-green-900' : 'bg-gray-100 dark:bg-gray-700'
+            stats.perfectToday ? 'bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
           }`}>
-            <span className="text-xl">
-              {stats.perfectToday ? '🎉' : '📊'}
-            </span>
+            {stats.perfectToday ? <CheckCircle2 className="w-5 h-5" /> : <BarChart3 className="w-5 h-5" />}
           </div>
         </div>
       </motion.div>

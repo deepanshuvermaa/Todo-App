@@ -1,256 +1,189 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { Link2, Clipboard, X, ExternalLink, Globe, Loader2 } from 'lucide-react';
+import { fetchLinkPreview, normalizeUrl } from '@/services/linkPreviewService';
 
-const LinkEmbed = ({ onLinkEmbed, className = "" }) => {
+const LinkEmbed = ({ onLinkEmbed, className = '' }) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [url, setUrl] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  // Simulate link metadata extraction
-  const extractLinkMetadata = async (url) => {
-    return new Promise((resolve) => {
-      // Simulate API call delay
-      setTimeout(() => {
-        // In production, you'd fetch actual metadata using:
-        // 1. A backend service that fetches og:tags
-        // 2. A service like Iframely, Embedly, or LinkPreview
-        // 3. Or a custom scraper
-
-        const domain = new URL(url).hostname;
-        const samples = {
-          'github.com': {
-            title: 'GitHub Repository',
-            description: 'A place where developers build software together',
-            image: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
-            favicon: '🐙'
-          },
-          'youtube.com': {
-            title: 'YouTube Video',
-            description: 'Watch this amazing video content',
-            image: 'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg',
-            favicon: '📺'
-          },
-          'medium.com': {
-            title: 'Medium Article',
-            description: 'An insightful article about technology and development',
-            image: 'https://miro.medium.com/max/1200/1*jfdwtvU6V6g99q3G7gq7dQ.png',
-            favicon: '📰'
-          },
-          'stackoverflow.com': {
-            title: 'Stack Overflow Question',
-            description: 'A programming question with detailed answers',
-            image: 'https://cdn.sstatic.net/Sites/stackoverflow/Img/apple-touch-icon.png',
-            favicon: '❓'
-          },
-          'docs.google.com': {
-            title: 'Google Docs',
-            description: 'Shared document for collaboration',
-            image: 'https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico',
-            favicon: '📄'
-          }
-        };
-
-        // Find matching domain or use default
-        const metadata = Object.keys(samples).find(key => domain.includes(key))
-          ? samples[Object.keys(samples).find(key => domain.includes(key))]
-          : {
-              title: domain,
-              description: 'External link',
-              image: null,
-              favicon: '🔗'
-            };
-
-        resolve({
-          ...metadata,
-          url,
-          domain
-        });
-      }, 1000);
-    });
-  };
-
-  const handleUrlSubmit = async (e) => {
-    e.preventDefault();
-    if (!url.trim()) return;
+  const processUrl = async (raw) => {
+    const normalized = normalizeUrl(raw);
+    if (!normalized) return;
 
     try {
-      new URL(url); // Validate URL
+      new URL(normalized);
     } catch {
-      alert('Please enter a valid URL');
+      setErrorMsg('Please enter a valid URL');
       return;
     }
 
+    setErrorMsg('');
     setIsProcessing(true);
-
     try {
-      const metadata = await extractLinkMetadata(url);
+      const metadata = await fetchLinkPreview(normalized);
       onLinkEmbed(metadata);
       setUrl('');
       setShowUrlInput(false);
-    } catch (error) {
-      console.error('Link processing error:', error);
-      alert('Error processing link');
+    } catch {
+      setErrorMsg('Could not process link');
     } finally {
       setIsProcessing(false);
     }
   };
 
+  const handleUrlSubmit = (e) => {
+    e.preventDefault();
+    processUrl(url);
+  };
+
   const handlePaste = async () => {
     try {
       if (!navigator.clipboard) {
-        alert('Clipboard access not supported');
+        setShowUrlInput(true);
         return;
       }
-
       const clipboardText = await navigator.clipboard.readText();
-
-      // Check if clipboard contains a URL
-      try {
-        new URL(clipboardText);
-        setUrl(clipboardText);
+      if (clipboardText && (clipboardText.includes('.') || clipboardText.startsWith('http'))) {
+        await processUrl(clipboardText);
+      } else {
         setShowUrlInput(true);
-      } catch {
-        alert('Clipboard does not contain a valid URL');
       }
-    } catch (error) {
-      console.error('Clipboard error:', error);
-      alert('Error accessing clipboard');
+    } catch {
+      setShowUrlInput(true);
     }
   };
 
   return (
-    <div className={`link-embed ${className}`}>
+    <div className={`link-embed relative ${className}`}>
       {!showUrlInput ? (
-        <div className="flex items-center gap-2">
-          {/* Manual URL Input */}
-          <motion.button
+        <div className="flex items-center gap-1">
+          <button
             type="button"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
             onClick={() => setShowUrlInput(true)}
-            className="link-embed-button"
-            title="Add link"
+            className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
+            title="Embed clickable link preview"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-            </svg>
-          </motion.button>
+            <Link2 size={16} />
+          </button>
 
-          {/* Paste URL */}
-          <motion.button
+          <button
             type="button"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
             onClick={handlePaste}
-            className="link-embed-button"
-            title="Paste URL from clipboard"
+            className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
+            title="Paste link from clipboard"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-          </motion.button>
+            <Clipboard size={15} />
+          </button>
         </div>
       ) : (
-        <motion.form
-          initial={{ opacity: 0, width: 0 }}
-          animate={{ opacity: 1, width: 'auto' }}
-          exit={{ opacity: 0, width: 0 }}
-          onSubmit={handleUrlSubmit}
-          className="flex items-center gap-2 min-w-0"
-        >
+        <form onSubmit={handleUrlSubmit} className="flex items-center gap-1.5">
           <input
-            type="url"
+            type="text"
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="Enter URL..."
-            className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            onChange={(e) => {
+              setUrl(e.target.value);
+              if (errorMsg) setErrorMsg('');
+            }}
+            placeholder="Paste URL (e.g. linear.app)"
+            className="w-52 px-2.5 py-1.5 text-xs border border-gray-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#181C27] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
             disabled={isProcessing}
             autoFocus
           />
-
           <button
             type="submit"
             disabled={!url.trim() || isProcessing}
-            className="px-3 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+            className="px-2.5 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold inline-flex items-center gap-1"
           >
-            {isProcessing ? (
-              <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-            ) : (
-              'Add'
-            )}
+            {isProcessing ? <Loader2 size={13} className="animate-spin" /> : 'Embed'}
           </button>
-
           <button
             type="button"
             onClick={() => {
               setShowUrlInput(false);
               setUrl('');
+              setErrorMsg('');
             }}
-            className="px-3 py-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           >
-            ✕
+            <X size={14} />
           </button>
-        </motion.form>
+          {errorMsg && <span className="text-[11px] text-rose-500">{errorMsg}</span>}
+        </form>
       )}
     </div>
   );
 };
 
-// Link Preview Component
-export const LinkPreview = ({ linkData, onRemove, className = "" }) => {
+export const LinkPreview = ({ linkData, onRemove, className = '' }) => {
+  const href = normalizeUrl(linkData.url);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`link-preview bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 ${className}`}
+    <div
+      className={`group relative bg-gray-50 dark:bg-[#181C27] border border-gray-200/80 dark:border-white/[0.08] rounded-xl overflow-hidden hover:border-indigo-400 transition ${className}`}
     >
-      <div className="flex items-start gap-3">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-stretch gap-3 p-3 text-left"
+      >
         {linkData.image ? (
           <img
             src={linkData.image}
             alt=""
-            className="w-16 h-16 object-cover rounded flex-shrink-0"
+            className="w-20 h-16 object-cover rounded-lg flex-shrink-0 bg-gray-200 dark:bg-gray-800"
             onError={(e) => {
-              e.target.style.display = 'none';
+              e.currentTarget.style.display = 'none';
             }}
           />
         ) : (
-          <div className="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center flex-shrink-0">
-            <span className="text-2xl">{linkData.favicon}</span>
+          <div className="w-12 h-12 bg-white dark:bg-[#12151E] border border-gray-200 dark:border-white/[0.08] rounded-lg flex items-center justify-center flex-shrink-0 self-center">
+            {linkData.favicon && linkData.favicon.startsWith('http') ? (
+              <img src={linkData.favicon} alt="" className="w-5 h-5 rounded" />
+            ) : (
+              <Globe size={18} className="text-indigo-500" />
+            )}
           </div>
         )}
 
         <div className="flex-1 min-w-0">
-          <h4 className="font-medium text-gray-900 dark:text-white truncate">
-            {linkData.title}
-          </h4>
-          <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mt-1">
-            {linkData.description}
-          </p>
-          <div className="flex items-center justify-between mt-2">
-            <a
-              href={linkData.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-blue-500 hover:underline truncate"
-            >
-              {linkData.domain}
-            </a>
-            {onRemove && (
-              <button
-                onClick={onRemove}
-                className="text-gray-400 hover:text-red-500 ml-2"
-                title="Remove link"
-              >
-                ✕
-              </button>
+          <div className="flex items-center gap-1.5">
+            <h4 className="font-semibold text-sm text-gray-900 dark:text-white truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              {linkData.title || linkData.domain}
+            </h4>
+            <ExternalLink size={12} className="text-gray-400 shrink-0" />
+          </div>
+          {linkData.description && (
+            <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-0.5">
+              {linkData.description}
+            </p>
+          )}
+          <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-indigo-600 dark:text-indigo-400 font-medium truncate">
+            {linkData.favicon && linkData.favicon.startsWith('http') && (
+              <img src={linkData.favicon} alt="" className="w-3.5 h-3.5 rounded-xs shrink-0" />
             )}
+            <span className="truncate">{linkData.domain}</span>
           </div>
         </div>
-      </div>
-    </motion.div>
+      </a>
+
+      {onRemove && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onRemove();
+          }}
+          className="absolute top-2 right-2 p-1 rounded-md bg-white/80 dark:bg-black/40 text-gray-400 hover:text-rose-500 transition"
+          title="Remove link"
+        >
+          <X size={13} />
+        </button>
+      )}
+    </div>
   );
 };
 

@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { Sparkles } from 'lucide-react';
 import VoiceButton from '@/shared/components/VoiceButton';
 import nutritionService from '@/services/OptimizedNutritionService';
 
-const MealForm = ({ meal, defaultDate, onSave, onCancel }) => {
+const MealForm = ({ meal, defaultDate, defaultType = 'lunch', onSave, onCancel }) => {
   const [formData, setFormData] = useState({
     name: '',
-    type: 'lunch',
+    type: defaultType || 'lunch',
     date: defaultDate || new Date().toISOString().split('T')[0],
     time: '',
     quantity: '1',
@@ -32,10 +33,10 @@ const MealForm = ({ meal, defaultDate, onSave, onCancel }) => {
   const [nutritionSuggestions, setNutritionSuggestions] = useState([]);
 
   const mealTypes = [
-    { value: 'breakfast', label: 'Breakfast', icon: '🍳' },
-    { value: 'lunch', label: 'Lunch', icon: '🥗' },
-    { value: 'dinner', label: 'Dinner', icon: '🍽️' },
-    { value: 'snack', label: 'Snack', icon: '🍿' }
+    { value: 'breakfast', label: 'Breakfast' },
+    { value: 'lunch', label: 'Lunch' },
+    { value: 'dinner', label: 'Dinner' },
+    { value: 'snack', label: 'Snack' }
   ];
 
   const servingUnits = [
@@ -59,15 +60,21 @@ const MealForm = ({ meal, defaultDate, onSave, onCancel }) => {
 
   useEffect(() => {
     if (meal) {
-      setFormData({
+      setFormData((prev) => ({
+        ...prev,
         ...meal,
+        name: meal.name || '',
         ingredients: meal.ingredients || [],
         date: meal.date || defaultDate || new Date().toISOString().split('T')[0]
-      });
-    } else if (defaultDate) {
-      setFormData(prev => ({ ...prev, date: defaultDate }));
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        type: defaultType || prev.type || 'lunch',
+        date: defaultDate || prev.date || new Date().toISOString().split('T')[0]
+      }));
     }
-  }, [meal, defaultDate]);
+  }, [meal, defaultDate, defaultType]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -343,7 +350,8 @@ const MealForm = ({ meal, defaultDate, onSave, onCancel }) => {
               </>
             ) : (
               <>
-                🔍 Auto-analyze nutrition
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Auto-analyze nutrition</span>
               </>
             )}
           </button>
@@ -359,7 +367,7 @@ const MealForm = ({ meal, defaultDate, onSave, onCancel }) => {
           >
             {mealTypes.map(type => (
               <option key={type.value} value={type.value}>
-                {type.icon} {type.label}
+                {type.label}
               </option>
             ))}
           </select>
@@ -426,8 +434,9 @@ const MealForm = ({ meal, defaultDate, onSave, onCancel }) => {
       {autoCalculated && (
         <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
           <div className="flex items-center justify-between mb-3">
-            <h4 className="font-medium text-green-800 dark:text-green-200">
-              ✨ Auto-Calculated Nutrition Values
+            <h4 className="font-medium text-green-800 dark:text-green-200 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4" />
+              <span>Auto-Calculated Nutrition Values</span>
             </h4>
             {isAnalyzing && (
               <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">

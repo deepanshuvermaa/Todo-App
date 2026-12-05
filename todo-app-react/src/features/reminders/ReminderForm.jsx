@@ -36,12 +36,12 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
   ];
 
   const categories = [
-    { value: 'personal', label: 'Personal', icon: '👤' },
-    { value: 'work', label: 'Work', icon: '💼' },
-    { value: 'family', label: 'Family', icon: '👨‍👩‍👧‍👦' },
-    { value: 'medical', label: 'Medical', icon: '🏥' },
-    { value: 'business', label: 'Business', icon: '🏢' },
-    { value: 'other', label: 'Other', icon: '📞' }
+    { value: 'personal', label: 'Personal' },
+    { value: 'work', label: 'Work' },
+    { value: 'family', label: 'Family' },
+    { value: 'medical', label: 'Medical' },
+    { value: 'business', label: 'Business' },
+    { value: 'other', label: 'Other' }
   ];
 
   const reminderBeforeOptions = [
@@ -202,7 +202,7 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
           >
             {categories.map(cat => (
               <option key={cat.value} value={cat.value}>
-                {cat.icon} {cat.label}
+                {cat.label}
               </option>
             ))}
           </select>
@@ -349,8 +349,8 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
       {/* Priority Indicator */}
       {formData.priority === 'high' && (
         <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-700">
-          <p className="text-sm text-red-700 dark:text-red-300">
-            ⚠️ This is marked as a high priority reminder
+          <p className="text-sm text-red-700 dark:text-red-300 font-medium">
+            High priority reminder
           </p>
         </div>
       )}

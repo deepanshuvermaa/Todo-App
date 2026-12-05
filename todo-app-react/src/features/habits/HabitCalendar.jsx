@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 
 const HabitCalendar = ({ habits, habitHistory, onToggleDay }) => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -135,7 +136,7 @@ const HabitCalendar = ({ habits, habitHistory, onToggleDay }) => {
                     </div>
 
                     {status.percentage === 100 && (
-                      <span className="absolute top-1 right-1 text-xs">✨</span>
+                      <Check className="w-3 h-3 text-emerald-600 absolute top-1 right-1" />
                     )}
                   </>
                 )}

@@ -1,5 +1,23 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import {
+  CheckSquare,
+  Cloud,
+  DollarSign,
+  Utensils,
+  Target,
+  FileText,
+  BookOpen,
+  Phone,
+  Trophy,
+  ScanText,
+  Link2,
+  Film,
+  Smartphone,
+  Moon,
+  BellRing,
+  Lock
+} from 'lucide-react';
 import useAppStore from '@/store/useAppStore';
 
 const About = () => {
@@ -18,84 +36,84 @@ const About = () => {
 
   const features = [
     {
-      icon: '✓',
+      Icon: CheckSquare,
       title: 'Smart Task Management',
       description: 'Track daily tasks with automatic rollover for unfinished items. Never lose track of what needs to be done.'
     },
     {
-      icon: '☁️',
+      Icon: Cloud,
       title: 'Cloud Sync',
-      description: 'Real-time sync across all your devices. Your data updates instantly with Supabase backend.'
+      description: 'Real-time sync across all your devices. Your data updates smoothly with Cloudflare D1.'
     },
     {
-      icon: '💰',
+      Icon: DollarSign,
       title: 'Expense Tracking',
-      description: 'Comprehensive expense tracking with category-wise monthly budgets and budget alerts.'
+      description: 'Comprehensive expense tracking with category-wise monthly budgets, OCR receipt scanning, and alerts.'
     },
     {
-      icon: '🍽️',
+      Icon: Utensils,
       title: 'Meal & Nutrition Logging',
       description: 'Track your daily meals and nutrition intake with detailed logging and calorie tracking.'
     },
     {
-      icon: '🎯',
+      Icon: Target,
       title: 'Habit Formation',
       description: 'Build positive habits with streak tracking and visual progress indicators.'
     },
     {
-      icon: '📝',
+      Icon: FileText,
       title: 'Smart Notes',
-      description: 'Rich text notes with folders, tags, and organize your thoughts in one place.'
+      description: 'Rich Markdown and code notes with folders, tags, images, link previews, and OCR.'
     },
     {
-      icon: '📖',
+      Icon: BookOpen,
       title: 'Daily Journaling',
       description: 'Reflect on your day with structured journal entries and personal growth tracking.'
     },
     {
-      icon: '📞',
+      Icon: Phone,
       title: 'Call Reminders',
       description: 'Never forget to call important people with smart reminder system.'
     },
     {
-      icon: '🏆',
+      Icon: Trophy,
       title: 'Bucket List Goals',
       description: 'Track your life goals and dreams with detailed progress monitoring.'
     },
     {
-      icon: '📸',
+      Icon: ScanText,
       title: 'OCR Text Extraction',
-      description: 'Extract text from images using advanced Tesseract.js OCR with multiple languages.'
+      description: 'Extract structured data from images and receipts directly in the browser.'
     },
     {
-      icon: '🔗',
+      Icon: Link2,
       title: 'Link Management',
-      description: 'Save and organize important links with automatic previews and categorization.'
+      description: 'Save and organize important links with clickable rich previews and categorization.'
     },
     {
-      icon: '🎬',
+      Icon: Film,
       title: 'Movie Recommendations',
       description: 'Track movies, get smart recommendations, and manage your watchlist.'
     },
     {
-      icon: '📱',
+      Icon: Smartphone,
       title: 'Progressive Web App',
       description: 'Install on any device and use offline. Works seamlessly across desktop and mobile.'
     },
     {
-      icon: '🌙',
+      Icon: Moon,
       title: 'Dark Mode Support',
-      description: 'Easy on the eyes with beautiful dark theme that adapts to your preferences.'
+      description: 'Easy on the eyes with a crisp theme that remembers your exact preference.'
     },
     {
-      icon: '⏰',
+      Icon: BellRing,
       title: 'Alarms & Reminders',
-      description: 'Set alarms, schedule reminders, and never miss important moments.'
+      description: 'Set alarms, focus timers, and persistent alerts across desktop and mobile PWAs.'
     },
     {
-      icon: '🔒',
+      Icon: Lock,
       title: 'Privacy First',
-      description: 'Your data stays private. Secure authentication and encrypted cloud storage with Supabase.'
+      description: 'Your data stays private with user-isolated storage and authenticated sync.'
     }
   ];
 
@@ -180,7 +198,9 @@ const About = () => {
           Powerful Features
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((feature, index) => (
+          {features.map((feature, index) => {
+            const FeatureIcon = feature.Icon;
+            return (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}
@@ -188,7 +208,9 @@ const About = () => {
               transition={{ delay: 0.1 * index }}
               className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border hover:shadow-md transition-shadow"
             >
-              <div className="text-3xl mb-3">{feature.icon}</div>
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
+                <FeatureIcon className="w-5 h-5" />
+              </div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
                 {feature.title}
               </h3>
@@ -196,7 +218,8 @@ const About = () => {
                 {feature.description}
               </p>
             </motion.div>
-          ))}
+            );
+          })}
         </div>
       </motion.div>
 
@@ -280,7 +303,7 @@ const About = () => {
         <div className="flex justify-center gap-4 text-sm">
           <span>Version 2.0.0</span>
           <span>•</span>
-          <span>Built with ❤️ using React</span>
+          <span>Built with React</span>
           <span>•</span>
           <span>Privacy Focused</span>
         </div>

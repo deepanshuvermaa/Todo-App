@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Lock, Users, ScrollText, Check } from 'lucide-react';
 import useAppStore from '@/store/useAppStore';
 
 export default function AdminPanel() {
@@ -27,7 +28,7 @@ export default function AdminPanel() {
   if (!isAdmin) {
     return (
       <div className="p-8 text-center bg-white dark:bg-gray-800 rounded-2xl shadow border border-red-200 dark:border-red-900/50">
-        <div className="text-4xl mb-3">🔒</div>
+        <div className="mb-3 flex justify-center text-red-500"><Lock className="w-10 h-10" /></div>
         <h2 className="text-xl font-bold text-gray-900 dark:text-white">Access Denied</h2>
         <p className="text-gray-500 dark:text-gray-400 mt-2">
           The Admin Panel & RBAC management is restricted to <strong>deepanshuverma966@gmail.com</strong>.
@@ -114,22 +115,25 @@ export default function AdminPanel() {
         <div className="flex gap-2 mt-6 pt-4 border-t border-indigo-700/50">
           <button
             onClick={() => setActiveTab('users')}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition ${activeTab === 'users' ? 'bg-white text-indigo-900 shadow' : 'text-indigo-200 hover:text-white hover:bg-indigo-800/40'}`}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${activeTab === 'users' ? 'bg-white text-indigo-900 shadow' : 'text-indigo-200 hover:text-white hover:bg-indigo-800/40'}`}
           >
-            👥 User Management & RBAC ({users.length})
+            <Users className="w-4 h-4" />
+            <span>User Management & RBAC ({users.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('logs')}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition ${activeTab === 'logs' ? 'bg-white text-indigo-900 shadow' : 'text-indigo-200 hover:text-white hover:bg-indigo-800/40'}`}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${activeTab === 'logs' ? 'bg-white text-indigo-900 shadow' : 'text-indigo-200 hover:text-white hover:bg-indigo-800/40'}`}
           >
-            📜 Activity & Audit Logs ({logs.length})
+            <ScrollText className="w-4 h-4" />
+            <span>Activity & Audit Logs ({logs.length})</span>
           </button>
         </div>
       </div>
 
       {message && (
-        <div className="p-4 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 rounded-xl text-sm font-medium">
-          ✓ {message}
+        <div className="p-4 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 rounded-xl text-sm font-medium flex items-center gap-2">
+          <Check className="w-4 h-4 shrink-0" />
+          <span>{message}</span>
         </div>
       )}
 

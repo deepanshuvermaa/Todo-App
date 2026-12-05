@@ -89,13 +89,13 @@ const MigrationPrompt = ({ onComplete }) => {
                 What will be migrated:
               </h3>
               <ul className="text-sm text-blue-800 dark:text-blue-400 space-y-1">
-                <li>✓ All tasks and completion history</li>
-                <li>✓ Expenses and budgets</li>
-                <li>✓ Notes and journals</li>
-                <li>✓ Habits and streaks</li>
-                <li>✓ Meal tracking data</li>
-                <li>✓ Call reminders</li>
-                <li>✓ Google Sheets configuration</li>
+                <li>• All tasks and completion history</li>
+                <li>• Expenses and budgets</li>
+                <li>• Notes and journals</li>
+                <li>• Habits and streaks</li>
+                <li>• Meal tracking data</li>
+                <li>• Call reminders</li>
+                <li>• Google Sheets configuration</li>
               </ul>
             </div>
 

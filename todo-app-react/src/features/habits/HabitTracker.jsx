@@ -6,6 +6,7 @@ import HabitStats from './HabitStats';
 import HabitCalendar from './HabitCalendar';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
+import { X, Clock, Flame, Check } from 'lucide-react';
 
 const HabitTracker = () => {
   const { habits, habitHistory, addHabit, updateHabit, deleteHabit, toggleHabitDay } = useAppStore();
@@ -220,8 +221,10 @@ const HabitTracker = () => {
                 >
                   <HabitCard
                     habit={habit}
+                    history={habitHistory[habit.id] || {}}
                     viewMode={viewMode}
                     onToggleToday={() => handleToggleDay(habit.id, new Date().toISOString().split('T')[0])}
+                    onToggleDate={(dateStr) => handleToggleDay(habit.id, dateStr)}
                     onEdit={() => {
                       setEditingHabit(habit);
                       setShowForm(true);
@@ -259,6 +262,114 @@ const HabitTracker = () => {
           </p>
         </motion.div>
       )}
+
+      {/* Editorial Habit Detail Sheet (Image 1 Right Pattern) */}
+      <AnimatePresence>
+        {selectedHabit && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+            onClick={() => setSelectedHabit(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md bg-[#FCFBF8] dark:bg-[#12151E] border border-gray-200 dark:border-white/[0.1] rounded-3xl p-6 shadow-2xl space-y-5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+                  <Flame className="w-3.5 h-3.5" />
+                  {selectedHabit.currentStreak}d active streak
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => {
+                      setEditingHabit(selectedHabit);
+                      setSelectedHabit(null);
+                      setShowForm(true);
+                    }}
+                    className="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-white/[0.08] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-white/[0.14]"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => setSelectedHabit(null)}
+                    className="p-1.5 rounded-full bg-gray-100 dark:bg-white/[0.08] text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <h2 className="text-2xl font-serif font-medium leading-snug text-gray-900 dark:text-white">
+                  I will <span className="underline decoration-orange-400 underline-offset-4">{selectedHabit.name}</span>
+                  {selectedHabit.reminder ? `, at ${selectedHabit.reminder}` : ''}
+                </h2>
+                <div className="mt-3 flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span className="capitalize">{selectedHabit.frequency || 'Daily'} schedule</span>
+                  <span>·</span>
+                  <span>{selectedHabit.completionRate}% 30-day rate</span>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-[#171B26] border border-gray-200/80 dark:border-white/[0.06] rounded-2xl p-4">
+                <div className="flex items-baseline justify-between mb-3">
+                  <div>
+                    <div className="text-xs font-semibold text-gray-500 dark:text-gray-400">Total repetitions</div>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white mt-0.5">
+                      {habitsWithStats.find((h) => h.id === selectedHabit.id)?.totalDays || 0}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handleToggleDay(selectedHabit.id, new Date().toISOString().split('T')[0])}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+                      habitsWithStats.find((h) => h.id === selectedHabit.id)?.completedToday
+                        ? 'bg-orange-500 text-white'
+                        : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+                    }`}
+                  >
+                    <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                    <span>
+                      {habitsWithStats.find((h) => h.id === selectedHabit.id)?.completedToday
+                        ? 'Completed Today'
+                        : 'Log Today'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-7 gap-1.5 pt-2">
+                  {Array.from({ length: 28 }).map((_, idx) => {
+                    const d = new Date();
+                    d.setDate(d.getDate() - (27 - idx));
+                    const ds = d.toISOString().split('T')[0];
+                    const done = !!(habitHistory[selectedHabit.id] || {})[ds];
+                    return (
+                      <button
+                        key={ds}
+                        onClick={() => handleToggleDay(selectedHabit.id, ds)}
+                        title={ds}
+                        className={`aspect-square rounded-md text-[10px] font-mono flex items-center justify-center transition ${
+                          done
+                            ? 'bg-orange-500 text-white font-semibold'
+                            : 'bg-gray-100 dark:bg-white/[0.06] text-gray-400 hover:bg-gray-200 dark:hover:bg-white/[0.12]'
+                        }`}
+                      >
+                        {d.getDate()}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

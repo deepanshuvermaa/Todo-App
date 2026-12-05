@@ -1,361 +1,280 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAppStore from '@/store/useAppStore';
+import { executeVoiceCommand } from '@/utils/voiceCommandRouter';
+import { Mic, Square, Send, Trash2, Volume2, VolumeX } from 'lucide-react';
 
 const VoiceCommands = () => {
   const navigate = useNavigate();
-  const { addTask, addNote, addJournalEntry } = useAppStore();
+  const store = useAppStore();
 
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
+  const [speakResponses, setSpeakResponses] = useState(false);
   const [command, setCommand] = useState('');
   const [result, setResult] = useState('');
   const [history, setHistory] = useState([]);
 
   const recognition = useRef(null);
-  const synth = useRef(null);
-  // Keep a stable ref to processCommand so the onresult handler always calls the latest version
-  const processCommandRef = useRef(null);
+  const commitTimerRef = useRef(null);
+  const handledRef = useRef(false);
+  const contextRef = useRef({ navigate, store });
+  contextRef.current = { navigate, store };
 
-  useEffect(() => {
-    // Check browser support
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const SpeechSynthesis = window.speechSynthesis;
+  const runCommand = async (rawText) => {
+    const trimmed = (rawText || '').trim();
+    if (!trimmed) return;
+    handledRef.current = true;
+    try { recognition.current?.stop(); } catch {}
 
-    if (SpeechRecognition && SpeechSynthesis) {
-      setIsSupported(true);
+    const { action, response } = await executeVoiceCommand(trimmed, contextRef.current);
+    setResult(response);
 
-      // Setup speech recognition
-      recognition.current = new SpeechRecognition();
-      recognition.current.continuous = false;
-      recognition.current.interimResults = false;
-      recognition.current.lang = 'en-US';
-
-      recognition.current.onstart = () => setIsListening(true);
-      recognition.current.onend = () => setIsListening(false);
-
-      recognition.current.onresult = (event) => {
-        const heard = event.results[0][0].transcript;
-        setTranscript(heard);
-        // Use the ref so we always call the latest processCommand (avoids stale closure)
-        if (processCommandRef.current) processCommandRef.current(heard);
-      };
-
-      recognition.current.onerror = (event) => {
-        if (event.error === 'no-speech') return; // not a real error — user just didn't speak
-        console.error('Speech recognition error:', event.error);
-        setIsListening(false);
-        setResult(`Error: ${event.error}`);
-      };
-
-      synth.current = SpeechSynthesis;
+    if (speakResponses && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(response);
+      utterance.rate = 1.08;
+      window.speechSynthesis.speak(utterance);
     }
 
-    return () => {
-      if (recognition.current) {
-        recognition.current.stop();
+    setHistory((prev) => [
+      {
+        id: Date.now(),
+        timestamp: new Date().toLocaleTimeString(),
+        command: trimmed,
+        action,
+        response
+      },
+      ...prev.slice(0, 9)
+    ]);
+  };
+
+  const runCommandRef = useRef(runCommand);
+  runCommandRef.current = runCommand;
+
+  useEffect(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    setIsSupported(true);
+    const rec = new SpeechRecognition();
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.lang = 'en-US';
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => {
+      setIsListening(true);
+      handledRef.current = false;
+    };
+
+    rec.onresult = (event) => {
+      let full = '';
+      let isFinal = false;
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        full += event.results[i][0].transcript;
+        if (event.results[i].isFinal) isFinal = true;
       }
+      const cleaned = full.trim();
+      if (!cleaned) return;
+      setTranscript(cleaned);
+
+      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
+      if (isFinal) {
+        if (!handledRef.current) runCommandRef.current(cleaned);
+      } else {
+        commitTimerRef.current = setTimeout(() => {
+          if (!handledRef.current) runCommandRef.current(cleaned);
+        }, 600);
+      }
+    };
+
+    rec.onerror = (event) => {
+      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
+      setIsListening(false);
+      if (event.error !== 'no-speech' && event.error !== 'aborted') {
+        setResult(`Speech error: ${event.error}`);
+      }
+    };
+
+    rec.onend = () => {
+      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
+      setIsListening(false);
+    };
+
+    recognition.current = rec;
+    return () => {
+      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
+      try { rec.stop(); } catch {}
     };
   }, []);
 
-  const speak = (text) => {
-    if (synth.current) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.8;
-      utterance.pitch = 1;
-      synth.current.speak(utterance);
-    }
-  };
-
-  const startListening = () => {
-    if (recognition.current && !isListening) {
-      recognition.current.start();
+  const toggleListening = () => {
+    if (!recognition.current) return;
+    if (isListening) {
+      if (transcript && !handledRef.current) runCommand(transcript);
+      else try { recognition.current.stop(); } catch {}
+    } else {
       setTranscript('');
       setResult('');
+      try { recognition.current.start(); } catch {}
     }
-  };
-
-  const stopListening = () => {
-    if (recognition.current && isListening) {
-      recognition.current.stop();
-    }
-  };
-
-  const processCommand = useCallback(async (text) => {
-    const lowerText = text.toLowerCase();
-    let response = '';
-    let action = '';
-
-    try {
-      // Task commands
-      if (lowerText.includes('add task') || lowerText.includes('create task') || lowerText.includes('new task')) {
-        const taskText = text.replace(/(add task|create task|new task)/i, '').trim();
-        if (taskText) {
-          await addTask(taskText);
-          response = `Task "${taskText}" added successfully!`;
-          action = 'Task Added';
-        } else {
-          response = 'Please specify what task to add.';
-        }
-      }
-
-      // Note commands
-      else if (lowerText.includes('add note') || lowerText.includes('create note') || lowerText.includes('new note')) {
-        const noteText = text.replace(/(add note|create note|new note)/i, '').trim();
-        if (noteText) {
-          await addNote({
-            title: noteText.split(' ').slice(0, 5).join(' '),
-            content: noteText,
-            folder: 'Voice Notes',
-            tags: ['voice']
-          });
-          response = `Note created successfully!`;
-          action = 'Note Added';
-        } else {
-          response = 'Please specify the note content.';
-        }
-      }
-
-      // Journal commands
-      else if (lowerText.includes('journal') || lowerText.includes('diary')) {
-        const journalText = text.replace(/(add to journal|create journal|journal|diary)/i, '').trim();
-        if (journalText) {
-          await addJournalEntry({
-            date: new Date().toISOString().split('T')[0],
-            content: journalText,
-            mood: 'good',
-            tags: ['voice']
-          });
-          response = `Journal entry added successfully!`;
-          action = 'Journal Added';
-        } else {
-          response = 'Please specify the journal content.';
-        }
-      }
-
-      // Navigation commands
-      else if (lowerText.includes('go to') || lowerText.includes('open') || lowerText.includes('show')) {
-        if (lowerText.includes('task')) {
-          navigate('/tasks');
-          response = 'Opening tasks page.';
-          action = 'Navigation';
-        } else if (lowerText.includes('note')) {
-          navigate('/notes');
-          response = 'Opening notes page.';
-          action = 'Navigation';
-        } else if (lowerText.includes('journal')) {
-          navigate('/journal');
-          response = 'Opening journal page.';
-          action = 'Navigation';
-        } else if (lowerText.includes('dashboard')) {
-          navigate('/');
-          response = 'Opening dashboard.';
-          action = 'Navigation';
-        } else if (lowerText.includes('settings')) {
-          navigate('/settings');
-          response = 'Opening settings.';
-          action = 'Navigation';
-        }
-      }
-
-      // Help command
-      else if (lowerText.includes('help') || lowerText.includes('what can you do')) {
-        response = 'I can help you add tasks, create notes, write journal entries, and navigate the app. Try saying "add task call mom" or "create note meeting notes".';
-        action = 'Help';
-      }
-
-      // Unknown command
-      else {
-        response = `I heard "${text}" but I'm not sure what to do with that. Try "add task", "create note", "journal", or "help".`;
-        action = 'Unknown';
-      }
-
-    } catch (error) {
-      response = `Error processing command: ${error.message}`;
-      action = 'Error';
-    }
-
-    setResult(response);
-    speak(response);
-
-    // Add to history
-    const historyItem = {
-      id: Date.now(),
-      timestamp: new Date().toLocaleTimeString(),
-      command: text,
-      action,
-      response
-    };
-
-    setHistory(prev => [historyItem, ...prev.slice(0, 9)]); // Keep last 10
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [addTask, addNote, addJournalEntry, navigate]);
-
-  // Keep the ref in sync so the speech recognition onresult always uses the latest version
-  processCommandRef.current = processCommand;
-
-  const processTextCommand = () => {
-    if (command.trim()) {
-      processCommand(command);
-      setCommand('');
-    }
-  };
-
-  const clearHistory = () => {
-    setHistory([]);
   };
 
   const commands = [
-    { text: 'Add task buy groceries', description: 'Creates a new task' },
-    { text: 'Create note meeting summary', description: 'Creates a new note' },
-    { text: 'Journal had a great day today', description: 'Adds journal entry' },
-    { text: 'Go to tasks', description: 'Navigate to tasks page' },
-    { text: 'Open notes', description: 'Navigate to notes page' },
-    { text: 'Show dashboard', description: 'Navigate to dashboard' },
-    { text: 'Help', description: 'Shows available commands' }
+    { text: 'Open expenses', description: 'Instantly navigates to Expenses & Budget' },
+    { text: 'Go to notes', description: 'Opens Notes Vault' },
+    { text: 'Show sunday ritual', description: 'Opens Sunday Weekly Ritual' },
+    { text: 'Add task review Q4 roadmap', description: 'Creates a task immediately' },
+    { text: 'Add expense 250 lunch', description: 'Logs ₹250 expense cleanly' },
+    { text: 'Create note architecture ideas', description: 'Saves a new note in Voice Notes' },
+    { text: 'Dark mode / Light mode', description: 'Toggles application theme' }
   ];
 
-  if (!isSupported) {
-    return (
-      <div className="voice-commands max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <h2 className="text-xl font-bold text-red-800 mb-2">Voice Commands Not Supported</h2>
-          <p className="text-red-700">
-            Your browser doesn't support voice recognition. Please use a modern browser like Chrome, Edge, or Safari.
+  return (
+    <div className="voice-commands max-w-[1440px] mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Voice Commands
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Instant speech-to-action router for navigation, tasks, expenses, notes, and theme control
           </p>
         </div>
-      </div>
-    );
-  }
 
-  return (
-    <div className="voice-commands max-w-6xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-          🎤 Voice Commands
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400">
-          Control your app with voice commands. Add tasks, create notes, and navigate hands-free.
-        </p>
+        <button
+          onClick={() => setSpeakResponses(!speakResponses)}
+          className="btn-secondary inline-flex items-center gap-2 self-start sm:self-auto"
+        >
+          {speakResponses ? <Volume2 size={16} className="text-indigo-500" /> : <VolumeX size={16} />}
+          <span>{speakResponses ? 'Voice Feedback On' : 'Voice Feedback Off'}</span>
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Voice Input Section */}
-        <div className="space-y-6">
-          {/* Voice Recorder */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <h2 className="text-xl font-semibold mb-4">Voice Input</h2>
+      {!isSupported && (
+        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-sm text-rose-700 dark:text-rose-300">
+          Browser SpeechRecognition is unavailable here. You can still run any command using the text box below.
+        </div>
+      )}
 
-            <div className="text-center mb-6">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={isListening ? stopListening : startListening}
-                className={`w-24 h-24 rounded-full flex items-center justify-center text-4xl transition-all ${
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-6 space-y-6">
+          <div className="life-panel p-6 text-center space-y-4">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white text-left">Live Voice Capture</h2>
+
+            <div className="py-4 flex flex-col items-center gap-3">
+              <button
+                onClick={toggleListening}
+                disabled={!isSupported}
+                className={`w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-md disabled:opacity-40 ${
                   isListening
-                    ? 'bg-red-500 text-white animate-pulse'
-                    : 'bg-blue-500 text-white hover:bg-blue-600'
+                    ? 'bg-rose-600 text-white animate-pulse scale-105'
+                    : 'bg-indigo-600 hover:bg-indigo-500 text-white'
                 }`}
               >
-                {isListening ? '🔴' : '🎤'}
-              </motion.button>
-              <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                {isListening ? 'Listening... Click to stop' : 'Click to start voice input'}
+                {isListening ? <Square size={26} className="fill-white" /> : <Mic size={28} />}
+              </button>
+              <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">
+                {isListening ? 'Listening (auto-executes cleanly)...' : 'Click microphone and speak'}
               </p>
             </div>
 
             {transcript && (
-              <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                <p className="text-sm text-gray-600 dark:text-gray-400">You said:</p>
-                <p className="font-medium">{transcript}</p>
+              <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/20 text-left">
+                <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Heard</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{transcript}</p>
               </div>
             )}
 
             {result && (
-              <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                <p className="text-sm text-gray-600 dark:text-gray-400">Response:</p>
-                <p className="font-medium">{result}</p>
+              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 text-left">
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Executed</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{result}</p>
               </div>
             )}
           </div>
 
-          {/* Text Input Alternative */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <h3 className="text-lg font-semibold mb-4">Or Type a Command</h3>
+          <div className="life-panel p-6 space-y-3">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-white">Test or Type Command</h3>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={command}
                 onChange={(e) => setCommand(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && processTextCommand()}
-                placeholder="Type a command..."
-                className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && command.trim()) {
+                    runCommand(command);
+                    setCommand('');
+                  }
+                }}
+                placeholder="e.g. open expenses, add task call Sam..."
+                className="input-field flex-1"
               />
               <button
-                onClick={processTextCommand}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                onClick={() => {
+                  if (command.trim()) {
+                    runCommand(command);
+                    setCommand('');
+                  }
+                }}
+                className="btn-primary inline-flex items-center gap-1.5"
               >
-                Send
+                <Send size={15} />
+                <span>Run</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Commands & History Section */}
-        <div className="space-y-6">
-          {/* Available Commands */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <h3 className="text-lg font-semibold mb-4">Available Commands</h3>
-            <div className="space-y-3">
-              {commands.map((cmd, index) => (
-                <div key={index} className="border-l-4 border-blue-500 pl-3">
-                  <p className="font-mono text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+        <div className="lg:col-span-6 space-y-6">
+          <div className="life-panel p-6 space-y-3">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-white">Supported Commands</h3>
+            <div className="space-y-2.5">
+              {commands.map((cmd, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => runCommand(cmd.text)}
+                  className="w-full text-left p-3 rounded-xl bg-gray-50 dark:bg-[#181C27] border border-gray-200/70 dark:border-white/[0.06] hover:border-indigo-400 transition block"
+                >
+                  <p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                     "{cmd.text}"
                   </p>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                    {cmd.description}
-                  </p>
-                </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{cmd.description}</p>
+                </button>
               ))}
             </div>
           </div>
 
-          {/* Command History */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold">Command History</h3>
+          <div className="life-panel p-6 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold text-gray-900 dark:text-white">History</h3>
               {history.length > 0 && (
                 <button
-                  onClick={clearHistory}
-                  className="text-sm text-red-500 hover:text-red-600"
+                  onClick={() => setHistory([])}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 hover:underline"
                 >
-                  Clear
+                  <Trash2 size={13} />
+                  <span>Clear</span>
                 </button>
               )}
             </div>
 
             {history.length === 0 ? (
-              <p className="text-gray-500 text-center py-4">No commands yet</p>
+              <p className="text-sm text-gray-400 py-4 text-center">No commands executed yet</p>
             ) : (
-              <div className="space-y-2 max-h-64 overflow-y-auto">
+              <div className="space-y-2 max-h-60 overflow-y-auto">
                 {history.map((item) => (
-                  <div key={item.id} className="border border-gray-200 dark:border-gray-700 rounded p-3">
-                    <div className="flex justify-between items-start mb-1">
-                      <span className="text-xs text-gray-500">{item.timestamp}</span>
-                      <span className={`text-xs px-2 py-1 rounded-full ${
-                        item.action === 'Error' ? 'bg-red-100 text-red-700' :
-                        item.action === 'Task Added' ? 'bg-green-100 text-green-700' :
-                        item.action === 'Note Added' ? 'bg-blue-100 text-blue-700' :
-                        item.action === 'Journal Added' ? 'bg-purple-100 text-purple-700' :
-                        'bg-gray-100 text-gray-700'
-                      }`}>
+                  <div key={item.id} className="p-3 rounded-xl bg-gray-50 dark:bg-[#181C27] border border-gray-200/60 dark:border-white/[0.06]">
+                    <div className="flex justify-between items-center text-xs text-gray-500 mb-1">
+                      <span>{item.timestamp}</span>
+                      <span className="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold">
                         {item.action}
                       </span>
                     </div>
-                    <p className="text-sm font-medium">{item.command}</p>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{item.response}</p>
+                    <p className="text-sm font-medium text-gray-900 dark:text-white">{item.command}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{item.response}</p>
                   </div>
                 ))}
               </div>

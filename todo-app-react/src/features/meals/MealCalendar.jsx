@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { Sunrise, Sun, Moon, Coffee, Utensils } from 'lucide-react';
 
 const MealCalendar = ({ meals, onDateSelect, onAddMeal }) => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -72,13 +73,14 @@ const MealCalendar = ({ meals, onDateSelect, onAddMeal }) => {
   };
 
   const getMealTypeIcon = (type) => {
+    const cls = "w-3.5 h-3.5 text-indigo-500";
     const icons = {
-      breakfast: '🍳',
-      lunch: '🥗',
-      dinner: '🍽️',
-      snack: '🍿'
+      breakfast: <Sunrise className={cls} />,
+      lunch: <Sun className={cls} />,
+      dinner: <Moon className={cls} />,
+      snack: <Coffee className={cls} />
     };
-    return icons[type] || '🍴';
+    return icons[type] || <Utensils className={cls} />;
   };
 
   return (
@@ -216,18 +218,18 @@ const MealCalendar = ({ meals, onDateSelect, onAddMeal }) => {
         </div>
 
         <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-          <div className="flex gap-4 text-sm">
-            <span className="flex items-center gap-1">
-              <span>🍳</span> Breakfast
+          <div className="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-300">
+            <span className="flex items-center gap-1.5">
+              <Sunrise className="w-4 h-4 text-amber-500" /> Breakfast
             </span>
-            <span className="flex items-center gap-1">
-              <span>🥗</span> Lunch
+            <span className="flex items-center gap-1.5">
+              <Sun className="w-4 h-4 text-emerald-500" /> Lunch
             </span>
-            <span className="flex items-center gap-1">
-              <span>🍽️</span> Dinner
+            <span className="flex items-center gap-1.5">
+              <Moon className="w-4 h-4 text-indigo-500" /> Dinner
             </span>
-            <span className="flex items-center gap-1">
-              <span>🍿</span> Snack
+            <span className="flex items-center gap-1.5">
+              <Coffee className="w-4 h-4 text-orange-500" /> Snack
             </span>
           </div>
         </div>

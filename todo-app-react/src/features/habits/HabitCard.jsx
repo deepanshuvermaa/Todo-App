@@ -1,7 +1,83 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import {
+  Activity,
+  TrendingUp,
+  BookOpen,
+  Brain,
+  Users,
+  Palette,
+  DollarSign,
+  Star,
+  Target,
+  Dumbbell,
+  PenLine,
+  Droplets,
+  Utensils,
+  Moon,
+  Pill,
+  Ban,
+  Smartphone,
+  Flame,
+  Check,
+  Clock,
+  Pencil,
+  Trash2
+} from 'lucide-react';
 
-const HabitCard = ({ habit, viewMode, onToggleToday, onEdit, onDelete, onClick }) => {
+const HABIT_ICONS = {
+  health: Activity,
+  fitness: Dumbbell,
+  run: Activity,
+  productivity: TrendingUp,
+  learning: BookOpen,
+  book: BookOpen,
+  write: PenLine,
+  mindfulness: Brain,
+  water: Droplets,
+  meal: Utensils,
+  sleep: Moon,
+  social: Users,
+  creativity: Palette,
+  finance: DollarSign,
+  pill: Pill,
+  no: Ban,
+  phone: Smartphone,
+  other: Star
+};
+
+function buildHeatmapColumns(history = {}, weeks = 12) {
+  const today = new Date();
+  const todayDay = today.getDay();
+  const cols = [];
+  for (let w = weeks - 1; w >= 0; w--) {
+    const col = [];
+    for (let d = 0; d < 7; d++) {
+      const diffDays = w * 7 + (todayDay - d);
+      const dt = new Date(today);
+      dt.setDate(today.getDate() - diffDays);
+      const dateStr = dt.toISOString().split('T')[0];
+      col.push({
+        dateStr,
+        done: !!history[dateStr],
+        isFuture: dt > today
+      });
+    }
+    cols.push(col);
+  }
+  return cols;
+}
+
+const HabitCard = ({
+  habit,
+  history = {},
+  viewMode,
+  onToggleToday,
+  onToggleDate,
+  onEdit,
+  onDelete,
+  onClick
+}) => {
   const getFrequencyText = (frequency) => {
     switch (frequency) {
       case 'daily':
@@ -11,264 +87,217 @@ const HabitCard = ({ habit, viewMode, onToggleToday, onEdit, onDelete, onClick }
       case 'custom':
         return `${habit.targetDays} days/week`;
       default:
-        return frequency;
+        return frequency || 'Daily';
     }
   };
 
-  const getStreakColor = (streak) => {
-    if (streak === 0) return 'text-gray-500';
-    if (streak < 7) return 'text-yellow-500';
-    if (streak < 30) return 'text-blue-500';
-    if (streak < 100) return 'text-purple-500';
-    return 'text-red-500';
+  const renderHabitIcon = (category, iconKey, size = 'w-4 h-4') => {
+    const Icon = HABIT_ICONS[iconKey] || HABIT_ICONS[category] || Target;
+    return <Icon className={`${size} text-orange-600 dark:text-orange-400`} />;
   };
 
-  const getCompletionColor = (rate) => {
-    if (rate >= 90) return 'bg-green-500';
-    if (rate >= 70) return 'bg-blue-500';
-    if (rate >= 50) return 'bg-yellow-500';
-    return 'bg-red-500';
-  };
-
-  const getCategoryIcon = (category) => {
-    const icons = {
-      health: '💪',
-      productivity: '📈',
-      learning: '📚',
-      mindfulness: '🧘',
-      social: '👥',
-      creativity: '🎨',
-      finance: '💰',
-      other: '⭐'
-    };
-    return icons[habit.category] || '📌';
-  };
+  const heatmapCols = buildHeatmapColumns(history, 12);
+  const todayStr = new Date().toISOString().split('T')[0];
 
   if (viewMode === 'list') {
     return (
       <motion.div
-        whileHover={{ scale: 1.01 }}
-        className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 cursor-pointer"
+        whileHover={{ y: -1 }}
         onClick={onClick}
+        className="bg-[#FCFBF8] dark:bg-[#12151E] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-4 shadow-xs hover:border-gray-300 dark:hover:border-white/[0.16] transition"
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4 flex-1">
-            {/* Checkbox */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleToday();
-              }}
-              className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-colors ${
-                habit.completedToday
-                  ? 'bg-green-500 border-green-500'
-                  : 'border-gray-300 hover:border-green-500'
-              }`}
-            >
-              {habit.completedToday && (
-                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                </svg>
+        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleToday();
+            }}
+            className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
+              habit.completedToday
+                ? 'bg-orange-500 border-orange-500 text-white'
+                : 'border-gray-300 dark:border-gray-600 hover:border-orange-500'
+            }`}
+          >
+            {habit.completedToday && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
+          </button>
+
+          <div className="min-w-0">
+            <h3 className="font-semibold text-[15px] text-gray-900 dark:text-white truncate">
+              {habit.name}
+            </h3>
+            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <span>{getFrequencyText(habit.frequency)}</span>
+              {habit.reminder && (
+                <>
+                  <span>·</span>
+                  <span>{habit.reminder}</span>
+                </>
               )}
-            </button>
-
-            {/* Icon & Name */}
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">{habit.icon || getCategoryIcon(habit.category)}</span>
-              <div>
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100">{habit.name}</h3>
-                <p className="text-sm text-gray-500">{getFrequencyText(habit.frequency)}</p>
-              </div>
             </div>
+          </div>
+        </div>
 
-            {/* Stats */}
-            <div className="flex items-center gap-6 ml-auto">
-              <div className="text-center">
-                <p className={`text-xl font-bold ${getStreakColor(habit.currentStreak)}`}>
-                  {habit.currentStreak}
-                </p>
-                <p className="text-xs text-gray-500">streak</p>
-              </div>
-
-              <div className="text-center">
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                  {habit.completionRate}%
-                </p>
-                <p className="text-xs text-gray-500">rate</p>
-              </div>
-
-              <div className="text-center">
-                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                  {habit.totalDays}
-                </p>
-                <p className="text-xs text-gray-500">total</p>
-              </div>
+        <div className="flex items-center gap-5 shrink-0">
+          <div className="text-right">
+            <div className="text-sm font-bold font-mono text-gray-900 dark:text-white">
+              {habit.totalDays || 0} reps
+            </div>
+            <div className="text-[11px] text-orange-600 dark:text-orange-400 font-medium">
+              {habit.currentStreak}d streak
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="flex gap-1 ml-4">
+          <div className="flex items-center gap-1">
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onEdit();
               }}
-              className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900 rounded"
+              className="p-1.5 text-gray-400 hover:text-indigo-600 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+              title="Edit"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-              </svg>
+              <Pencil className="w-4 h-4" />
             </button>
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete();
               }}
-              className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900 rounded"
+              className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10"
+              title="Delete"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
+              <Trash2 className="w-4 h-4" />
             </button>
           </div>
-        </div>
-
-        {/* Progress Bar */}
-        <div className="mt-3 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${habit.completionRate}%` }}
-            transition={{ duration: 0.5 }}
-            className={`h-full ${getCompletionColor(habit.completionRate)}`}
-          />
         </div>
       </motion.div>
     );
   }
 
-  // Grid View
+  // Atomic Editorial Habit Card with 12-Week Dot Matrix Heatmap (Image 1 Right)
   return (
     <motion.div
-      whileHover={{ scale: 1.02 }}
-      className={`bg-white dark:bg-gray-800 rounded-lg shadow-md border ${
-        habit.completedToday ? 'border-green-500' : 'border-gray-200 dark:border-gray-700'
-      } p-5 cursor-pointer`}
+      whileHover={{ y: -2 }}
       onClick={onClick}
+      className={`bg-[#FCFBF8] dark:bg-[#12151E] border rounded-2xl p-5 cursor-pointer flex flex-col justify-between shadow-xs transition group ${
+        habit.completedToday
+          ? 'border-orange-300/90 dark:border-orange-500/40'
+          : 'border-gray-200/85 dark:border-white/[0.08] hover:border-gray-300 dark:hover:border-white/[0.16]'
+      }`}
     >
-      {/* Header */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">{habit.icon || getCategoryIcon(habit.category)}</span>
-          <div>
-            <h3 className="font-semibold text-gray-900 dark:text-gray-100">{habit.name}</h3>
-            <p className="text-sm text-gray-500">{getFrequencyText(habit.frequency)}</p>
+      {/* Top Commitment Statement Row */}
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
+            <span className="p-1.5 rounded-lg bg-orange-50 dark:bg-orange-500/15">
+              {renderHabitIcon(habit.category, habit.icon)}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {getFrequencyText(habit.frequency)}
+              {habit.reminder ? ` at ${habit.reminder}` : ''}
+            </span>
           </div>
+
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleToday();
+            }}
+            aria-label="Toggle today"
+            className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
+              habit.completedToday
+                ? 'bg-orange-500 border-orange-500 text-white shadow-xs'
+                : 'border-gray-300 dark:border-gray-600 hover:border-orange-500'
+            }`}
+          >
+            {habit.completedToday && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
+          </button>
         </div>
 
-        {/* Completion Checkbox */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleToday();
-          }}
-          className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-colors ${
-            habit.completedToday
-              ? 'bg-green-500 border-green-500'
-              : 'border-gray-300 hover:border-green-500'
-          }`}
-        >
-          {habit.completedToday && (
-            <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-            </svg>
-          )}
-        </button>
-      </div>
-
-      {/* Current Streak */}
-      <div className="mb-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-gray-500">Current Streak</span>
-          <span className={`text-lg font-bold ${getStreakColor(habit.currentStreak)}`}>
-            {habit.currentStreak} {habit.currentStreak === 1 ? 'day' : 'days'}
-          </span>
-        </div>
-
-        {/* Streak Fire Icons */}
-        {habit.currentStreak > 0 && (
-          <div className="flex gap-1">
-            {[...Array(Math.min(habit.currentStreak, 7))].map((_, i) => (
-              <span key={i} className="text-lg">🔥</span>
-            ))}
-            {habit.currentStreak > 7 && (
-              <span className="text-sm text-gray-500">+{habit.currentStreak - 7}</span>
-            )}
-          </div>
+        <h3 className="mt-3 text-lg font-semibold tracking-tight text-gray-900 dark:text-white leading-snug">
+          {habit.name}
+        </h3>
+        {habit.description && (
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
+            {habit.description}
+          </p>
         )}
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-3 gap-2 mb-4">
-        <div className="text-center p-2 bg-gray-50 dark:bg-gray-900 rounded">
-          <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
-            {habit.bestStreak}
-          </p>
-          <p className="text-xs text-gray-500">Best</p>
+      {/* Total Repetitions + 12-Week Square Matrix Heatmap */}
+      <div className="mt-4 pt-3.5 border-t border-gray-200/70 dark:border-white/[0.06] bg-white dark:bg-[#171B26] rounded-xl p-3.5 border border-gray-100 dark:border-white/[0.05]">
+        <div className="flex items-baseline justify-between mb-2.5">
+          <div>
+            <div className="text-[11px] font-medium text-gray-400">Total repetitions</div>
+            <div className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none mt-0.5">
+              {habit.totalDays || 0}
+            </div>
+          </div>
+          <div className="text-right">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 dark:text-orange-400">
+              <Flame className="w-3.5 h-3.5" />
+              {habit.currentStreak}d
+            </span>
+            <div className="text-[10px] font-mono text-gray-400 mt-0.5">
+              {habit.completionRate}% (30d)
+            </div>
+          </div>
         </div>
-        <div className="text-center p-2 bg-gray-50 dark:bg-gray-900 rounded">
-          <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
-            {habit.completionRate}%
-          </p>
-          <p className="text-xs text-gray-500">Rate</p>
-        </div>
-        <div className="text-center p-2 bg-gray-50 dark:bg-gray-900 rounded">
-          <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
-            {habit.totalDays}
-          </p>
-          <p className="text-xs text-gray-500">Total</p>
+
+        {/* 12x7 GitHub/Atomic Square Matrix */}
+        <div className="grid grid-cols-12 gap-1" onClick={(e) => e.stopPropagation()}>
+          {heatmapCols.map((col, ci) => (
+            <div key={ci} className="grid grid-rows-7 gap-1">
+              {col.map((cell) => {
+                const isToday = cell.dateStr === todayStr;
+                return (
+                  <button
+                    key={cell.dateStr}
+                    type="button"
+                    disabled={cell.isFuture}
+                    onClick={() => !cell.isFuture && onToggleDate && onToggleDate(cell.dateStr)}
+                    title={cell.dateStr}
+                    className={`w-full aspect-square rounded-[3px] transition ${
+                      cell.isFuture
+                        ? 'bg-transparent'
+                        : cell.done
+                        ? 'bg-orange-500 hover:bg-orange-600'
+                        : 'bg-gray-200/75 dark:bg-white/[0.08] hover:bg-gray-300 dark:hover:bg-white/[0.15]'
+                    } ${isToday ? 'ring-1 ring-gray-900 dark:ring-white' : ''}`}
+                  />
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Progress Bar */}
-      <div>
-        <div className="flex justify-between text-xs text-gray-500 mb-1">
-          <span>Completion Rate</span>
-          <span>{habit.completionRate}%</span>
+      {/* Subtle Footer Actions */}
+      <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
+        <span>Best streak: {habit.bestStreak}d</span>
+        <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit();
+            }}
+            className="p-1.5 hover:text-indigo-600 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+            title="Edit"
+          >
+            <Pencil className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete();
+            }}
+            className="p-1.5 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10"
+            title="Delete"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
         </div>
-        <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${habit.completionRate}%` }}
-            transition={{ duration: 0.5 }}
-            className={`h-full ${getCompletionColor(habit.completionRate)}`}
-          />
-        </div>
-      </div>
-
-      {/* Actions */}
-      <div className="flex justify-end gap-1 mt-4">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onEdit();
-          }}
-          className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900 rounded"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-          </svg>
-        </button>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-          className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900 rounded"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-        </button>
       </div>
     </motion.div>
   );

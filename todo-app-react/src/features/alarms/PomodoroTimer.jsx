@@ -1,10 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  SkipForward,
+  Settings,
+  Timer,
+  Coffee,
+  Brain,
+  VolumeX
+} from 'lucide-react';
+import AlarmSoundManager from './AlarmSoundManager';
 
 const PomodoroTimer = () => {
   const [timeLeft, setTimeLeft] = useState(25 * 60); // 25 minutes in seconds
   const [isActive, setIsActive] = useState(false);
   const [isBreak, setIsBreak] = useState(false);
+  const [isRinging, setIsRinging] = useState(false);
   const [sessions, setSessions] = useState(0);
   const [totalSessions, setTotalSessions] = useState(0);
   const [settings, setSettings] = useState({
@@ -19,7 +32,6 @@ const PomodoroTimer = () => {
   const [motivationalQuote, setMotivationalQuote] = useState('');
 
   const intervalRef = useRef(null);
-  const audioRef = useRef(null);
 
   const motivationalQuotes = [
     "Focus on the process, not the outcome.",
@@ -56,19 +68,10 @@ const PomodoroTimer = () => {
   const handleTimerComplete = () => {
     setIsActive(false);
 
-    // Play completion sound
-    if (audioRef.current) {
-      audioRef.current.play().catch(e => console.log('Audio play failed:', e));
-    }
-
-    // Show notification
-    if ('Notification' in window && Notification.permission === 'granted') {
-      const message = isBreak ? 'Break time is over! Ready to work?' : 'Great work! Time for a break.';
-      new Notification('Pomodoro Timer', {
-        body: message,
-        icon: '/favicon.ico'
-      });
-    }
+    const message = isBreak ? 'Break time is over. Ready to focus.' : 'Focus session complete. Time for a break.';
+    AlarmSoundManager.startAlarm('bell', 0.85, 'LIFE Focus Timer');
+    AlarmSoundManager.showPWANotification('Pomodoro Timer', message);
+    setIsRinging(true);
 
     if (isBreak) {
       // Break finished, start work session
@@ -96,11 +99,24 @@ const PomodoroTimer = () => {
     }
   };
 
+  const stopRinging = () => {
+    AlarmSoundManager.stopAlarm();
+    setIsRinging(false);
+  };
+
   const toggleTimer = () => {
+    if (isRinging) {
+      stopRinging();
+    }
+    if (!isActive) {
+      AlarmSoundManager.unlockAudio();
+      AlarmSoundManager.requestWakeLock();
+    }
     setIsActive(!isActive);
   };
 
   const resetTimer = () => {
+    stopRinging();
     setIsActive(false);
     setIsBreak(false);
     setSessions(0);
@@ -108,6 +124,7 @@ const PomodoroTimer = () => {
   };
 
   const skipSession = () => {
+    stopRinging();
     setTimeLeft(0);
   };
 
@@ -134,10 +151,13 @@ const PomodoroTimer = () => {
   };
 
   const getStatusIcon = () => {
+    const cls = "w-7 h-7 mx-auto";
     if (isBreak) {
-      return sessions % settings.sessionsUntilLongBreak === 0 && sessions > 0 ? '🧘‍♂️' : '☕';
+      return sessions % settings.sessionsUntilLongBreak === 0 && sessions > 0
+        ? <Brain className={cls} />
+        : <Coffee className={cls} />;
     }
-    return '🍅';
+    return <Timer className={cls} />;
   };
 
   const getStatusText = () => {
@@ -149,10 +169,6 @@ const PomodoroTimer = () => {
 
   return (
     <div className="pomodoro-timer max-w-md mx-auto">
-      <audio ref={audioRef} preload="auto">
-        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrPp66hVFApGnt/yv2whCji" type="audio/wav" />
-      </audio>
-
       <div className="relative overflow-hidden rounded-xl p-6 shadow-lg" style={{
         backgroundColor: getStatusColor(),
         color: isBreak ? '#ffffff' : '#1a202c'
@@ -219,44 +235,55 @@ const PomodoroTimer = () => {
           </motion.div>
 
           {/* Controls */}
-          <div className="flex justify-center gap-3 mb-4">
+          <div className="flex flex-wrap justify-center items-center gap-3 mb-4">
+            {isRinging && (
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={stopRinging}
+                className="px-4 h-12 rounded-full bg-red-600 text-white hover:bg-red-700 font-semibold text-sm flex items-center gap-2 shadow-lg animate-pulse"
+              >
+                <VolumeX className="w-4 h-4" />
+                Stop Sound
+              </motion.button>
+            )}
+
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={toggleTimer}
-              className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold transition-colors ${
-                isActive
-                  ? 'bg-white text-gray-700 hover:bg-gray-100'
-                  : 'bg-white text-gray-700 hover:bg-gray-100'
-              }`}
+              title={isActive ? 'Pause' : 'Start'}
+              className="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold transition-colors bg-white text-gray-800 hover:bg-gray-100"
             >
-              {isActive ? '⏸️' : '▶️'}
+              {isActive ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
             </motion.button>
 
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={resetTimer}
+              title="Reset"
               className={`w-12 h-12 rounded-full flex items-center justify-center text-lg transition-colors ${
                 !isBreak
-                  ? 'bg-gray-700 bg-opacity-50 hover:bg-opacity-70'
-                  : 'bg-white bg-opacity-20 hover:bg-opacity-30'
+                  ? 'bg-gray-800 text-white hover:bg-gray-700'
+                  : 'bg-white/20 hover:bg-white/30'
               }`}
             >
-              🔄
+              <RotateCcw className="w-5 h-5" />
             </motion.button>
 
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={skipSession}
+              title="Skip Session"
               className={`w-12 h-12 rounded-full flex items-center justify-center text-lg transition-colors ${
                 !isBreak
-                  ? 'bg-gray-700 bg-opacity-50 hover:bg-opacity-70'
-                  : 'bg-white bg-opacity-20 hover:bg-opacity-30'
+                  ? 'bg-gray-800 text-white hover:bg-gray-700'
+                  : 'bg-white/20 hover:bg-white/30'
               }`}
             >
-              ⏭️
+              <SkipForward className="w-5 h-5" />
             </motion.button>
           </div>
 
@@ -291,9 +318,10 @@ const PomodoroTimer = () => {
           {/* Settings Toggle */}
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className="text-sm opacity-75 hover:opacity-100 transition-opacity"
+            className="inline-flex items-center gap-1.5 text-sm opacity-80 hover:opacity-100 transition-opacity"
           >
-            ⚙️ Settings
+            <Settings className="w-4 h-4" />
+            <span>Settings</span>
           </button>
         </div>
       </div>

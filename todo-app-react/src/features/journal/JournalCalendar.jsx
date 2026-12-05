@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { Smile, SmilePlus, Meh, Frown, AlertCircle, Heart, FileText } from 'lucide-react';
 
 const JournalCalendar = ({ entries, onDateSelect }) => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -30,15 +31,16 @@ const JournalCalendar = ({ entries, onDateSelect }) => {
     year: 'numeric'
   });
 
-  const getMoodEmoji = (mood) => {
+  const getMoodIcon = (mood) => {
+    const cls = "w-4 h-4 text-indigo-500";
     const moods = {
-      amazing: '😄',
-      good: '😊',
-      okay: '😐',
-      bad: '😟',
-      terrible: '😢'
+      amazing: <SmilePlus className={cls} />,
+      good: <Smile className={cls} />,
+      okay: <Meh className={cls} />,
+      bad: <Frown className={cls} />,
+      terrible: <AlertCircle className={cls} />
     };
-    return moods[mood] || '';
+    return moods[mood] || null;
   };
 
   const getEntryForDate = (day) => {
@@ -120,15 +122,13 @@ const JournalCalendar = ({ entries, onDateSelect }) => {
                   </div>
                   
                   {entry && (
-                    <div className="flex-1 flex flex-col items-center justify-center">
-                      {entry.mood && (
-                        <span className="text-xl">{getMoodEmoji(entry.mood)}</span>
-                      )}
+                    <div className="flex-1 flex items-center justify-center gap-1 mt-1">
+                      {entry.mood && getMoodIcon(entry.mood)}
                       {entry.gratitude && entry.gratitude.filter(g => g).length > 0 && (
-                        <span className="text-xs">🙏</span>
+                        <Heart className="w-3.5 h-3.5 text-rose-500" />
                       )}
                       {entry.content && entry.content.length > 100 && (
-                        <span className="text-xs text-blue-600">📝</span>
+                        <FileText className="w-3.5 h-3.5 text-blue-600" />
                       )}
                     </div>
                   )}
@@ -147,16 +147,16 @@ const JournalCalendar = ({ entries, onDateSelect }) => {
             <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/20 rounded border border-gray-300" />
             <span className="text-gray-500">Has entry</span>
           </div>
-          <div className="flex items-center gap-2">
-            <span>😄</span>
+          <div className="flex items-center gap-1.5">
+            <Smile className="w-4 h-4 text-indigo-500" />
             <span className="text-gray-500">Mood tracked</span>
           </div>
-          <div className="flex items-center gap-2">
-            <span>🙏</span>
+          <div className="flex items-center gap-1.5">
+            <Heart className="w-4 h-4 text-rose-500" />
             <span className="text-gray-500">Gratitude logged</span>
           </div>
-          <div className="flex items-center gap-2">
-            <span>📝</span>
+          <div className="flex items-center gap-1.5">
+            <FileText className="w-4 h-4 text-blue-600" />
             <span className="text-gray-500">Long entry</span>
           </div>
         </div>

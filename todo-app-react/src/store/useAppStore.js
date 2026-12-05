@@ -478,7 +478,7 @@ const useAppStore = create(
 
                 new Notification(`Coming up in 15 min: ${task.text}`, {
                   body: `Scheduled at ${task.time}${task.location ? ` · ${task.location}` : ''}`,
-                  icon: '/todo-app/vite.svg',
+                  icon: '/pwa-192x192.png',
                 });
 
                 remindedSet.add(key);
@@ -969,15 +969,15 @@ const useAppStore = create(
 
               // Perform initial sync to upload all offline data to the sheet
               try {
-                console.log('📤 Starting initial sync of offline data to Google Sheets...');
+                console.log('Starting initial sync of offline data to Google Sheets...');
                 const syncSuccess = await get().syncToSheets();
                 if (syncSuccess) {
-                  console.log('✅ Initial sync completed - all offline data uploaded to sheet');
+                  console.log('Initial sync completed - all offline data uploaded to sheet');
                 } else {
-                  console.warn('⚠️ Initial sync returned false but no error thrown');
+                  console.warn('Initial sync returned false but no error thrown');
                 }
               } catch (syncError) {
-                console.error('❌ Initial sync failed:', syncError);
+                console.error('Initial sync failed:', syncError);
                 set({
                   syncStatus: 'failed',
                   lastSyncError: syncError.message
@@ -987,7 +987,7 @@ const useAppStore = create(
 
               return user;
             } catch (error) {
-              console.error('❌ Google sign-in failed:', error);
+              console.error('Google sign-in failed:', error);
               set({
                 syncStatus: 'failed',
                 lastSyncError: error.message,
@@ -1027,7 +1027,7 @@ const useAppStore = create(
             const authState = googleSheetsService.getAuthState();
             if (!authState.isSignedIn) {
               const error = 'Not authenticated with Google Sheets';
-              console.warn('⚠️', error);
+              console.warn(error);
               set({ lastSyncError: error });
               return false;
             }
@@ -1220,11 +1220,11 @@ const useAppStore = create(
               ];
 
               // Sync each data type
-              console.log(`📊 Syncing ${dataMappings.length} data types to Google Sheets...`);
+              console.log(`Syncing ${dataMappings.length} data types to Google Sheets...`);
               let syncedCount = 0;
               for (const mapping of dataMappings) {
                 const itemCount = mapping.data?.length || 0;
-                console.log(`  → ${mapping.sheetName}: ${itemCount} items`);
+                console.log(`  -> ${mapping.sheetName}: ${itemCount} items`);
                 await googleSheetsService.syncDataToSheet(
                   mapping.sheetName,
                   mapping.data,
@@ -1232,7 +1232,7 @@ const useAppStore = create(
                 );
                 syncedCount++;
               }
-              console.log(`✅ Synced ${syncedCount}/${dataMappings.length} sheets successfully`);
+              console.log(`Synced ${syncedCount}/${dataMappings.length} sheets successfully`);
 
               set({
                 syncStatus: 'success',
@@ -1241,11 +1241,11 @@ const useAppStore = create(
               });
 
               await storage.set('lastSyncTime', new Date().toISOString());
-              console.log('✅ All data synced to Google Sheets successfully');
+              console.log('All data synced to Google Sheets successfully');
               return true;
 
             } catch (error) {
-              console.error('❌ Failed to sync to Google Sheets:', error);
+              console.error('Failed to sync to Google Sheets:', error);
               set({
                 syncStatus: 'failed',
                 lastSyncError: error.message || 'Unknown sync error'
@@ -1476,7 +1476,7 @@ const useAppStore = create(
               }
               await storage.set('lastSyncTime', new Date().toISOString());
 
-              console.log('✅ All data loaded from Google Sheets successfully');
+              console.log('All data loaded from Google Sheets successfully');
               return true;
 
             } catch (error) {

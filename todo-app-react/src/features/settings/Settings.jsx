@@ -370,7 +370,7 @@ const Settings = () => {
         className="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800"
       >
         <h3 className="font-medium text-blue-900 dark:text-blue-200 mb-2">
-          💡 Install as App
+          Install as App
         </h3>
         <p className="text-sm text-blue-700 dark:text-blue-300">
           Add LIFE to your home screen for a native app experience.

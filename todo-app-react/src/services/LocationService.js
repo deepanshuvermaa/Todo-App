@@ -227,8 +227,8 @@ class LocationService {
     if ('Notification' in window && Notification.permission === 'granted') {
       const notification = new Notification(reminder.title || 'Location Reminder', {
         body: reminder.message,
-        icon: '/favicon.ico',
-        badge: '/favicon.ico',
+        icon: '/pwa-192x192.png',
+        badge: '/favicon.svg',
         tag: reminder.id,
         requireInteraction: true,
         actions: reminder.actions || []
@@ -291,18 +291,18 @@ class LocationService {
     if (data.address) {
       // Common place types
       const placeTypes = [
-        { key: 'shop', label: 'Store', icon: '🏪' },
-        { key: 'supermarket', label: 'Supermarket', icon: '🛒' },
-        { key: 'restaurant', label: 'Restaurant', icon: '🍽️' },
-        { key: 'cafe', label: 'Cafe', icon: '☕' },
-        { key: 'bank', label: 'Bank', icon: '🏦' },
-        { key: 'hospital', label: 'Hospital', icon: '🏥' },
-        { key: 'school', label: 'School', icon: '🏫' },
-        { key: 'university', label: 'University', icon: '🎓' },
-        { key: 'gym', label: 'Gym', icon: '💪' },
-        { key: 'park', label: 'Park', icon: '🌳' },
-        { key: 'pharmacy', label: 'Pharmacy', icon: '💊' },
-        { key: 'gas_station', label: 'Gas Station', icon: '⛽' }
+        { key: 'shop', label: 'Store', icon: 'store' },
+        { key: 'supermarket', label: 'Supermarket', icon: 'supermarket' },
+        { key: 'restaurant', label: 'Restaurant', icon: 'restaurant' },
+        { key: 'cafe', label: 'Cafe', icon: 'cafe' },
+        { key: 'bank', label: 'Bank', icon: 'bank' },
+        { key: 'hospital', label: 'Hospital', icon: 'hospital' },
+        { key: 'school', label: 'School', icon: 'school' },
+        { key: 'university', label: 'University', icon: 'university' },
+        { key: 'gym', label: 'Gym', icon: 'gym' },
+        { key: 'park', label: 'Park', icon: 'park' },
+        { key: 'pharmacy', label: 'Pharmacy', icon: 'pharmacy' },
+        { key: 'gas_station', label: 'Gas Station', icon: 'fuel' }
       ];
 
       placeTypes.forEach(type => {
@@ -325,7 +325,7 @@ class LocationService {
         places.push({
           name: data.display_name.split(',')[0],
           type: 'Location',
-          icon: '📍',
+          icon: 'map-pin',
           address: data.display_name,
           location: {
             latitude: parseFloat(data.lat),

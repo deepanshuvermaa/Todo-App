@@ -1,22 +1,36 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import {
+  Plane,
+  Compass,
+  Briefcase,
+  GraduationCap,
+  Dumbbell,
+  Palette,
+  DollarSign,
+  Sparkles,
+  Target,
+  MapPin,
+  Calendar
+} from 'lucide-react';
 
 const BucketListCard = ({ item, onEdit, onDelete, onUpdateProgress }) => {
   const [showDetails, setShowDetails] = useState(false);
 
   const getCategoryIcon = (category) => {
+    const cls = "w-5 h-5 text-indigo-500";
     const icons = {
-      travel: '✈️',
-      adventure: '🎢',
-      career: '💼',
-      education: '🎓',
-      fitness: '💪',
-      creative: '🎨',
-      financial: '💰',
-      personal: '✨',
-      other: '🎯'
+      travel: <Plane className={cls} />,
+      adventure: <Compass className={cls} />,
+      career: <Briefcase className={cls} />,
+      education: <GraduationCap className={cls} />,
+      fitness: <Dumbbell className={cls} />,
+      creative: <Palette className={cls} />,
+      financial: <DollarSign className={cls} />,
+      personal: <Sparkles className={cls} />,
+      other: <Target className={cls} />
     };
-    return icons[category] || '🎯';
+    return icons[category] || <Target className={cls} />;
   };
 
   const getPriorityColor = (priority) => {
@@ -114,14 +128,14 @@ const BucketListCard = ({ item, onEdit, onDelete, onUpdateProgress }) => {
         <div className="flex flex-wrap gap-3 text-sm text-gray-500 mb-3">
           {item.location && (
             <div className="flex items-center gap-1">
-              <span>📍</span>
+              <MapPin className="w-3.5 h-3.5" />
               <span>{item.location}</span>
             </div>
           )}
 
           {item.estimatedCost && (
             <div className="flex items-center gap-1">
-              <span>💵</span>
+              <DollarSign className="w-3.5 h-3.5" />
               <span>{item.estimatedCost}</span>
             </div>
           )}
@@ -130,7 +144,7 @@ const BucketListCard = ({ item, onEdit, onDelete, onUpdateProgress }) => {
             <div className={`flex items-center gap-1 ${
               daysUntil === 'Overdue' ? 'text-red-600 font-medium' : ''
             }`}>
-              <span>📅</span>
+              <Calendar className="w-3.5 h-3.5" />
               <span>{daysUntil}</span>
             </div>
           )}

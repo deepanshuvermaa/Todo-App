@@ -74,7 +74,7 @@ const AlarmManager = () => {
                 if ('Notification' in window && Notification.permission === 'granted') {
                   new Notification(`Missed Alarm: ${alarm.label || 'Alarm'}`, {
                     body: `This alarm was scheduled for ${alarm.time} but fired while the app was in the background.`,
-                    icon: '/todo-app/vite.svg'
+                    icon: '/pwa-192x192.png'
                   });
                 }
                 break;
@@ -136,55 +136,33 @@ const AlarmManager = () => {
   }, [currentTime, alarms, activeAlarms, snoozedAlarms]);
 
   const triggerAlarm = async (alarm) => {
-    console.log('🚨 Triggering alarm:', alarm.label || alarm.id);
     setActiveAlarms(prev => [...prev, alarm.id]);
 
-    // Start continuous alarm sound
+    // Start continuous HTML5 + WebAudio alarm sound + WakeLock + OS MediaSession
     try {
       await soundManagerRef.current.startAlarm(
         alarm.soundType || alarmSettings.soundType,
-        alarmSettings.volume
+        alarmSettings.volume,
+        alarm.label || 'LIFE Alarm'
       );
     } catch (error) {
       console.error('Failed to start alarm sound:', error);
     }
 
-    // Start vibration if enabled
     if (alarmSettings.vibrationEnabled) {
       soundManagerRef.current.startVibratingAlarm();
     }
 
-    // Show browser notification
-    if ('Notification' in window && Notification.permission === 'granted') {
-      const notification = new Notification(alarm.label || 'Alarm', {
-        body: alarm.message || 'Your alarm is ringing!',
-        icon: '/todo-app/vite.svg',
-        requireInteraction: true,
-        silent: false
-      });
+    // PWA-safe ServiceWorker notification (works on mobile installed PWA)
+    soundManagerRef.current.showPWANotification(
+      alarm.label || 'LIFE Alarm',
+      alarm.message || `Scheduled for ${formatTime(alarm.time)}`
+    );
 
-      notification.onclick = () => {
-        window.focus();
-        dismissAlarm(alarm.id);
-        notification.close();
-      };
-    }
-
-    // Keep device awake (prevent screen sleep)
-    if ('wakeLock' in navigator) {
-      try {
-        await navigator.wakeLock.request('screen');
-      } catch (err) {
-        console.log('Wake lock failed:', err);
-      }
-    }
-
-    // Auto-dismiss after 10 minutes — use a ref to read live state, not stale closure
     const alarmId = alarm.id;
     setTimeout(() => {
       setActiveAlarms(prev => {
         if (prev.includes(alarmId)) {
-          console.log('Auto-dismissing alarm after 10 minutes');
           soundManagerRef.current.stopAlarm();
           return prev.filter(id => id !== alarmId);
         }
@@ -194,18 +172,15 @@ const AlarmManager = () => {
   };
 
   const dismissAlarm = (alarmId) => {
-    console.log('🔇 Dismissing alarm:', alarmId);
     setActiveAlarms(prev => prev.filter(id => id !== alarmId));
     soundManagerRef.current.stopAlarm();
 
-    // Clear any snoozed state
     setSnoozedAlarms(prev => {
       const newMap = new Map(prev);
       newMap.delete(alarmId);
       return newMap;
     });
 
-    // If it's a "once" alarm, disable it after dismissal
     const alarm = alarms.find(a => a.id === alarmId);
     if (alarm && alarm.repeat === 'once') {
       updateAlarm(alarmId, { ...alarm, enabled: false });
@@ -213,32 +188,30 @@ const AlarmManager = () => {
   };
 
   const snoozeAlarm = (alarmId, minutes = 5) => {
-    console.log(`😴 Snoozing alarm ${alarmId} for ${minutes} minutes`);
-
-    // Stop current alarm
     setActiveAlarms(prev => prev.filter(id => id !== alarmId));
     soundManagerRef.current.stopAlarm();
 
-    // Set snooze time
     const wakeTime = new Date(Date.now() + minutes * 60 * 1000);
     setSnoozedAlarms(prev => new Map(prev).set(alarmId, { wakeTime, minutes }));
 
-    // Show snooze notification
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(`Alarm Snoozed`, {
-        body: `Will ring again in ${minutes} minutes at ${wakeTime.toTimeString().slice(0, 5)}`,
-        icon: '/todo-app/vite.svg'
-      });
-    }
+    soundManagerRef.current.showPWANotification(
+      'Alarm Snoozed',
+      `Will ring again in ${minutes} minutes at ${wakeTime.toTimeString().slice(0, 5)}`
+    );
   };
 
   const requestNotificationPermission = async () => {
-    if ('Notification' in window && Notification.permission === 'default') {
+    soundManagerRef.current.unlockAudio();
+    soundManagerRef.current.requestWakeLock();
+    if ('Notification' in window && Notification.permission !== 'granted') {
       await Notification.requestPermission();
     }
+    soundManagerRef.current.playTestSound(alarmSettings.soundType, 700);
   };
 
   const handleSaveAlarm = (alarmData) => {
+    soundManagerRef.current.unlockAudio();
+    soundManagerRef.current.requestWakeLock();
     addAlarm({
       ...alarmData,
       id: Date.now().toString(),
@@ -249,6 +222,7 @@ const AlarmManager = () => {
   };
 
   const toggleAlarm = (alarmId) => {
+    soundManagerRef.current.unlockAudio();
     const alarm = alarms.find(a => a.id === alarmId);
     if (alarm) {
       updateAlarm(alarmId, { ...alarm, enabled: !alarm.enabled });
@@ -365,27 +339,32 @@ const AlarmManager = () => {
         </div>
       </div>
 
-      <div className="mb-6">
-        <div className="flex flex-col items-start gap-3 mb-4">
-          <button
-            onClick={requestNotificationPermission}
-            className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
-          >
-            Enable notifications for background alarm alerts
-          </button>
+      <div className="mb-6 space-y-4">
+        {/* Alarm Settings Full-Width Panel */}
+        <div className="life-panel p-5 w-full">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-100 dark:border-white/[0.06]">
+            <div>
+              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Alarm & Phone Audio Settings</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Keep browser/PWA audio unlocked and notifications allowed so alarms chime loudly
+              </p>
+            </div>
+            <button
+              onClick={requestNotificationPermission}
+              className="btn-secondary text-xs px-3 py-1.5 self-start sm:self-auto"
+            >
+              Arm Audio & Phone Notifications
+            </button>
+          </div>
 
-          {/* Alarm Settings */}
-          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 w-full max-w-2xl">
-            <h3 className="text-sm font-semibold mb-3 text-center">Alarm Settings</h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Sound Type Selection */}
-              <div>
-                <label className="block text-xs font-medium mb-2">Sound Type</label>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Sound Type</label>
+              <div className="flex gap-2">
                 <select
                   value={alarmSettings.soundType}
                   onChange={(e) => setAlarmSettings(prev => ({ ...prev, soundType: e.target.value }))}
-                  className="w-full px-2 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="flex-1 px-3 py-1.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#181C27] text-gray-900 dark:text-white"
                 >
                   {soundManagerRef.current.getSoundTypes().map(type => (
                     <option key={type} value={type}>
@@ -395,53 +374,51 @@ const AlarmManager = () => {
                 </select>
                 <button
                   onClick={() => testAlarmSound(alarmSettings.soundType)}
-                  className="mt-1 w-full text-xs bg-blue-100 hover:bg-blue-200 text-blue-700 py-1 px-2 rounded transition-colors"
+                  className="px-3 py-1.5 text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 rounded-xl transition"
                 >
                   Test Sound
                 </button>
               </div>
+            </div>
 
-              {/* Volume Control */}
-              <div>
-                <label className="block text-xs font-medium mb-2">
-                  Volume: {Math.round(alarmSettings.volume * 100)}%
-                </label>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
+                Volume: {Math.round(alarmSettings.volume * 100)}%
+              </label>
+              <input
+                type="range"
+                min="0.1"
+                max="1"
+                step="0.1"
+                value={alarmSettings.volume}
+                onChange={(e) => {
+                  const volume = parseFloat(e.target.value);
+                  setAlarmSettings(prev => ({ ...prev, volume }));
+                  soundManagerRef.current.setVolume(volume);
+                }}
+                className="w-full accent-indigo-600"
+              />
+            </div>
+
+            <div className="flex items-center gap-6">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
                 <input
-                  type="range"
-                  min="0.1"
-                  max="1"
-                  step="0.1"
-                  value={alarmSettings.volume}
-                  onChange={(e) => {
-                    const volume = parseFloat(e.target.value);
-                    setAlarmSettings(prev => ({ ...prev, volume }));
-                    soundManagerRef.current.setVolume(volume);
-                  }}
-                  className="w-full"
+                  type="checkbox"
+                  checked={alarmSettings.vibrationEnabled}
+                  onChange={(e) => setAlarmSettings(prev => ({ ...prev, vibrationEnabled: e.target.checked }))}
+                  className="w-4 h-4 rounded text-indigo-600"
                 />
-              </div>
-
-              {/* Toggle Options */}
-              <div className="space-y-2">
-                <label className="flex items-center gap-2 text-xs">
-                  <input
-                    type="checkbox"
-                    checked={alarmSettings.vibrationEnabled}
-                    onChange={(e) => setAlarmSettings(prev => ({ ...prev, vibrationEnabled: e.target.checked }))}
-                    className="rounded"
-                  />
-                  <span>Vibration</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs">
-                  <input
-                    type="checkbox"
-                    checked={alarmSettings.snoozeEnabled}
-                    onChange={(e) => setAlarmSettings(prev => ({ ...prev, snoozeEnabled: e.target.checked }))}
-                    className="rounded"
-                  />
-                  <span>Snooze Option</span>
-                </label>
-              </div>
+                <span>Vibration</span>
+              </label>
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={alarmSettings.snoozeEnabled}
+                  onChange={(e) => setAlarmSettings(prev => ({ ...prev, snoozeEnabled: e.target.checked }))}
+                  className="w-4 h-4 rounded text-indigo-600"
+                />
+                <span>Snooze Option</span>
+              </label>
             </div>
           </div>
         </div>
@@ -497,19 +474,15 @@ const AlarmManager = () => {
 
                       {/* Snooze Status */}
                       {snoozedAlarms.has(alarm.id) && (
-                        <div className="text-xs text-yellow-600 dark:text-yellow-400 mt-1 flex items-center gap-1">
-                          <span>😴</span>
-                          <span>
-                            Snoozed until {snoozedAlarms.get(alarm.id).wakeTime.toTimeString().slice(0, 5)}
-                          </span>
+                        <div className="text-xs text-amber-600 dark:text-amber-400 mt-1 font-medium">
+                          Snoozed until {snoozedAlarms.get(alarm.id).wakeTime.toTimeString().slice(0, 5)}
                         </div>
                       )}
 
                       {/* Active Status */}
                       {activeAlarms.includes(alarm.id) && (
-                        <div className="text-xs text-red-600 dark:text-red-400 mt-1 flex items-center gap-1">
-                          <span>🔥</span>
-                          <span>Currently ringing!</span>
+                        <div className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-semibold">
+                          Ringing now
                         </div>
                       )}
                     </div>
@@ -544,12 +517,11 @@ const AlarmManager = () => {
               </motion.div>
             ))
           ) : (
-            <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
-              <div className="text-6xl mb-4">⏰</div>
-              <p className="text-lg text-gray-500 mb-4">No alarms set</p>
+            <div className="life-panel text-center py-12 space-y-2">
+              <p className="text-base font-medium text-gray-700 dark:text-gray-300">No alarms set</p>
               <button
                 onClick={() => setShowForm(true)}
-                className="text-blue-600 hover:text-blue-700"
+                className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
               >
                 Create your first alarm
               </button>
