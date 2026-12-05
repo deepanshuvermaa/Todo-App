@@ -416,58 +416,52 @@ const SundayRitual = () => {
   };
 
   return (
-    <div className="sunday-ritual space-y-5 pb-6">
-
-      {/* ── Hero header — matches Dashboard style exactly ── */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-white p-5 glass-card"
-        style={{ backgroundColor: 'rgb(48, 61, 89)' }}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+    <div className="sunday-ritual max-w-[1440px] mx-auto space-y-6 pb-8">
+      {/* Editorial Header */}
+      <div className="life-panel p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <h1 className="text-xl sm:text-2xl font-bold">Sunday Ritual ☀️</h1>
-            </div>
-            <p className="text-sm text-white/70">Your weekly system for staying ahead. Fill this out every Sunday morning.</p>
+            <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+              Sunday Weekly Ritual
+            </h1>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Your weekly review, diamond wins, lessons, and focus blocks for the week ahead
+            </p>
           </div>
 
-          {/* Streak + week nav */}
-          <div className="flex items-center gap-3 flex-shrink-0 flex-wrap">
-            <div className="bg-white/10 rounded-lg px-3 py-2 text-center border border-white/20">
-              <div className="text-lg font-bold text-orange-300">🔥 {streak}</div>
-              <div className="text-[10px] text-white/60 uppercase tracking-wider">streak</div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="life-panel-muted px-4 py-2 text-center">
+              <div className="text-lg font-bold font-mono text-amber-600 dark:text-amber-400">{streak}</div>
+              <div className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Streak</div>
             </div>
-            <div className="bg-white/10 rounded-lg px-3 py-2 text-center border border-white/20">
-              <div className="text-lg font-bold text-green-300">{total}</div>
-              <div className="text-[10px] text-white/60 uppercase tracking-wider">completed</div>
+            <div className="life-panel-muted px-4 py-2 text-center">
+              <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">{total}</div>
+              <div className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Completed</div>
             </div>
             {missed > 0 && (
-              <div className="bg-white/10 rounded-lg px-3 py-2 text-center border border-white/20">
-                <div className="text-lg font-bold text-red-300">⚠️ {missed}</div>
-                <div className="text-[10px] text-white/60 uppercase tracking-wider">missed</div>
+              <div className="life-panel-muted px-4 py-2 text-center">
+                <div className="text-lg font-bold font-mono text-rose-600 dark:text-rose-400">{missed}</div>
+                <div className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Missed</div>
               </div>
             )}
 
-            {/* Week navigator */}
-            <div className="bg-white/10 border border-white/20 rounded-lg flex items-center">
+            <div className="life-panel-muted flex items-center">
               <button
                 onClick={() => weekNav(-1)}
-                className="px-3 py-2 hover:bg-white/10 rounded-l-lg text-white/70 hover:text-white transition-colors"
+                className="px-3 py-2 hover:bg-gray-200/60 dark:hover:bg-white/[0.06] rounded-l-xl text-gray-600 dark:text-gray-300 transition-colors"
               >
                 ‹
               </button>
-              <span className="px-3 py-2 text-sm font-semibold min-w-[110px] text-center">
+              <span className="px-3 py-2 text-sm font-semibold text-gray-900 dark:text-white min-w-[110px] text-center">
                 {formatDisplay(currentSunday)}
               </span>
               <button
                 onClick={() => weekNav(1)}
                 disabled={isCurrentWeek}
-                className={`px-3 py-2 rounded-r-lg transition-colors ${
+                className={`px-3 py-2 rounded-r-xl transition-colors ${
                   isCurrentWeek
-                    ? 'text-white/20 cursor-not-allowed'
-                    : 'hover:bg-white/10 text-white/70 hover:text-white'
+                    ? 'text-gray-300 dark:text-gray-700 cursor-not-allowed'
+                    : 'hover:bg-gray-200/60 dark:hover:bg-white/[0.06] text-gray-600 dark:text-gray-300'
                 }`}
               >
                 ›
@@ -476,33 +470,32 @@ const SundayRitual = () => {
           </div>
         </div>
 
-        {/* Metadata row */}
-        <div className="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center gap-4">
+        <div className="mt-5 pt-4 border-t border-gray-100 dark:border-white/[0.06] flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-white/50 uppercase tracking-wider whitespace-nowrap">Monthly Goal</span>
+            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">Monthly Goal</span>
             <input
               defaultValue={session.monthlyGoal}
               key={currentSunday + '-mg'}
               onBlur={(e) => handleMetaBlur('monthlyGoal', e.target.value)}
               disabled={isFuture}
               placeholder="What's your big goal this month?"
-              className="bg-white/10 border border-white/20 rounded-lg px-3 py-1.5 text-sm text-white placeholder-white/30 focus:border-white/40 focus:outline-none w-52 disabled:opacity-50"
+              className="bg-gray-50 dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.08] rounded-xl px-3 py-1.5 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-indigo-500 focus:outline-none w-64 sm:w-72 disabled:opacity-50"
             />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-white/50 uppercase tracking-wider whitespace-nowrap">Magic Habits</span>
+            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">Magic Habits</span>
             <input
               defaultValue={session.magicHabits}
               key={currentSunday + '-mh'}
               onBlur={(e) => handleMetaBlur('magicHabits', e.target.value)}
               disabled={isFuture}
               placeholder="e.g. Gym · Read · Code"
-              className="bg-white/10 border border-white/20 rounded-lg px-3 py-1.5 text-sm text-white placeholder-white/30 focus:border-white/40 focus:outline-none w-44 disabled:opacity-50"
+              className="bg-gray-50 dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.08] rounded-xl px-3 py-1.5 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-indigo-500 focus:outline-none w-48 disabled:opacity-50"
             />
           </div>
           <div className="ml-auto flex items-center gap-2">
             {session.completedAt ? (
-              <span className="flex items-center gap-1.5 bg-green-500/20 text-green-300 border border-green-400/30 rounded-lg px-3 py-1.5 text-xs font-semibold">
+              <span className="flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 rounded-xl px-3 py-1.5 text-xs font-semibold">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                 </svg>
@@ -512,20 +505,20 @@ const SundayRitual = () => {
               isCurrentWeek && (
                 <button
                   onClick={markComplete}
-                  className="bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+                  className="btn-primary text-xs px-3.5 py-1.5"
                 >
                   Mark Complete
                 </button>
               )
             )}
             {session.completedAt && isCurrentWeek && (
-              <button onClick={markComplete} className="text-xs text-white/40 hover:text-white/70 transition-colors">
+              <button onClick={markComplete} className="text-xs text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 transition-colors">
                 Undo
               </button>
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* ── Row 1: Review ── */}
       <SectionLabel emoji="🔍" label="Review / Preview" hint="Look back · leap forward" />

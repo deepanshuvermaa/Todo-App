@@ -1,271 +1,93 @@
 /**
- * LIFE Craft Design Tokens & Micro-Interactions
- * Inspired by Things 3, Linear, and Apple Human Interface Guidelines
+ * LIFE Design Tokens & Surface System
+ * Things 3 clarity + Linear precision + Sunsama calm workspace
  */
 
 :root {
-  --life-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", -system-ui, sans-serif;
-  
+  --life-font: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+
   /* Studio Paper (Light Mode) */
-  --life-canvas: #F8F9FA;
+  --life-canvas: #F6F7F9;
   --life-surface-1: #FFFFFF;
-  --life-surface-2: #F1F3F6;
-  --life-surface-hover: #EAECEF;
-  --life-border: rgba(0, 0, 0, 0.07);
-  --life-border-focus: rgba(94, 106, 210, 0.4);
-  --life-text-primary: #121316;
-  --life-text-secondary: #525768;
-  --life-text-muted: #8A90A2;
-  --life-accent: #5E6AD2;
-  --life-accent-subtle: rgba(94, 106, 210, 0.08);
+  --life-surface-2: #F0F2F5;
+  --life-surface-hover: #E8EBEF;
+  --life-border: rgba(15, 23, 42, 0.08);
+  --life-border-strong: rgba(15, 23, 42, 0.14);
+  --life-border-focus: rgba(94, 106, 210, 0.55);
+  --life-text-primary: #111827;
+  --life-text-secondary: #4B5563;
+  --life-text-muted: #6B7280;
+  --life-accent: #4F46E5;
+  --life-accent-subtle: rgba(79, 70, 229, 0.08);
   --life-success: #10B981;
-  --life-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03);
-  --life-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --life-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --life-shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 
 .dark {
   /* Obsidian (Dark Mode) */
-  --life-canvas: #090A0F;
-  --life-surface-1: #0E1017;
-  --life-surface-2: #151821;
-  --life-surface-hover: #1C202B;
-  --life-border: rgba(255, 255, 255, 0.07);
-  --life-border-focus: rgba(94, 106, 210, 0.5);
-  --life-text-primary: #F1F3F9;
-  --life-text-secondary: #9BA2B4;
-  --life-text-muted: #646A7E;
-  --life-accent: #6875E5;
-  --life-accent-subtle: rgba(104, 117, 229, 0.12);
+  --life-canvas: #0B0D12;
+  --life-surface-1: #12151E;
+  --life-surface-2: #181C27;
+  --life-surface-hover: #1F2433;
+  --life-border: rgba(255, 255, 255, 0.08);
+  --life-border-strong: rgba(255, 255, 255, 0.14);
+  --life-border-focus: rgba(129, 140, 248, 0.55);
+  --life-text-primary: #F3F4F6;
+  --life-text-secondary: #CBD5E1;
+  --life-text-muted: #94A3B8;
+  --life-accent: #6366F1;
+  --life-accent-subtle: rgba(99, 102, 241, 0.14);
   --life-success: #10B981;
-  --life-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --life-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --life-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --life-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
+html,
 body {
   font-family: var(--life-font);
   background-color: var(--life-canvas);
   color: var(--life-text-primary);
-  letter-spacing: -0.015em;
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ─── Apple / Things 3 Typographic Scale ─── */
-.life-headline {
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
+/* Crisp Hairline Cards */
+.life-panel {
+  background-color: var(--life-surface-1);
+  border: 1px solid var(--life-border);
+  border-radius: 14px;
+  box-shadow: var(--life-shadow-sm);
 }
 
-.life-subhead {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--life-text-muted);
-  letter-spacing: -0.01em;
-}
-
-/* ─── Linear Surface Card ─── */
-.life-card {
-  background: var(--life-surface-1);
+.life-panel-muted {
+  background-color: var(--life-surface-2);
   border: 1px solid var(--life-border);
   border-radius: 12px;
-  box-shadow: var(--life-shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.life-card:hover {
-  border-color: var(--life-border-focus);
+/* Subtle Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-/* ─── Tactile Circular Checkbox (Things 3 Mechanics) ─── */
-.life-checkbox-btn {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1.5px solid var(--life-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+::-webkit-scrollbar-track {
   background: transparent;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  flex-shrink: 0;
-  position: relative;
 }
 
-.life-checkbox-btn:hover {
-  border-color: var(--life-accent);
-  background: var(--life-accent-subtle);
-  transform: scale(1.08);
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
 }
 
-.life-checkbox-btn.checked {
-  background: var(--life-success);
-  border-color: var(--life-success);
-  transform: scale(0.96);
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
 }
 
-.life-checkbox-btn.checked:hover {
-  opacity: 0.88;
-}
-
-/* ─── Task Row ─── */
-.life-task-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  background: var(--life-surface-1);
-  border: 1px solid var(--life-border);
-  border-radius: 10px;
-  margin-bottom: 6px;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  cursor: pointer;
-}
-
-.life-task-row:hover {
-  border-color: rgba(94, 106, 210, 0.3);
-  transform: translateY(-1px);
-  box-shadow: var(--life-shadow-sm);
-}
-
-.life-task-row.completed {
-  opacity: 0.55;
-  background: var(--life-surface-2);
-}
-
-.life-task-text {
-  flex: 1;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  color: var(--life-text-primary);
-  transition: color 0.15s ease;
-  word-break: break-word;
-}
-
-.life-task-row.completed .life-task-text {
-  text-decoration: line-through;
-  color: var(--life-text-muted);
-}
-
-/* ─── Inline Quick Capture Bar ─── */
-.life-quick-input-container {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--life-surface-1);
-  border: 1px solid var(--life-border);
-  border-radius: 12px;
-  padding: 8px 14px;
-  margin-bottom: 20px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: var(--life-shadow-sm);
-}
-
-.life-quick-input-container:focus-within {
-  border-color: var(--life-accent);
-  box-shadow: 0 0 0 3px var(--life-accent-subtle);
-}
-
-.life-quick-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--life-text-primary);
-  font-family: inherit;
-}
-
-.life-quick-input::placeholder {
-  color: var(--life-text-muted);
-  font-weight: 400;
-}
-
-/* ─── Modern Pills & Badges ─── */
-.life-tag-pill {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--life-surface-2);
-  color: var(--life-text-secondary);
-}
-
-.life-tag-pill.priority-high {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-}
-
-.life-tag-pill.priority-medium {
-  background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
-}
-
-.life-tag-pill.priority-low {
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
-}
-
-/* ─── Global Dark Mode Overrides (Obsidian Caliber) ─── */
-html.dark,
-html.dark body,
-html.dark .app,
-html.dark main,
-html.dark [role="main"] {
-  background-color: #090A0F !important;
-  color: #F1F3F9 !important;
-}
-
-html.dark .bg-white {
-  background-color: #0E1017 !important;
-}
-
-html.dark .bg-gray-50,
-html.dark .bg-gray-50\/50,
-html.dark .bg-gray-50\/80,
-html.dark .bg-gray-50\/40 {
-  background-color: #090A0F !important;
-}
-
-html.dark .bg-gray-100,
-html.dark .bg-gray-100\/70 {
-  background-color: #151821 !important;
-}
-
-html.dark .border-gray-200,
-html.dark .border-gray-200\/40,
-html.dark .border-gray-200\/50,
-html.dark .border-gray-200\/60,
-html.dark .border-gray-200\/70,
-html.dark .border-gray-200\/80 {
-  border-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-html.dark .text-gray-900 {
-  color: #F1F3F9 !important;
-}
-
-html.dark .text-gray-800 {
-  color: #E2E6F0 !important;
-}
-
-html.dark .text-gray-700 {
-  color: #C5CBD8 !important;
-}
-
-html.dark .text-gray-600 {
-  color: #9BA2B4 !important;
-}
-
-html.dark .text-gray-500 {
-  color: #7E8494 !important;
-}
-
-html.dark .text-gray-400 {
-  color: #646A7E !important;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
 }

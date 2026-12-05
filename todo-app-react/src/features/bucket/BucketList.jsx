@@ -147,66 +147,61 @@ const BucketList = () => {
   ];
 
   return (
-    <div className="bucket-list">
+    <div className="bucket-list max-w-[1440px] mx-auto space-y-6">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-      {/* Header */}
-      <div className="mb-6">
-        {/* Centered Title */}
-        <h2 className="text-xl md:text-2xl font-bold text-center mb-4">Bucket List</h2>
+      {/* Editorial Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Bucket List
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {stats.completed} of {stats.total} goals achieved · {stats.inProgress} in progress
+          </p>
+        </div>
 
-        {/* Tab Navigation */}
-        <div className="flex justify-center mb-6">
-          <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-1 inline-flex">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 inline-flex shadow-xs">
             <button
               onClick={() => setActiveTab('list')}
-              className={`px-4 py-2 rounded-md transition-all duration-200 ${
+              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${
                 activeTab === 'list'
-                  ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
               }`}
             >
-              <span className="flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-                Dreams List
-              </span>
+              Dreams List
             </button>
             <button
               onClick={() => setActiveTab('vision')}
-              className={`px-4 py-2 rounded-md transition-all duration-200 ${
+              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${
                 activeTab === 'vision'
-                  ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
               }`}
             >
-              <span className="flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                Vision Board
-              </span>
+              Vision Board
             </button>
           </div>
-        </div>
 
-        {/* Controls Row - Only show for list tab */}
-        {activeTab === 'list' && (
-          <div className="flex justify-center mb-4">
-          <button
-            onClick={() => {
-              setEditingItem(null);
-              setShowForm(true);
-            }}
-            className="btn-primary flex items-center gap-2 px-4 py-2"
-          >
-            <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            <span className="text-sm sm:text-base">Add Dream</span>
-          </button>
-          </div>
-        )}
+          {activeTab === 'list' && (
+            <button
+              onClick={() => {
+                setEditingItem(null);
+                setShowForm(true);
+              }}
+              className="btn-primary inline-flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Add Dream</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-4">
 
         {/* Search Bar - Only show for list tab */}
         {activeTab === 'list' && (

@@ -127,55 +127,53 @@ const HabitTracker = () => {
   }, [habitsWithStats]);
 
   return (
-    <div className="habit-tracker">
+    <div className="habit-tracker max-w-[1440px] mx-auto space-y-6">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-      {/* Header */}
-      <div className="mb-6">
-        {/* Centered Title */}
-        <h2 className="text-xl md:text-2xl font-bold text-center mb-4">Habit Tracker</h2>
+      {/* Editorial Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Habits & Streaks
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {overallStats.activeToday} of {overallStats.totalHabits} completed today · {overallStats.avgCompletionRate}% 30-day consistency
+          </p>
+        </div>
 
-        {/* Controls Row */}
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
-          {/* View Mode Toggle */}
-          <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`px-3 py-1.5 rounded text-sm transition-colors ${viewMode === 'grid' ? 'bg-white dark:bg-gray-600 shadow-sm' : 'hover:bg-gray-200 dark:hover:bg-gray-600'}`}
-            >
-              Grid
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={`px-3 py-1.5 rounded text-sm transition-colors ${viewMode === 'list' ? 'bg-white dark:bg-gray-600 shadow-sm' : 'hover:bg-gray-200 dark:hover:bg-gray-600'}`}
-            >
-              List
-            </button>
-            <button
-              onClick={() => setViewMode('calendar')}
-              className={`px-3 py-1.5 rounded text-sm transition-colors ${viewMode === 'calendar' ? 'bg-white dark:bg-gray-600 shadow-sm' : 'hover:bg-gray-200 dark:hover:bg-gray-600'}`}
-            >
-              Calendar
-            </button>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
+            {['grid', 'list', 'calendar'].map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setViewMode(mode)}
+                className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold capitalize transition ${
+                  viewMode === mode
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+                }`}
+              >
+                {mode}
+              </button>
+            ))}
           </div>
 
-          {/* Add Habit Button */}
           <button
             onClick={() => {
               setEditingHabit(null);
               setShowForm(true);
             }}
-            className="btn-primary flex items-center gap-2 px-4 py-2"
+            className="btn-primary inline-flex items-center gap-2"
           >
-            <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            <span className="text-sm sm:text-base">Add Habit</span>
+            <span>Add Habit</span>
           </button>
         </div>
-
-        {/* Overall Stats */}
-        <HabitStats stats={overallStats} />
       </div>
+
+      {/* Overall Stats */}
+      <HabitStats stats={overallStats} />
 
       {/* Add/Edit Form */}
       <AnimatePresence>
@@ -253,8 +251,8 @@ const HabitTracker = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mt-6 p-4 bg-green-100 dark:bg-green-900/20 rounded-lg text-center"
         >
-          <p className="text-green-800 dark:text-green-200 font-medium">
-            🎉 Perfect Day! All habits completed!
+          <p className="text-green-800 dark:text-green-200 font-semibold">
+            Perfect Day! All habits completed.
           </p>
           <p className="text-sm text-green-600 dark:text-green-300 mt-1">
             Keep up the amazing work!

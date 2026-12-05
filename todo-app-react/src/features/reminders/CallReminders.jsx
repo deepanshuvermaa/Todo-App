@@ -131,31 +131,57 @@ const CallReminders = () => {
   };
 
   return (
-    <div className="call-reminders">
+    <div className="call-reminders max-w-[1440px] mx-auto space-y-6">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-      {/* Header */}
-      <div className="mb-6">
-        {/* Centered Title */}
-        <h2 className="text-xl md:text-2xl font-bold text-center mb-4">Call Reminders</h2>
+      {/* Editorial Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Reminders
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {stats.total} active · {stats.overdue} overdue · {stats.today} due today
+          </p>
+        </div>
 
-        {/* Controls Row */}
-        <div className="flex justify-center mb-4">
+        <button
+          onClick={() => {
+            setEditingReminder(null);
+            setShowForm(true);
+          }}
+          className="btn-primary inline-flex items-center gap-2 self-start sm:self-auto"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Reminder</span>
+        </button>
+      </div>
+
+      {/* Filter & Search Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="inline-flex bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs self-start">
           <button
-            onClick={() => {
-              setEditingReminder(null);
-              setShowForm(true);
-            }}
-            className="btn-primary flex items-center gap-2 px-4 py-2"
+            onClick={() => setFilter('pending')}
+            className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${filter === 'pending' ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'}`}
           >
-            <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            <span className="text-sm sm:text-base">Add Reminder</span>
+            Pending ({callReminders.length})
+          </button>
+          <button
+            onClick={() => setFilter('completed')}
+            className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${filter === 'completed' ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'}`}
+          >
+            Completed ({completedCallReminders.length})
+          </button>
+          <button
+            onClick={() => setFilter('all')}
+            className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${filter === 'all' ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'}`}
+          >
+            All
           </button>
         </div>
 
-        {/* Search Bar */}
-        <div className="mb-4">
+        <div className="w-full sm:w-72">
           <input
             type="text"
             placeholder="Search by name, phone, or notes..."
@@ -164,28 +190,9 @@ const CallReminders = () => {
             className="input-field"
           />
         </div>
+      </div>
 
-        {/* Filter Tabs */}
-        <div className="flex gap-2 mb-4">
-          <button
-            onClick={() => setFilter('pending')}
-            className={`px-4 py-2 rounded-lg ${filter === 'pending' ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-700'}`}
-          >
-            Pending ({callReminders.length})
-          </button>
-          <button
-            onClick={() => setFilter('completed')}
-            className={`px-4 py-2 rounded-lg ${filter === 'completed' ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-700'}`}
-          >
-            Completed ({completedCallReminders.length})
-          </button>
-          <button
-            onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-lg ${filter === 'all' ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-700'}`}
-          >
-            All
-          </button>
-        </div>
+      <div>
 
         {/* Stats Overview */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">

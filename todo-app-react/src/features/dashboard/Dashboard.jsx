@@ -1,21 +1,19 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import useAppStore from '@/store/useAppStore';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import TaskInput from '@/features/tasks/TaskInput';
+import { haptics } from '@/utils/haptics';
 import {
-  CheckSquare, DollarSign, FileText, Utensils,
-  Repeat, Clock, Bell, BookOpen, Sparkles,
-  ChevronLeft, ChevronRight, Quote, Flame, ArrowUpRight
+  Check, ChevronLeft, ChevronRight, ArrowRight, Flame,
+  DollarSign, Repeat, Bell, BookOpen, Utensils, Clock, Sun, Sparkles
 } from 'lucide-react';
 
 const defaultQuotes = [
-  { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
-  { text: "Innovation distinguishes between a leader and a follower.", author: "Steve Jobs" },
-  { text: "Your time is limited, don't waste it living someone else's life.", author: "Steve Jobs" },
-  { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
-  { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
-  { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
-  { text: "The way to get started is to quit talking and begin doing.", author: "Walt Disney" }
+  { text: 'The only way to do great work is to love what you do.', author: 'Steve Jobs' },
+  { text: 'Your time is limited, don’t waste it living someone else’s life.', author: 'Steve Jobs' },
+  { text: 'Focus is about saying no to a hundred other good ideas.', author: 'Steve Jobs' },
+  { text: 'In the middle of difficulty lies opportunity.', author: 'Albert Einstein' },
+  { text: 'The way to get started is to quit talking and begin doing.', author: 'Walt Disney' }
 ];
 
 const Dashboard = () => {
@@ -23,147 +21,103 @@ const Dashboard = () => {
   const {
     tasks,
     expenses,
-    notes,
     habits,
     habitHistory,
     meals,
     callReminders,
-    bucketList,
     journalEntries,
     quotes,
-    setCurrentView,
-    userEmail
+    userEmail,
+    addTask,
+    toggleTask,
+    toggleHabitDay,
+    completeCallReminder
   } = useAppStore();
 
-  const [currentQuote, setCurrentQuote] = useState(null);
-  const [greeting, setGreeting] = useState('');
   const [quoteIndex, setQuoteIndex] = useState(0);
 
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) setGreeting('Good morning');
-    else if (hour < 17) setGreeting('Good afternoon');
-    else setGreeting('Good evening');
-
-    const quotesToUse = quotes.length > 0 ? quotes : defaultQuotes;
-    setCurrentQuote(quotesToUse[0]);
-  }, [quotes]);
+  const quotesToUse = quotes.length > 0 ? quotes : defaultQuotes;
+  const currentQuote = quotesToUse[quoteIndex % quotesToUse.length];
 
   useEffect(() => {
-    const quotesToUse = quotes.length > 0 ? quotes : defaultQuotes;
-    if (quotesToUse.length === 0) return;
-    const interval = setInterval(() => {
-      setQuoteIndex(prev => (prev + 1) % quotesToUse.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [quotes.length]);
+    const id = setInterval(() => {
+      setQuoteIndex((prev) => (prev + 1) % quotesToUse.length);
+    }, 8000);
+    return () => clearInterval(id);
+  }, [quotesToUse.length]);
 
-  useEffect(() => {
-    const quotesToUse = quotes.length > 0 ? quotes : defaultQuotes;
-    if (quotesToUse.length > 0) {
-      setCurrentQuote(quotesToUse[quoteIndex]);
-    }
-  }, [quoteIndex, quotes.length]);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const userName = userEmail ? userEmail.split('@')[0] : 'there';
 
-  const nextQuote = () => {
-    const quotesToUse = quotes.length > 0 ? quotes : defaultQuotes;
-    setQuoteIndex(prev => (prev + 1) % quotesToUse.length);
-  };
+  const todayStr = new Date().toISOString().split('T')[0];
 
-  const previousQuote = () => {
-    const quotesToUse = quotes.length > 0 ? quotes : defaultQuotes;
-    setQuoteIndex(prev => (prev - 1 + quotesToUse.length) % quotesToUse.length);
-  };
+  const data = useMemo(() => {
+    const todayTasks = tasks.filter((t) => t.date === todayStr);
+    const pendingToday = todayTasks.filter((t) => !t.completed);
+    const completedToday = todayTasks.filter((t) => t.completed);
+    const overdueTasks = tasks.filter((t) => !t.completed && t.date && t.date < todayStr);
 
-  const calculateJournalStreak = () => {
-    if (journalEntries.length === 0) return 0;
-    const sortedEntries = journalEntries
-      .map(e => e.date)
-      .sort((a, b) => new Date(b) - new Date(a));
+    // Fallback focus tasks if today is empty: show upcoming open tasks
+    const focusList =
+      todayTasks.length > 0
+        ? [...pendingToday, ...completedToday]
+        : tasks.filter((t) => !t.completed).slice(0, 6);
 
-    let streak = 1;
-    const today = new Date();
-    const latestEntry = new Date(sortedEntries[0]);
-    const daysDiff = Math.floor((today - latestEntry) / (1000 * 60 * 60 * 24));
-    if (daysDiff > 1) return 0;
+    const taskRate =
+      todayTasks.length > 0 ? Math.round((completedToday.length / todayTasks.length) * 100) : 0;
 
-    for (let i = 1; i < sortedEntries.length; i++) {
-      const currentDate = new Date(sortedEntries[i - 1]);
-      const prevDate = new Date(sortedEntries[i]);
-      const diff = Math.floor((currentDate - prevDate) / (1000 * 60 * 60 * 24));
-      if (diff === 1) streak++;
-      else break;
-    }
-    return streak;
-  };
-
-  const metrics = useMemo(() => {
-    const today = new Date().toISOString().split('T')[0];
-    const todayTasks = tasks.filter(t => t.date === today);
-    const completedTasks = todayTasks.filter(t => t.completed).length;
-    const pendingTasks = todayTasks.filter(t => !t.completed).length;
-
-    const thisMonth = new Date().getMonth();
-    const thisYear = new Date().getFullYear();
-    const monthlyExpenses = expenses.filter(e => {
-      const date = new Date(e.date);
-      return date.getMonth() === thisMonth && date.getFullYear() === thisYear;
+    // Monthly spend
+    const now = new Date();
+    const monthExpenses = expenses.filter((e) => {
+      const d = new Date(e.date);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
     });
-    const monthlyTotal = monthlyExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+    const monthlySpend = monthExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
-    const activeHabits = habits.length;
-    const habitsCompletedToday = habits.filter(h => habitHistory[h.id] && habitHistory[h.id][today]).length;
+    const byCategory = monthExpenses.reduce((acc, e) => {
+      const cat = e.category || 'Other';
+      acc[cat] = (acc[cat] || 0) + (Number(e.amount) || 0);
+      return acc;
+    }, {});
+    const topCategories = Object.entries(byCategory)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3);
 
-    const todayMeals = meals.filter(m => m.date === today);
-    const todayCalories = todayMeals.reduce((sum, m) => sum + (m.calories || 0), 0);
+    // Habits
+    const habitsCompletedToday = habits.filter((h) => habitHistory[h.id]?.[todayStr]).length;
+    const habitRate = habits.length > 0 ? Math.round((habitsCompletedToday / habits.length) * 100) : 0;
 
-    const upcomingReminders = callReminders.filter(r => {
-      const reminderDate = new Date(r.date);
-      const now = new Date();
-      const daysDiff = Math.ceil((reminderDate - now) / (1000 * 60 * 60 * 24));
-      return daysDiff >= 0 && daysDiff <= 7;
-    }).length;
+    // Meals
+    const todayCalories = meals
+      .filter((m) => m.date === todayStr)
+      .reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
 
-    const bucketInProgress = bucketList.filter(b => b.status === 'in-progress').length;
-    const bucketCompleted = bucketList.filter(b => b.status === 'completed').length;
-
-    const hasJournalToday = journalEntries.some(j => j.date === today);
-    const journalStreak = calculateJournalStreak();
+    // Journal
+    const hasJournalToday = journalEntries.some((j) => j.date === todayStr);
 
     return {
-      todayTasks: todayTasks.length,
-      completedTasks,
-      pendingTasks,
-      taskCompletionRate: todayTasks.length > 0 ? Math.round((completedTasks / todayTasks.length) * 100) : 0,
-      monthlyExpenses: monthlyTotal,
-      notesCount: notes.length,
-      activeHabits,
+      todayTasks,
+      pendingToday,
+      completedToday,
+      overdueTasks,
+      focusList,
+      taskRate,
+      monthlySpend,
+      monthExpensesCount: monthExpenses.length,
+      recentExpenses: [...monthExpenses].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3),
+      topCategories,
       habitsCompletedToday,
-      habitCompletionRate: activeHabits > 0 ? Math.round((habitsCompletedToday / activeHabits) * 100) : 0,
+      habitRate,
       todayCalories,
-      upcomingReminders,
-      bucketInProgress,
-      bucketCompleted,
       hasJournalToday,
-      journalStreak
+      upcomingReminders: callReminders.slice(0, 3)
     };
-  }, [tasks, expenses, notes, habits, habitHistory, meals, callReminders, bucketList, journalEntries]);
+  }, [tasks, expenses, habits, habitHistory, meals, journalEntries, callReminders, todayStr]);
 
-  const quickActions = [
-    { id: 'tasks', label: 'Add Task', icon: CheckSquare, path: '/tasks' },
-    { id: 'expenses', label: 'Log Expense', icon: DollarSign, path: '/expenses' },
-    { id: 'notes', label: 'New Note', icon: FileText, path: '/notes' },
-    { id: 'habits', label: 'Habits', icon: Repeat, path: '/habits' },
-    { id: 'meals', label: 'Log Meal', icon: Utensils, path: '/meals' },
-    { id: 'journal', label: 'Journal', icon: BookOpen, path: '/journal' },
-    { id: 'reminders', label: 'Reminder', icon: Bell, path: '/reminders' },
-    { id: 'bucket', label: 'Bucket List', icon: Sparkles, path: '/bucket' }
-  ];
-
-  const handleQuickAction = (action) => {
-    setCurrentView(action.id);
-    navigate(action.path);
-  };
+  const radius = 26;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (data.taskRate / 100) * circumference;
 
   const formattedDate = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -171,231 +125,401 @@ const Dashboard = () => {
     day: 'numeric'
   });
 
-  const userName = userEmail ? userEmail.split('@')[0] : 'there';
-
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-      {/* ─── Editorial Header ─── */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="max-w-[1440px] mx-auto space-y-6">
+      {/* Top Editorial Banner */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white capitalize">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white capitalize">
             {greeting}, {userName}
           </h1>
-          <p className="mt-1 text-sm font-medium text-gray-500 dark:text-gray-400">
-            {formattedDate} &nbsp;·&nbsp; Complete life operating overview
+          <p className="mt-1 text-[15px] text-gray-500 dark:text-gray-400">
+            {formattedDate} &nbsp;·&nbsp;{' '}
+            <span className="font-medium text-gray-700 dark:text-gray-200">
+              {data.pendingToday.length} tasks remaining
+            </span>
+            {data.overdueTasks.length > 0 && (
+              <span className="text-rose-600 dark:text-rose-400 font-medium">
+                {' '}· {data.overdueTasks.length} overdue
+              </span>
+            )}
           </p>
         </div>
 
-        {/* Quiet Quote Carousel Pill */}
-        {currentQuote && (
-          <div className="max-w-md w-full bg-white dark:bg-[#0E1017] border border-gray-200/80 dark:border-gray-800/80 rounded-2xl p-3 shadow-sm">
-            <div className="flex items-start gap-2.5">
-              <Quote size={14} className="text-indigo-500 shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <p className="text-xs italic text-gray-700 dark:text-gray-300 leading-relaxed truncate">
-                  "{currentQuote.text}"
+        {/* Quiet Quote & Ritual Shortcut */}
+        <div className="flex flex-wrap items-center gap-3">
+          {currentQuote && (
+            <div className="flex items-center gap-3 bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 max-w-md shadow-xs">
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] italic text-gray-700 dark:text-gray-200 truncate">
+                  “{currentQuote.text}”
                 </p>
-                <p className="text-[10px] text-gray-400 mt-0.5 font-medium">
-                  — {currentQuote.author}
-                </p>
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">— {currentQuote.author}</p>
               </div>
               <div className="flex items-center gap-0.5 shrink-0">
                 <button
-                  onClick={previousQuote}
-                  className="p-1 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
-                  title="Previous quote"
+                  onClick={() => setQuoteIndex((prev) => (prev - 1 + quotesToUse.length) % quotesToUse.length)}
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
+                  aria-label="Previous quote"
                 >
-                  <ChevronLeft size={12} />
+                  <ChevronLeft size={15} />
                 </button>
                 <button
-                  onClick={nextQuote}
-                  className="p-1 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
-                  title="Next quote"
+                  onClick={() => setQuoteIndex((prev) => (prev + 1) % quotesToUse.length)}
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
+                  aria-label="Next quote"
                 >
-                  <ChevronRight size={12} />
+                  <ChevronRight size={15} />
                 </button>
               </div>
             </div>
-          </div>
-        )}
-      </header>
+          )}
 
-      {/* ─── Quick Actions (Linear Command Grid) ─── */}
-      <section>
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
-          Quick Capture & Velocity
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-          {quickActions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <button
-                key={action.id}
-                onClick={() => handleQuickAction(action)}
-                className="group flex flex-col items-center justify-center p-3 bg-white dark:bg-[#0E1017] hover:bg-gray-50 dark:hover:bg-[#151821] border border-gray-200/70 dark:border-gray-800/80 rounded-xl transition-all duration-150 hover:border-gray-300 dark:hover:border-gray-700 shadow-xs"
-              >
-                <div className="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-800/80 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-950/40 text-gray-600 dark:text-gray-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 flex items-center justify-center transition-colors mb-1.5">
-                  <Icon size={16} />
-                </div>
-                <span className="text-xs font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
-                  {action.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ─── Metric Matrix ─── */}
-      <section>
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
-          Life Systems Status
-        </h2>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Today's Tasks */}
-          <div
-            onClick={() => navigate('/tasks')}
-            className="cursor-pointer p-4 bg-white dark:bg-[#0E1017] border border-gray-200/70 dark:border-gray-800/80 rounded-2xl shadow-sm hover:border-indigo-500/40 transition group"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Tasks</span>
-              <div className="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                <CheckSquare size={13} />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-gray-900 dark:text-white">
-              {metrics.completedTasks}
-              <span className="text-sm font-normal text-gray-400">/{metrics.todayTasks}</span>
-            </p>
-            <div className="mt-2.5 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-emerald-500 rounded-full transition-all duration-500"
-                style={{ width: `${metrics.taskCompletionRate}%` }}
-              />
-            </div>
-            <p className="text-[10px] text-gray-400 mt-1 font-medium">
-              {metrics.taskCompletionRate}% completed today
-            </p>
-          </div>
-
-          {/* Habits */}
-          <div
-            onClick={() => navigate('/habits')}
-            className="cursor-pointer p-4 bg-white dark:bg-[#0E1017] border border-gray-200/70 dark:border-gray-800/80 rounded-2xl shadow-sm hover:border-indigo-500/40 transition group"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Habits</span>
-              <div className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                <Repeat size={13} />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-gray-900 dark:text-white">
-              {metrics.habitsCompletedToday}
-              <span className="text-sm font-normal text-gray-400">/{metrics.activeHabits}</span>
-            </p>
-            <div className="mt-2.5 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-indigo-500 rounded-full transition-all duration-500"
-                style={{ width: `${metrics.habitCompletionRate}%` }}
-              />
-            </div>
-            <p className="text-[10px] text-gray-400 mt-1 font-medium">
-              {metrics.habitCompletionRate}% done today
-            </p>
-          </div>
-
-          {/* Monthly Spend */}
-          <div
-            onClick={() => navigate('/expenses')}
-            className="cursor-pointer p-4 bg-white dark:bg-[#0E1017] border border-gray-200/70 dark:border-gray-800/80 rounded-2xl shadow-sm hover:border-indigo-500/40 transition group"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Month Spend</span>
-              <div className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                <DollarSign size={13} />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-gray-900 dark:text-white">
-              ₹{metrics.monthlyExpenses.toLocaleString()}
-            </p>
-            <p className="text-[10px] text-gray-400 mt-3 font-medium">
-              Across {expenses.length} records
-            </p>
-          </div>
-
-          {/* Journal Streak */}
-          <div
-            onClick={() => navigate('/journal')}
-            className="cursor-pointer p-4 bg-white dark:bg-[#0E1017] border border-gray-200/70 dark:border-gray-800/80 rounded-2xl shadow-sm hover:border-indigo-500/40 transition group"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Journal Streak</span>
-              <div className="w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                <Flame size={13} />
-              </div>
-            </div>
-            <p className="text-2xl font-bold font-mono tracking-tight text-gray-900 dark:text-white">
-              {metrics.journalStreak} <span className="text-sm font-normal text-gray-400">days</span>
-            </p>
-            <p className="text-[10px] mt-3 font-medium">
-              {metrics.hasJournalToday ? (
-                <span className="text-emerald-500 font-semibold">Written today</span>
-              ) : (
-                <span className="text-amber-500">Pending today</span>
-              )}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Recent Execution Queue ─── */}
-      <section className="bg-white dark:bg-[#0E1017] border border-gray-200/70 dark:border-gray-800/80 rounded-2xl p-5 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-bold tracking-tight text-gray-900 dark:text-white">
-            Upcoming & Recent Tasks
-          </h2>
           <button
-            onClick={() => navigate('/tasks')}
-            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+            onClick={() => navigate('/sunday-ritual')}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] text-sm font-semibold text-gray-700 dark:text-gray-200 hover:border-indigo-400 transition shadow-xs"
           >
-            Open Today View <ArrowUpRight size={13} />
+            <Sun size={16} className="text-amber-500" />
+            <span>Weekly Ritual</span>
           </button>
         </div>
+      </div>
 
-        <div className="divide-y divide-gray-100 dark:divide-gray-800/60">
-          {tasks.slice(0, 5).map((task) => (
-            <div key={task.id} className="py-2.5 flex items-center gap-3">
-              <div
-                className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                  task.completed
-                    ? 'bg-emerald-500 border-emerald-500 text-white'
-                    : 'border-gray-300 dark:border-gray-600'
-                }`}
-              >
-                {task.completed && <CheckSquare size={10} />}
+      {/* Main 12-Col Bento Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Primary Execution Column (8 cols) */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* Interactive Focus Stream Card */}
+          <section className="life-panel p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {data.todayTasks.length > 0 ? "Today's Execution Queue" : 'Active Tasks'}
+                </h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Capture quickly or check off what’s done right from home
+                </p>
               </div>
-              <span
-                className={`text-xs font-medium flex-1 truncate ${
-                  task.completed
-                    ? 'line-through text-gray-400 dark:text-gray-500'
-                    : 'text-gray-800 dark:text-gray-200'
-                }`}
-              >
-                {task.text}
-              </span>
-              <span className="text-[10px] text-gray-400 font-mono">
-                {task.date}
-              </span>
-            </div>
-          ))}
 
-          {tasks.length === 0 && (
-            <p className="text-center text-xs text-gray-400 py-6">
-              No tasks in the execution queue.
-            </p>
-          )}
+              <button
+                onClick={() => navigate('/tasks')}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0"
+              >
+                <span>Open Full Workspace</span>
+                <ArrowRight size={15} />
+              </button>
+            </div>
+
+            <TaskInput
+              compact
+              onAddTask={addTask}
+              placeholder="Quick add for today... (try 'Review budget at 4pm !high #finance')"
+            />
+
+            <div className="divide-y divide-gray-100 dark:divide-white/[0.06] border border-gray-100 dark:border-white/[0.06] rounded-xl overflow-hidden">
+              {data.focusList.slice(0, 7).map((task) => (
+                <div
+                  key={task.id}
+                  onClick={() => {
+                    haptics.tick();
+                    toggleTask(task.id);
+                  }}
+                  className="flex items-center gap-3.5 px-4 py-3 hover:bg-gray-50 dark:hover:bg-white/[0.03] cursor-pointer transition"
+                >
+                  <button
+                    type="button"
+                    aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
+                    style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px' }}
+                    className={`rounded-full border-[1.75px] flex items-center justify-center shrink-0 transition ${
+                      task.completed
+                        ? 'bg-emerald-500 border-emerald-500 text-white'
+                        : task.priority === 'high'
+                        ? 'border-rose-500'
+                        : 'border-gray-300 dark:border-gray-600 hover:border-indigo-500'
+                    }`}
+                  >
+                    {task.completed && <Check size={12} strokeWidth={3} />}
+                  </button>
+
+                  <span
+                    className={`flex-1 text-[15px] truncate ${
+                      task.completed
+                        ? 'line-through text-gray-400 dark:text-gray-500'
+                        : 'text-gray-900 dark:text-gray-100 font-medium'
+                    }`}
+                  >
+                    {task.text}
+                  </span>
+
+                  <div className="flex items-center gap-2 shrink-0 text-xs">
+                    {task.priority === 'high' && !task.completed && (
+                      <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">
+                        High
+                      </span>
+                    )}
+                    {task.time && (
+                      <span className="text-indigo-600 dark:text-indigo-400 font-medium">{task.time}</span>
+                    )}
+                    {task.date && task.date !== todayStr && (
+                      <span className="text-gray-400 font-mono">{task.date}</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              {data.focusList.length === 0 && (
+                <div className="py-10 text-center text-sm text-gray-400 dark:text-gray-500">
+                  No open tasks right now. Add one above to get rolling.
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Interactive Daily Habits Matrix */}
+          <section className="life-panel p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Repeat size={18} className="text-indigo-600 dark:text-indigo-400" />
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Daily Habits</h2>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {data.habitsCompletedToday} of {habits.length} completed today
+                  </p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => navigate('/habits')}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                <span>Manage Habits</span>
+                <ArrowRight size={15} />
+              </button>
+            </div>
+
+            {habits.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {habits.map((habit) => {
+                  const doneToday = !!habitHistory[habit.id]?.[todayStr];
+                  return (
+                    <button
+                      key={habit.id}
+                      onClick={() => {
+                        haptics.tick();
+                        toggleHabitDay(habit.id, todayStr);
+                      }}
+                      className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-left transition ${
+                        doneToday
+                          ? 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30'
+                          : 'bg-gray-50/60 dark:bg-[#181C27] border-gray-200/70 dark:border-white/[0.08] hover:border-indigo-400'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className={`text-sm font-semibold truncate ${doneToday ? 'text-emerald-800 dark:text-emerald-300' : 'text-gray-900 dark:text-gray-100'}`}>
+                          {habit.name}
+                        </p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 capitalize">
+                          {habit.frequency || 'Daily'}
+                        </p>
+                      </div>
+                      <div
+                        className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition ${
+                          doneToday
+                            ? 'bg-emerald-500 text-white'
+                            : 'border border-gray-300 dark:border-gray-600'
+                        }`}
+                      >
+                        {doneToday && <Check size={14} strokeWidth={2.5} />}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="life-panel-muted p-6 flex items-center justify-between">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  No daily habits configured yet.
+                </p>
+                <button
+                  onClick={() => navigate('/habits')}
+                  className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+                >
+                  Create Habit
+                </button>
+              </div>
+            )}
+          </section>
         </div>
-      </section>
+
+        {/* Right Context Rail (4 cols) */}
+        <div className="lg:col-span-4 space-y-6">
+          {/* Today's Momentum Card */}
+          <section className="life-panel p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-gray-900 dark:text-white">Daily Momentum</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {data.completedToday.length}/{data.todayTasks.length} tasks done
+                </p>
+              </div>
+
+              <div className="relative w-16 h-16 flex items-center justify-center shrink-0">
+                <svg className="w-16 h-16 transform -rotate-90">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r={radius}
+                    stroke="currentColor"
+                    strokeWidth="4.5"
+                    className="text-gray-200 dark:text-gray-800"
+                    fill="transparent"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r={radius}
+                    stroke="currentColor"
+                    strokeWidth="4.5"
+                    className="text-indigo-600 dark:text-indigo-400 transition-all duration-500"
+                    fill="transparent"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeDashoffset}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="absolute text-xs font-mono font-bold text-gray-900 dark:text-white">
+                  {data.taskRate}%
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={() => navigate('/alarms')}
+                className="life-panel-muted p-3 text-left hover:border-indigo-400 transition"
+              >
+                <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
+                  <Clock size={13} className="text-indigo-500" />
+                  <span>Focus Timer</span>
+                </div>
+                <p className="text-sm font-semibold text-gray-900 dark:text-white mt-1">Pomodoro & Clock</p>
+              </button>
+
+              <button
+                onClick={() => navigate('/journal')}
+                className="life-panel-muted p-3 text-left hover:border-indigo-400 transition"
+              >
+                <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
+                  <BookOpen size={13} className="text-rose-500" />
+                  <span>Journal</span>
+                </div>
+                <p className={`text-sm font-semibold mt-1 ${data.hasJournalToday ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                  {data.hasJournalToday ? 'Written Today' : 'Write Reflection'}
+                </p>
+              </button>
+            </div>
+          </section>
+
+          {/* Financial Pulse Card */}
+          <section className="life-panel p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <DollarSign size={18} className="text-emerald-600 dark:text-emerald-400" />
+                <h3 className="text-base font-semibold text-gray-900 dark:text-white">Monthly Spend</h3>
+              </div>
+              <button
+                onClick={() => navigate('/expenses')}
+                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                Ledger →
+              </button>
+            </div>
+
+            <div>
+              <p className="text-3xl font-bold font-mono tracking-tight text-gray-900 dark:text-white">
+                ₹{data.monthlySpend.toLocaleString()}
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                {data.monthExpensesCount} transactions this month
+              </p>
+            </div>
+
+            {data.topCategories.length > 0 && (
+              <div className="space-y-2.5 pt-2 border-t border-gray-100 dark:border-white/[0.06]">
+                {data.topCategories.map(([cat, amt]) => {
+                  const pct = data.monthlySpend > 0 ? Math.round((amt / data.monthlySpend) * 100) : 0;
+                  return (
+                    <div key={cat} className="space-y-1">
+                      <div className="flex justify-between text-xs font-medium">
+                        <span className="text-gray-700 dark:text-gray-300 truncate">{cat}</span>
+                        <span className="font-mono text-gray-900 dark:text-white">₹{amt.toLocaleString()}</span>
+                      </div>
+                      <div className="h-1.5 bg-gray-100 dark:bg-white/[0.06] rounded-full overflow-hidden">
+                        <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Daily Radar: Reminders & Nutrition */}
+          <section className="life-panel p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Bell size={17} className="text-amber-500" />
+                <h3 className="text-base font-semibold text-gray-900 dark:text-white">Reminders & Nutrition</h3>
+              </div>
+              <button
+                onClick={() => navigate('/reminders')}
+                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                View All →
+              </button>
+            </div>
+
+            {data.upcomingReminders.length > 0 ? (
+              <div className="space-y-2">
+                {data.upcomingReminders.map((rem) => (
+                  <div
+                    key={rem.id}
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50/80 dark:bg-[#181C27] border border-gray-100 dark:border-white/[0.06]"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{rem.name}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        {rem.date} {rem.time ? `· ${rem.time}` : ''}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => completeCallReminder(rem.id)}
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#12151E] border border-gray-200 dark:border-white/10 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-600 transition shrink-0"
+                    >
+                      Done
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-400 dark:text-gray-500">No pending call reminders.</p>
+            )}
+
+            <button
+              onClick={() => navigate('/meals')}
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-gray-50/80 dark:bg-[#181C27] border border-gray-100 dark:border-white/[0.06] hover:border-indigo-400 transition"
+            >
+              <div className="flex items-center gap-2.5">
+                <Utensils size={16} className="text-orange-500" />
+                <span className="text-sm font-medium text-gray-800 dark:text-gray-200">Today’s Calories</span>
+              </div>
+              <span className="text-sm font-mono font-bold text-gray-900 dark:text-white">
+                {data.todayCalories} kcal
+              </span>
+            </button>
+          </section>
+        </div>
+      </div>
     </div>
   );
 };

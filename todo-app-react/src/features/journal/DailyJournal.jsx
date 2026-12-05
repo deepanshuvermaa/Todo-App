@@ -161,37 +161,37 @@ const DailyJournal = () => {
   };
 
   return (
-    <div className="daily-journal">
+    <div className="daily-journal max-w-[1440px] mx-auto space-y-6">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-      {/* Header */}
-      <div className="mb-6">
-        {/* Centered Title */}
-        <h2 className="text-xl md:text-2xl font-bold text-center mb-4">Daily Journal</h2>
-
-        {/* Controls Row */}
-        <div className="flex justify-center mb-4">
-          {/* View Mode Toggle */}
-          <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
-            <button
-              onClick={() => setViewMode('write')}
-              className={`px-3 py-1.5 rounded text-sm transition-colors ${viewMode === 'write' ? 'bg-white dark:bg-gray-600 shadow-sm' : 'hover:bg-gray-200 dark:hover:bg-gray-600'}`}
-            >
-              Write
-            </button>
-            <button
-              onClick={() => setViewMode('calendar')}
-              className={`px-3 py-1.5 rounded text-sm transition-colors ${viewMode === 'calendar' ? 'bg-white dark:bg-gray-600 shadow-sm' : 'hover:bg-gray-200 dark:hover:bg-gray-600'}`}
-            >
-              Calendar
-            </button>
-            <button
-              onClick={() => setViewMode('insights')}
-              className={`px-3 py-1.5 rounded text-sm transition-colors ${viewMode === 'insights' ? 'bg-white dark:bg-gray-600 shadow-sm' : 'hover:bg-gray-200 dark:hover:bg-gray-600'}`}
-            >
-              Insights
-            </button>
-          </div>
+      {/* Editorial Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Daily Journal
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {stats.currentStreak} day streak · {stats.totalEntries} total entries
+          </p>
         </div>
+
+        <div className="inline-flex bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs self-start">
+          {['write', 'calendar', 'insights'].map((mode) => (
+            <button
+              key={mode}
+              onClick={() => setViewMode(mode)}
+              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold capitalize transition ${
+                viewMode === mode
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+              }`}
+            >
+              {mode}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-4">
 
         {/* Search Bar (for calendar/insights view) */}
         {viewMode !== 'write' && (

@@ -303,43 +303,48 @@ const AlarmManager = () => {
   };
 
   return (
-    <div className="alarm-manager">
+    <div className="alarm-manager max-w-[1440px] mx-auto space-y-6">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
       {renderActiveAlarms()}
 
-      <div className="mb-6">
-        {/* Centered Title */}
-        <h2 className="text-xl md:text-2xl font-bold text-center mb-4">Alarms & Timers</h2>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Focus Timer & Alarms
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Stay on schedule with Pomodoro sessions, countdown timers, and recurring alarms
+          </p>
+        </div>
 
-        {/* Controls Row */}
-        <div className="flex flex-col sm:flex-row justify-center items-center gap-3 mb-4">
-          <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
             <button
               onClick={() => setViewMode('list')}
-              className={`px-3 py-1.5 rounded text-sm transition-colors ${
+              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-white dark:bg-gray-600 shadow-sm'
-                  : 'hover:bg-gray-200 dark:hover:bg-gray-600'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
               }`}
             >
               Alarms
             </button>
             <button
               onClick={() => setViewMode('digital')}
-              className={`px-3 py-1.5 rounded text-sm transition-colors ${
+              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
                 viewMode === 'digital'
-                  ? 'bg-white dark:bg-gray-600 shadow-sm'
-                  : 'hover:bg-gray-200 dark:hover:bg-gray-600'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
               }`}
             >
               Timer
             </button>
             <button
               onClick={() => setViewMode('pomodoro')}
-              className={`px-3 py-1.5 rounded text-sm transition-colors ${
+              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
                 viewMode === 'pomodoro'
-                  ? 'bg-white dark:bg-gray-600 shadow-sm'
-                  : 'hover:bg-gray-200 dark:hover:bg-gray-600'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
               }`}
             >
               Focus
@@ -349,22 +354,24 @@ const AlarmManager = () => {
           {viewMode === 'list' && (
             <button
               onClick={() => setShowForm(true)}
-              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+              className="btn-primary flex items-center gap-2"
             >
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
-              <span className="text-sm sm:text-base">Add Alarm</span>
+              <span>Add Alarm</span>
             </button>
           )}
         </div>
+      </div>
 
-        <div className="flex flex-col items-center gap-3 mb-4">
+      <div className="mb-6">
+        <div className="flex flex-col items-start gap-3 mb-4">
           <button
             onClick={requestNotificationPermission}
-            className="text-sm text-blue-600 hover:text-blue-700"
+            className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
           >
-            Enable notifications for better alarm experience
+            Enable notifications for background alarm alerts
           </button>
 
           {/* Alarm Settings */}

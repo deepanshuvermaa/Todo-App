@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import useAppStore from '@/store/useAppStore';
 import Sidebar from './components/Sidebar';
 import GlobalSearch from './components/GlobalSearch';
@@ -28,7 +28,30 @@ import SundayRitual from '@/features/sundayRitual/SundayRitual';
 import AdminPanel from '@/features/admin/AdminPanel';
 import LandingPage from '@/pages/LandingPage';
 import useKeyboardShortcuts from '@/hooks/useKeyboardShortcuts';
+import { Search, Menu, Plus } from 'lucide-react';
 import './index.css';
+
+const ROUTE_TITLES = {
+  '/': 'Daily Overview',
+  '/tasks': 'Tasks & Focus',
+  '/expenses': 'Expenses & Budget',
+  '/notes': 'Notes Vault',
+  '/habits': 'Habits & Streaks',
+  '/meals': 'Nutrition & Meals',
+  '/alarms': 'Focus Timer & Alarms',
+  '/movies': 'Watchlist',
+  '/journal': 'Daily Journal',
+  '/reminders': 'Reminders',
+  '/bucket': 'Bucket List',
+  '/sunday-ritual': 'Sunday Weekly Ritual',
+  '/links': 'Saved Links',
+  '/voice': 'Voice Commands',
+  '/ocr': 'Text Extract',
+  '/history': 'Activity History',
+  '/admin': 'Admin Console',
+  '/about': 'About LIFE',
+  '/settings': 'Settings'
+};
 
 function AppContent() {
   const {
@@ -42,26 +65,23 @@ function AppContent() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Show sidebar by default on desktop
   useEffect(() => {
     const checkScreenSize = () => {
-      if (window.innerWidth >= 768) { // md breakpoint
+      if (window.innerWidth >= 768) {
         setSidebarOpen(true);
       }
     };
-
     checkScreenSize();
     window.addEventListener('resize', checkScreenSize);
     return () => window.removeEventListener('resize', checkScreenSize);
   }, []);
 
   useEffect(() => {
-    // Initialize app on mount
     initialize();
   }, []);
 
-  // Apply dark mode on initial load and when it changes
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add('dark');
@@ -70,7 +90,6 @@ function AppContent() {
     }
   }, [darkMode]);
 
-  // F8: Keyboard shortcuts
   useKeyboardShortcuts([
     {
       keys: ['ctrl+k'],
@@ -150,117 +169,118 @@ function AppContent() {
     );
   }
 
+  const pageTitle = ROUTE_TITLES[location.pathname] || 'LIFE Workspace';
+  const todayLabel = new Date().toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric'
+  });
+
   return (
     <ErrorBoundary>
-      <div className="app min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="app min-h-screen bg-[#F6F7F9] dark:bg-[#0B0D12] text-gray-900 dark:text-gray-100">
         {isLoading && <LoadingScreen />}
 
-        {/* F5: Global Search overlay */}
-      <GlobalSearch
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={(view) => {
-          const viewToPath = {
-            tasks: '/tasks', notes: '/notes', expenses: '/expenses',
-            habits: '/habits', journal: '/journal', bucket: '/bucket',
-            meals: '/meals', alarms: '/alarms', reminders: '/reminders',
-            dashboard: '/', settings: '/settings'
-          };
-          navigate(viewToPath[view] || '/');
-        }}
-      />
-
-      <div className="flex h-screen relative">
-        {/* Sidebar */}
-        <Sidebar
-          isOpen={sidebarOpen}
-          onToggle={() => setSidebarOpen(!sidebarOpen)}
+        <GlobalSearch
+          isOpen={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          onNavigate={(view) => {
+            const viewToPath = {
+              tasks: '/tasks', notes: '/notes', expenses: '/expenses',
+              habits: '/habits', journal: '/journal', bucket: '/bucket',
+              meals: '/meals', alarms: '/alarms', reminders: '/reminders',
+              dashboard: '/', settings: '/settings'
+            };
+            navigate(viewToPath[view] || '/');
+          }}
         />
 
-        {/* Main Content Area */}
-        <div className="flex-1 flex flex-col overflow-hidden transition-all duration-300">
-          {/* Mobile Header */}
-          <header className="md:hidden bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 p-4">
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setSidebarOpen(true)}
-                className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-                aria-label="Open sidebar"
-              >
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              </button>
-              <h1 className="text-lg font-bold text-blue-600 dark:text-blue-400">LIFE</h1>
-              <div className="flex items-center gap-2">
-                {/* Search button on mobile */}
+        <div className="flex h-screen overflow-hidden relative">
+          <Sidebar
+            isOpen={sidebarOpen}
+            onToggle={() => setSidebarOpen(!sidebarOpen)}
+          />
+
+          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+            {/* Clean Command Top Bar */}
+            <header className="h-14 shrink-0 bg-white/90 dark:bg-[#10131C]/90 backdrop-blur-md border-b border-gray-200/80 dark:border-white/[0.08] px-4 md:px-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  onClick={() => setSidebarOpen(true)}
+                  className="md:hidden p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                  aria-label="Open sidebar"
+                >
+                  <Menu size={20} />
+                </button>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <h2 className="text-[15px] font-semibold text-gray-900 dark:text-white truncate">
+                    {pageTitle}
+                  </h2>
+                  <span className="hidden sm:inline-block text-gray-300 dark:text-gray-700">/</span>
+                  <span className="hidden sm:inline-block text-sm text-gray-500 dark:text-gray-400">
+                    {todayLabel}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  onClick={() => navigate('/tasks')}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[13px] font-semibold shadow-xs transition"
+                >
+                  <Plus size={15} />
+                  <span>New Task</span>
+                </button>
+
                 <button
                   onClick={() => setSearchOpen(true)}
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-                  aria-label="Search (Ctrl+K)"
+                  className="flex items-center gap-2.5 px-3 py-1.5 bg-gray-100 dark:bg-[#181C27] hover:bg-gray-200/70 dark:hover:bg-[#1F2433] border border-gray-200/70 dark:border-white/[0.08] rounded-xl transition-colors text-[13px] text-gray-500 dark:text-gray-400 sm:min-w-[230px]"
+                  aria-label="Global search (Ctrl+K)"
                 >
-                  <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
+                  <Search size={15} className="shrink-0" />
+                  <span className="hidden sm:inline">Search workspace...</span>
+                  <kbd className="hidden sm:inline-block ml-auto text-[11px] font-mono bg-white dark:bg-[#10131C] border border-gray-200 dark:border-white/10 rounded px-1.5 py-0.5 text-gray-400">
+                    Ctrl+K
+                  </kbd>
                 </button>
+
                 <GlobalVoiceButton />
               </div>
-            </div>
-          </header>
+            </header>
 
-          {/* Desktop Header */}
-          <header className="hidden md:block bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 px-6 py-3">
-            <div className="flex items-center justify-between">
-              {/* Search bar trigger */}
-              <button
-                onClick={() => setSearchOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-xl transition-colors text-sm text-gray-500 dark:text-gray-400 min-w-[200px]"
-                aria-label="Global search (Ctrl+K)"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <span>Search everything...</span>
-                <kbd className="ml-auto text-xs font-mono border border-gray-300 dark:border-gray-500 rounded px-1">Ctrl+K</kbd>
-              </button>
-              <GlobalVoiceButton />
-            </div>
-          </header>
-
-          {/* Main Content */}
-          <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900" role="main">
-            <div className="p-4 md:p-6">
-              <Routes>
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/tasks" element={<TaskManager />} />
-                <Route path="/expenses" element={<ExpenseManager />} />
-                <Route path="/notes" element={<NotesManager />} />
-                <Route path="/habits" element={<HabitTracker />} />
-                <Route path="/meals" element={<MealTracker />} />
-                <Route path="/alarms" element={<AlarmManager />} />
-                <Route path="/movies" element={<SimpleMovieRecommendations />} />
-                <Route path="/journal" element={<DailyJournal />} />
-                <Route path="/reminders" element={<CallReminders />} />
-                <Route path="/bucket" element={<BucketList />} />
-                <Route path="/voice" element={<VoiceCommands />} />
-                <Route path="/ocr" element={<TextExtraction />} />
-                <Route path="/links" element={<LinkManager />} />
-                <Route path="/history" element={<History />} />
-                <Route path="/sunday-ritual" element={<SundayRitual />} />
-                <Route path="/admin" element={<AdminPanel />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/settings" element={<Settings />} />
-              </Routes>
-            </div>
-          </main>
+            {/* Full-Width Fluid Content Area */}
+            <main className="flex-1 overflow-y-auto bg-[#F6F7F9] dark:bg-[#0B0D12]" role="main">
+              <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
+                <Routes>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/tasks" element={<TaskManager />} />
+                  <Route path="/expenses" element={<ExpenseManager />} />
+                  <Route path="/notes" element={<NotesManager />} />
+                  <Route path="/habits" element={<HabitTracker />} />
+                  <Route path="/meals" element={<MealTracker />} />
+                  <Route path="/alarms" element={<AlarmManager />} />
+                  <Route path="/movies" element={<SimpleMovieRecommendations />} />
+                  <Route path="/journal" element={<DailyJournal />} />
+                  <Route path="/reminders" element={<CallReminders />} />
+                  <Route path="/bucket" element={<BucketList />} />
+                  <Route path="/voice" element={<VoiceCommands />} />
+                  <Route path="/ocr" element={<TextExtraction />} />
+                  <Route path="/links" element={<LinkManager />} />
+                  <Route path="/history" element={<History />} />
+                  <Route path="/sunday-ritual" element={<SundayRitual />} />
+                  <Route path="/admin" element={<AdminPanel />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/settings" element={<Settings />} />
+                </Routes>
+              </div>
+            </main>
+          </div>
         </div>
-      </div>
       </div>
     </ErrorBoundary>
   );
 }
 
-// Wrap AppContent in Router so useNavigate works
 function App() {
   const baseUrl = import.meta.env.VITE_BASE_URL || '/todo-app/';
   return (

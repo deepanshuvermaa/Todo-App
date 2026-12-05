@@ -2,15 +2,14 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import VoiceButton from '@/shared/components/VoiceButton';
 import NaturalLanguageParser from './NaturalLanguageParser';
-import { Plus, ArrowRight, CornerDownLeft, Sparkles, Clock, MapPin, Tag } from 'lucide-react';
+import { Plus, CornerDownLeft, Clock, MapPin, Tag, Calendar, AlertCircle } from 'lucide-react';
 
-const TaskInput = ({ onAddTask }) => {
+const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tomorrow at 3pm !high #work'", compact = false }) => {
   const [taskText, setTaskText] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [parsedTask, setParsedTask] = useState(null);
   const inputRef = useRef(null);
 
-  // Parse input as user types
   useEffect(() => {
     if (taskText.trim()) {
       const parsed = NaturalLanguageParser.parse(taskText);
@@ -48,12 +47,21 @@ const TaskInput = ({ onAddTask }) => {
     inputRef.current?.focus();
   };
 
+  const todayStr = new Date().toISOString().split('T')[0];
+  const hasParsedMeta = parsedTask && taskText.trim() && (
+    parsedTask.time ||
+    parsedTask.priority !== 'medium' ||
+    parsedTask.tags.length > 0 ||
+    parsedTask.location ||
+    (parsedTask.date && parsedTask.date !== todayStr)
+  );
+
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit} className="relative">
-        <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-[#0E1017] border border-gray-200/80 dark:border-gray-800/80 rounded-2xl shadow-sm focus-within:border-indigo-500/60 focus-within:ring-2 focus-within:ring-indigo-500/10 transition-all duration-200">
-          <div className="pl-3 text-gray-400 dark:text-gray-500 shrink-0">
-            <Plus size={18} />
+        <div className={`flex items-center gap-2.5 bg-white dark:bg-[#12151E] border border-gray-200/90 dark:border-white/[0.1] rounded-2xl shadow-xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15 transition-all duration-150 ${compact ? 'px-3 py-1.5' : 'px-3.5 py-2'}`}>
+          <div className="text-indigo-500 dark:text-indigo-400 shrink-0 pl-1">
+            <Plus size={19} strokeWidth={2.2} />
           </div>
 
           <input
@@ -61,76 +69,85 @@ const TaskInput = ({ onAddTask }) => {
             type="text"
             value={taskText}
             onChange={(e) => setTaskText(e.target.value)}
-            placeholder="Add task... (try 'Call Sarah at 3pm !high #work')"
-            className="flex-1 min-w-0 bg-transparent py-2.5 px-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
+            placeholder={placeholder}
+            className="flex-1 min-w-0 bg-transparent py-2 text-[15px] text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
             disabled={isAdding}
           />
 
-          <div className="flex items-center gap-1.5 pr-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <VoiceButton
               onResult={handleVoiceResult}
-              className="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-800/80 rounded-xl transition"
+              className="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] rounded-xl transition"
               title="Voice Input"
             />
 
             <button
               type="submit"
               disabled={!taskText.trim() || isAdding}
-              className={`p-2 rounded-xl transition-all duration-150 flex items-center justify-center ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150 ${
                 taskText.trim() && !isAdding
-                  ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:scale-105 shadow-sm'
-                  : 'text-gray-300 dark:text-gray-700 cursor-not-allowed'
+                  ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs'
+                  : 'bg-gray-100 dark:bg-white/[0.05] text-gray-400 dark:text-gray-600 cursor-not-allowed'
               }`}
               title="Press Enter to Add"
               aria-label="Add task"
             >
+              <span className="hidden sm:inline">{isAdding ? 'Adding...' : 'Add'}</span>
               <CornerDownLeft size={14} />
             </button>
           </div>
         </div>
 
-        {/* Smart Inline Tokens Preview */}
+        {/* Live NLP Token Feedback */}
         <AnimatePresence>
-          {parsedTask && taskText.trim() && (parsedTask.time || parsedTask.priority !== 'medium' || parsedTask.tags.length > 0 || parsedTask.location) && (
+          {hasParsedMeta && (
             <motion.div
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.15 }}
-              className="flex flex-wrap items-center gap-2 mt-2 px-3 text-[11px] text-gray-500 dark:text-gray-400"
+              transition={{ duration: 0.14 }}
+              className="flex flex-wrap items-center gap-2 mt-2 px-2 text-xs text-gray-500 dark:text-gray-400"
             >
-              <span className="font-semibold text-gray-400 uppercase tracking-wider text-[10px]">
-                Auto-parsed:
+              <span className="font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider text-[11px]">
+                Parsed:
               </span>
 
+              {parsedTask.date && parsedTask.date !== todayStr && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-medium">
+                  <Calendar size={12} />
+                  <span>{parsedTask.date}</span>
+                </span>
+              )}
+
               {parsedTask.time && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-medium">
-                  <Clock size={10} />
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-medium">
+                  <Clock size={12} />
                   <span>{parsedTask.time}</span>
                 </span>
               )}
 
               {parsedTask.priority !== 'medium' && (
-                <span className={`inline-flex items-center px-2 py-0.5 rounded-md font-semibold uppercase text-[9px] ${
+                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md font-semibold capitalize ${
                   parsedTask.priority === 'high'
-                    ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400'
-                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
+                    ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                    : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                 }`}>
-                  {parsedTask.priority} priority
+                  <AlertCircle size={12} />
+                  <span>{parsedTask.priority} priority</span>
                 </span>
               )}
 
               {parsedTask.location && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
-                  <MapPin size={10} />
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-gray-100 dark:bg-white/[0.08] text-gray-700 dark:text-gray-300 font-medium">
+                  <MapPin size={12} />
                   <span>{parsedTask.location}</span>
                 </span>
               )}
 
               {parsedTask.tags.map((tag) => (
-                <span key={tag} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
-                  <Tag size={9} />
-                  <span>{tag}</span>
+                <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-white/[0.08] text-gray-700 dark:text-gray-300 font-medium">
+                  <Tag size={11} />
+                  <span>#{tag}</span>
                 </span>
               ))}
             </motion.div>

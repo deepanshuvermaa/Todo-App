@@ -176,22 +176,22 @@ const LinkManager = () => {
   };
 
   return (
-    <div className="link-manager max-w-6xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-          🔗 Link Manager
+    <div className="link-manager max-w-[1440px] mx-auto space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+          Link Manager
         </h1>
-        <p className="text-gray-600 dark:text-gray-400">
-          Save, organize, and manage your important links with previews and notes.
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Save, organize, and retrieve your important resources and notes
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Add Link Section */}
-        <div className="lg:col-span-2 space-y-4 lg:space-y-6">
+        <div className="lg:col-span-2 space-y-6">
           {/* Add New Link */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 lg:p-6 shadow-sm border">
-            <h2 className="text-xl font-semibold mb-4">Add New Link</h2>
+          <div className="life-panel p-5 lg:p-6">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">Add New Link</h2>
 
             <div className="space-y-4">
               <div>

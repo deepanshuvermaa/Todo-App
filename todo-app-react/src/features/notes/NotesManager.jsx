@@ -138,7 +138,7 @@ const NotesManager = () => {
   };
 
   return (
-    <div className="notes-manager flex flex-col md:flex-row h-full bg-gray-50 dark:bg-gray-900 overflow-hidden">
+    <div className="notes-manager flex flex-col md:flex-row h-[calc(100vh-7rem)] life-panel overflow-hidden">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
       {/* Mobile Overlay */}
       {showSidebar && (

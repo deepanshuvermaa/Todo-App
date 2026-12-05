@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import useAppStore from '@/store/useAppStore';
 import TaskCard from './TaskCard';
 import TaskInput from './TaskInput';
+import TaskInspector from './TaskInspector';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, CheckCircle2, Sparkles, Filter } from 'lucide-react';
+import { Search, CheckCircle2, Calendar, AlertTriangle, Layers, Inbox } from 'lucide-react';
 
 const TaskManager = () => {
   const {
@@ -12,221 +13,263 @@ const TaskManager = () => {
     addTask,
     updateTask,
     deleteTask,
-    toggleTask,
-    getMetrics
+    toggleTask
   } = useAppStore();
 
-  const [filter, setFilter] = useState('all');
+  const [view, setView] = useState('today'); // today | upcoming | overdue | all | completed
+  const [priorityFilter, setPriorityFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('smart'); // smart | priority | time
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTaskId, setSelectedTaskId] = useState(null);
 
-  // Get today's tasks
-  const todayStr = currentDate.split('T')[0];
-  const todayTasks = tasks.filter(task => task.date === todayStr);
+  const todayStr = (currentDate || new Date().toISOString()).split('T')[0];
 
-  // Apply filters
-  const filteredTasks = todayTasks.filter(task => {
-    if (searchQuery && !task.text.toLowerCase().includes(searchQuery.toLowerCase())) {
-      return false;
-    }
-    if (filter === 'completed') return task.completed;
-    if (filter === 'pending') return !task.completed;
-    return true;
-  });
+  const viewCounts = useMemo(() => {
+    const today = tasks.filter((t) => t.date === todayStr);
+    const upcoming = tasks.filter((t) => !t.completed && t.date && t.date > todayStr);
+    const overdue = tasks.filter((t) => !t.completed && t.date && t.date < todayStr);
+    const completed = tasks.filter((t) => t.completed);
+    return {
+      today: today.filter((t) => !t.completed).length,
+      todayTotal: today.length,
+      todayDone: today.filter((t) => t.completed).length,
+      upcoming: upcoming.length,
+      overdue: overdue.length,
+      all: tasks.filter((t) => !t.completed).length,
+      completed: completed.length
+    };
+  }, [tasks, todayStr]);
 
-  // Sort tasks: pending first, then completed
-  const sortedTasks = [...filteredTasks].sort((a, b) => {
-    if (a.completed === b.completed) return 0;
-    return a.completed ? 1 : -1;
-  });
+  const filteredTasks = useMemo(() => {
+    return tasks
+      .filter((task) => {
+        if (searchQuery && !task.text.toLowerCase().includes(searchQuery.toLowerCase())) {
+          return false;
+        }
+        if (priorityFilter !== 'all' && (task.priority || 'medium') !== priorityFilter) {
+          return false;
+        }
+        if (view === 'today') return task.date === todayStr;
+        if (view === 'upcoming') return !task.completed && task.date && task.date > todayStr;
+        if (view === 'overdue') return !task.completed && task.date && task.date < todayStr;
+        if (view === 'completed') return task.completed;
+        return true; // 'all'
+      })
+      .sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        if (sortBy === 'priority') {
+          const order = { high: 0, medium: 1, low: 2 };
+          return (order[a.priority || 'medium'] ?? 1) - (order[b.priority || 'medium'] ?? 1);
+        }
+        if (sortBy === 'time') {
+          return (a.time || '99:99').localeCompare(b.time || '99:99');
+        }
+        // Smart sort: overdue/date then high priority
+        if ((a.date || '') !== (b.date || '')) return (a.date || '').localeCompare(b.date || '');
+        const order = { high: 0, medium: 1, low: 2 };
+        return (order[a.priority || 'medium'] ?? 1) - (order[b.priority || 'medium'] ?? 1);
+      });
+  }, [tasks, todayStr, view, priorityFilter, sortBy, searchQuery]);
 
-  const metrics = getMetrics();
-  const totalCount = todayTasks.length;
-  const completedCount = todayTasks.filter(t => t.completed).length;
-  const pendingCount = totalCount - completedCount;
-  const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  const selectedTask = useMemo(
+    () => tasks.find((t) => t.id === selectedTaskId) || null,
+    [tasks, selectedTaskId]
+  );
 
-  // SVG circular ring metrics (Things 3 style)
-  const radius = 22;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (progressPct / 100) * circumference;
+  const progressPct =
+    viewCounts.todayTotal > 0 ? Math.round((viewCounts.todayDone / viewCounts.todayTotal) * 100) : 0;
 
   const formattedDate = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
-    month: 'short',
+    month: 'long',
     day: 'numeric'
   });
 
+  const viewTabs = [
+    { id: 'today', label: 'Today', count: viewCounts.today, icon: Calendar },
+    { id: 'upcoming', label: 'Upcoming', count: viewCounts.upcoming, icon: Layers },
+    { id: 'overdue', label: 'Overdue', count: viewCounts.overdue, icon: AlertTriangle },
+    { id: 'all', label: 'All Open', count: viewCounts.all, icon: Inbox },
+    { id: 'completed', label: 'Logbook', count: viewCounts.completed, icon: CheckCircle2 }
+  ];
+
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      {/* ─── Things 3 / Linear Focus Header ─── */}
-      <header className="mb-8 flex items-start justify-between">
+    <div className="max-w-[1440px] mx-auto space-y-6">
+      {/* Editorial Top Header + View Tabs */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Today
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            {viewTabs.find((t) => t.id === view)?.label || 'Today'}
           </h1>
-          <p className="mt-1 text-sm font-medium text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-medium">
             {formattedDate} &nbsp;·&nbsp;{' '}
-            <span className={pendingCount === 0 && totalCount > 0 ? 'text-emerald-500 font-semibold' : ''}>
-              {totalCount === 0
-                ? 'No tasks scheduled'
-                : pendingCount === 0
-                ? 'All completed'
-                : `${pendingCount} ${pendingCount === 1 ? 'task' : 'tasks'} remaining`}
+            <span className={viewCounts.today === 0 && viewCounts.todayTotal > 0 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}>
+              {viewCounts.todayTotal === 0
+                ? 'No tasks scheduled for today'
+                : viewCounts.today === 0
+                ? 'All of today completed'
+                : `${viewCounts.today} remaining today`}
             </span>
           </p>
         </div>
 
-        {/* Dynamic Progress Ring */}
-        {totalCount > 0 && (
-          <div className="flex items-center gap-3 bg-gray-50 dark:bg-gray-800/60 px-3.5 py-2 rounded-2xl border border-gray-200/60 dark:border-gray-700/60 shadow-sm">
-            <div className="relative w-12 h-12 flex items-center justify-center">
-              <svg className="w-12 h-12 transform -rotate-90">
-                <circle
-                  cx="24"
-                  cy="24"
-                  r={radius}
-                  stroke="currentColor"
-                  strokeWidth="3.5"
-                  className="text-gray-200 dark:text-gray-700"
-                  fill="transparent"
-                />
-                <circle
-                  cx="24"
-                  cy="24"
-                  r={radius}
-                  stroke="currentColor"
-                  strokeWidth="3.5"
-                  className="text-indigo-600 dark:text-indigo-400 transition-all duration-500 ease-out"
-                  fill="transparent"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
-                  strokeLinecap="round"
-                />
-              </svg>
-              <span className="absolute text-[11px] font-mono font-semibold text-gray-700 dark:text-gray-200">
-                {progressPct}%
-              </span>
+        <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-[#12151E] p-1.5 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs">
+          {viewTabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = view === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setView(tab.id)}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[13px] font-semibold transition ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+                }`}
+              >
+                <Icon size={14} />
+                <span>{tab.label}</span>
+                {tab.count > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-mono ${
+                      active
+                        ? 'bg-white/20 text-white'
+                        : tab.id === 'overdue'
+                        ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400'
+                        : 'bg-gray-100 dark:bg-white/[0.08] text-gray-500 dark:text-gray-400'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Master-Detail Split Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left/Center Primary Stream */}
+        <div className="lg:col-span-8 space-y-4 min-w-0">
+          <TaskInput onAddTask={addTask} />
+
+          {/* Filter & Search Toolbar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-1 bg-white dark:bg-[#12151E] p-1 rounded-xl border border-gray-200/80 dark:border-white/[0.08] self-start">
+              {['all', 'high', 'medium', 'low'].map((p) => (
+                <button
+                  key={p}
+                  onClick={() => setPriorityFilter(p)}
+                  className={`px-3 py-1 rounded-lg text-[13px] font-semibold capitalize transition ${
+                    priorityFilter === p
+                      ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-xs'
+                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {p === 'all' ? 'All' : p}
+                </button>
+              ))}
             </div>
-            <div className="text-right hidden sm:block">
-              <p className="text-[11px] font-semibold tracking-wide text-gray-400 uppercase">Focus</p>
-              <p className="text-xs font-medium text-gray-700 dark:text-gray-200">
-                {completedCount}/{totalCount} done
-              </p>
+
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 sm:w-52">
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Filter tasks..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-9 pr-3 py-1.5 text-[13px] bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="px-3 py-1.5 text-[13px] font-medium bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-700 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
+              >
+                <option value="smart">Smart Sort</option>
+                <option value="priority">By Priority</option>
+                <option value="time">By Time</option>
+              </select>
             </div>
           </div>
-        )}
-      </header>
 
-      {/* ─── Inline Capture Bar ─── */}
-      <div className="mb-6">
-        <TaskInput onAddTask={addTask} />
-      </div>
-
-      {/* ─── Filter Pills & Search Row ─── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-2 border-b border-gray-200/60 dark:border-gray-800/80">
-        <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-          <button
-            onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              filter === 'all'
-                ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/80'
-            }`}
-          >
-            All &nbsp;<span className="opacity-60">{todayTasks.length}</span>
-          </button>
-          <button
-            onClick={() => setFilter('pending')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              filter === 'pending'
-                ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/80'
-            }`}
-          >
-            Pending &nbsp;<span className="opacity-60">{pendingCount}</span>
-          </button>
-          <button
-            onClick={() => setFilter('completed')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              filter === 'completed'
-                ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/80'
-            }`}
-          >
-            Completed &nbsp;<span className="opacity-60">{completedCount}</span>
-          </button>
-        </div>
-
-        {/* Quiet Search */}
-        <div className="relative w-full sm:w-48">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-50/80 dark:bg-gray-800/50 border border-gray-200/60 dark:border-gray-700/60 rounded-lg text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
-          />
-        </div>
-      </div>
-
-      {/* ─── Task Rows ─── */}
-      <div className="space-y-2">
-        <AnimatePresence mode="popLayout">
-          {sortedTasks.length > 0 ? (
-            sortedTasks.map((task, index) => (
-              <motion.div
-                key={task.id}
-                layout
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.18, delay: index * 0.02 }}
-              >
-                <TaskCard
-                  task={task}
-                  onToggle={() => toggleTask(task.id)}
-                  onUpdate={(updates) => updateTask(task.id, updates)}
-                  onDelete={() => deleteTask(task.id)}
-                />
-              </motion.div>
-            ))
-          ) : (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="py-16 text-center"
-            >
-              {searchQuery ? (
-                <div className="text-gray-400 dark:text-gray-500 text-sm">
-                  No tasks found matching "{searchQuery}"
-                </div>
-              ) : filter === 'completed' ? (
-                <div className="text-gray-400 dark:text-gray-500 text-sm">
-                  No completed tasks for today yet.
-                </div>
-              ) : totalCount > 0 && pendingCount === 0 ? (
-                /* Serene All Done State */
-                <div className="flex flex-col items-center max-w-sm mx-auto">
-                  <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-center text-emerald-500 mb-3 shadow-sm">
-                    <CheckCircle2 size={24} />
-                  </div>
-                  <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100 mb-1">
-                    All caught up for today
-                  </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                    You've finished everything on your plate. Enjoy your evening or plan ahead for tomorrow.
-                  </p>
-                </div>
+          {/* Task Stream List */}
+          <div className="life-panel overflow-hidden divide-y divide-gray-100 dark:divide-white/[0.06]">
+            <AnimatePresence initial={false}>
+              {filteredTasks.length > 0 ? (
+                filteredTasks.map((task) => (
+                  <motion.div
+                    key={task.id}
+                    layout
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.14 }}
+                  >
+                    <TaskCard
+                      task={task}
+                      isSelected={selectedTaskId === task.id}
+                      onSelect={(t) => setSelectedTaskId(t.id)}
+                      onToggle={() => toggleTask(task.id)}
+                      onUpdate={(updates) => updateTask(task.id, updates)}
+                      onDelete={() => {
+                        if (selectedTaskId === task.id) setSelectedTaskId(null);
+                        deleteTask(task.id);
+                      }}
+                    />
+                  </motion.div>
+                ))
               ) : (
-                /* Empty state */
-                <div className="text-gray-400 dark:text-gray-500 text-sm">
-                  No tasks for today. Type above to add your first task.
+                <div className="py-16 px-6 text-center">
+                  {view === 'today' && viewCounts.todayTotal > 0 && viewCounts.today === 0 ? (
+                    <div className="max-w-sm mx-auto space-y-2">
+                      <div className="w-12 h-12 mx-auto rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <CheckCircle2 size={26} />
+                      </div>
+                      <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+                        All caught up for today
+                      </h3>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                        You finished every task scheduled for today. Check Upcoming or plan tomorrow.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <p className="text-base font-medium text-gray-700 dark:text-gray-300">
+                        {searchQuery ? `No tasks matching "${searchQuery}"` : 'Nothing in this view yet'}
+                      </p>
+                      <p className="text-sm text-gray-400 dark:text-gray-500">
+                        Type above to add a task with date, priority, or #tags.
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Right Detail Inspector & Focus Timer */}
+        <div className="lg:col-span-4 lg:sticky lg:top-6">
+          <TaskInspector
+            task={selectedTask}
+            onUpdate={updateTask}
+            onToggle={toggleTask}
+            onDelete={(id) => {
+              setSelectedTaskId(null);
+              deleteTask(id);
+            }}
+            onClose={() => setSelectedTaskId(null)}
+            todayProgress={{
+              totalCount: viewCounts.todayTotal,
+              completedCount: viewCounts.todayDone,
+              progressPct
+            }}
+          />
+        </div>
       </div>
     </div>
   );

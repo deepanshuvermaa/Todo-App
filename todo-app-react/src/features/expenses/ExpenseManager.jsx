@@ -110,54 +110,58 @@ const ExpenseManager = () => {
   ];
 
   return (
-    <div className="expense-manager">
+    <div className="expense-manager max-w-[1440px] mx-auto space-y-6">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-      {/* Header */}
-      <div className="mb-6">
-        {/* Centered Title */}
-        <h2 className="text-xl md:text-2xl font-bold text-center mb-4">Expense Tracker</h2>
-
-        {/* Controls Row */}
-        <div className="flex justify-center mb-4">
-          <button
-            onClick={() => {
-              setShowAddForm(!showAddForm);
-              // Scroll to form on mobile after state updates
-              setTimeout(() => {
-                if (formRef.current && !showAddForm) {
-                  formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-              }, 50);
-            }}
-            className="btn-ultra flex items-center gap-2 px-4 py-2"
-          >
-            <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            <span className="text-sm sm:text-base">Add Expense</span>
-          </button>
+      {/* Editorial Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Expenses & Budget
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Track monthly spending, category velocity, and recurring budgets
+          </p>
         </div>
 
-        {/* Stats Overview */}
-        <ExpenseStats stats={stats} />
+        <button
+          onClick={() => {
+            setShowAddForm(!showAddForm);
+            setTimeout(() => {
+              if (formRef.current && !showAddForm) {
+                formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }, 50);
+          }}
+          className="btn-primary inline-flex items-center gap-2 self-start sm:self-auto"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Expense</span>
+        </button>
+      </div>
 
-        {/* Budget Manager */}
-        <BudgetManager expenses={filteredExpenses} />
+      {/* Stats Overview */}
+      <ExpenseStats stats={stats} />
 
-        {/* Filters */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+      {/* Budget Manager */}
+      <BudgetManager expenses={filteredExpenses} />
+
+      {/* Filters Panel */}
+      <div className="life-panel p-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           {/* Date Filter */}
           <div>
-            <div className="bg-gray-100 rounded-lg p-1 flex mb-2">
+            <div className="bg-gray-100 dark:bg-[#181C27] rounded-xl p-1 inline-flex mb-2 border border-gray-200/70 dark:border-white/[0.08]">
               <button
                 onClick={() => setFilterMode('month')}
-                className={filterMode === 'month' ? 'bg-white shadow-sm rounded-md px-3 py-1 text-sm font-medium' : 'px-3 py-1 text-sm text-gray-500'}
+                className={filterMode === 'month' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs rounded-lg px-3 py-1 text-xs font-semibold' : 'px-3 py-1 text-xs font-medium text-gray-500 dark:text-gray-400'}
               >
                 Month
               </button>
               <button
                 onClick={() => setFilterMode('range')}
-                className={filterMode === 'range' ? 'bg-white shadow-sm rounded-md px-3 py-1 text-sm font-medium' : 'px-3 py-1 text-sm text-gray-500'}
+                className={filterMode === 'range' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs rounded-lg px-3 py-1 text-xs font-semibold' : 'px-3 py-1 text-xs font-medium text-gray-500 dark:text-gray-400'}
               >
                 Date Range
               </button>
@@ -191,7 +195,7 @@ const ExpenseManager = () => {
 
           {/* Category Filter */}
           <div>
-            <label className="block text-sm font-medium mb-2">Category</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Category</label>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -206,7 +210,7 @@ const ExpenseManager = () => {
 
           {/* Search */}
           <div>
-            <label className="block text-sm font-medium mb-2">Search</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Search</label>
             <input
               type="text"
               placeholder="Search expenses..."
