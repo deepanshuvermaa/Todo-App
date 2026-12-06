@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
 import StorageAdapter from '@/core/storage/StorageAdapter';
 import { pushLiveNotification, requestNotificationAccess } from '@/services/notificationService';
+import GoogleConnectorsHub from '@/components/GoogleConnectorsHub';
 
 const storage = new StorageAdapter();
 
@@ -434,6 +435,8 @@ const Settings = () => {
             </div>
           </motion.div>
         ))}
+
+        <GoogleConnectorsHub />
       </div>
 
       {/* PWA Install Prompt */}

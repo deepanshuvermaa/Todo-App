@@ -4,6 +4,9 @@ import ReminderForm from './ReminderForm';
 import ReminderCard from './ReminderCard';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
+import { getLocalDateStr, addLocalDaysStr } from '@/utils/dateUtils';
+import { loadConnectorCache } from '@/services/googleConnectorsService';
+import { Phone, Plus, Users } from 'lucide-react';
 
 const CallReminders = () => {
   const { callReminders, completedCallReminders, addCallReminder, updateCallReminder, deleteCallReminder, completeCallReminder } = useAppStore();
@@ -54,12 +57,8 @@ const CallReminders = () => {
 
   // Get upcoming reminders for today and tomorrow
   const upcomingReminders = useMemo(() => {
-    const today = new Date();
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    
-    const todayStr = today.toISOString().split('T')[0];
-    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    const todayStr = getLocalDateStr();
+    const tomorrowStr = addLocalDaysStr(1);
 
     return callReminders.filter(reminder => {
       return reminder.date === todayStr || reminder.date === tomorrowStr;
@@ -69,7 +68,7 @@ const CallReminders = () => {
   // Get overdue reminders
   const overdueReminders = useMemo(() => {
     const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
+    const todayStr = getLocalDateStr(today);
     const now = today.getHours() * 60 + today.getMinutes();
 
     return callReminders.filter(reminder => {
@@ -117,16 +116,19 @@ const CallReminders = () => {
     snoozeDate.setMinutes(snoozeDate.getMinutes() + minutes);
 
     await updateCallReminder(id, {
-      date: snoozeDate.toISOString().split('T')[0],
+      date: getLocalDateStr(snoozeDate),
       time: snoozeDate.toTimeString().slice(0, 5),
       snoozedUntil: snoozeDate.toISOString()
     });
   };
 
+  const todayStr = getLocalDateStr();
+  const googleContacts = useMemo(() => loadConnectorCache().contacts || [], []);
+
   const stats = {
     total: callReminders.length,
     overdue: overdueReminders.length,
-    today: upcomingReminders.filter(r => r.date === new Date().toISOString().split('T')[0]).length,
+    today: upcomingReminders.filter(r => r.date === todayStr).length,
     completed: completedCallReminders.length
   };
 
@@ -139,7 +141,7 @@ const CallReminders = () => {
           <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
             Reminders
           </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-gray-600 dark:text-zinc-300">
             {stats.total} active · {stats.overdue} overdue · {stats.today} due today
           </p>
         </div>
@@ -151,9 +153,7 @@ const CallReminders = () => {
           }}
           className="btn-primary inline-flex items-center gap-2 self-start sm:self-auto"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
+          <Plus className="w-4 h-4" />
           <span>Add Reminder</span>
         </button>
       </div>
@@ -196,44 +196,56 @@ const CallReminders = () => {
 
         {/* Stats Overview */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-          >
-            <p className="text-sm text-gray-500">Total Pending</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{stats.total}</p>
-          </motion.div>
+          <div className="life-panel p-4">
+            <p className="text-xs font-medium text-gray-600 dark:text-zinc-300">Total Pending</p>
+            <p className="text-2xl font-bold font-mono text-gray-900 dark:text-white mt-1">{stats.total}</p>
+          </div>
 
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className={`p-4 rounded-lg border ${
-              stats.overdue > 0 
-                ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700'
-                : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700'
+          <div
+            className={`p-4 rounded-2xl border ${
+              stats.overdue > 0
+                ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30'
+                : 'life-panel'
             }`}
           >
-            <p className="text-sm text-gray-500">Overdue</p>
-            <p className={`text-2xl font-bold ${stats.overdue > 0 ? 'text-red-600' : 'text-gray-900 dark:text-gray-100'}`}>
+            <p className="text-xs font-medium text-gray-600 dark:text-zinc-300">Overdue</p>
+            <p className={`text-2xl font-bold font-mono mt-1 ${stats.overdue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-gray-900 dark:text-white'}`}>
               {stats.overdue}
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-          >
-            <p className="text-sm text-gray-500">Today</p>
-            <p className="text-2xl font-bold text-blue-600">{stats.today}</p>
-          </motion.div>
+          <div className="life-panel p-4">
+            <p className="text-xs font-medium text-gray-600 dark:text-zinc-300">Due Today</p>
+            <p className="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-1">{stats.today}</p>
+          </div>
 
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-          >
-            <p className="text-sm text-gray-500">Completed</p>
-            <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
-          </motion.div>
+          <div className="life-panel p-4">
+            <p className="text-xs font-medium text-gray-600 dark:text-zinc-300">Completed</p>
+            <p className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">{stats.completed}</p>
+          </div>
         </div>
+
+        {/* Synced Google Contacts Quick-Call Strip */}
+        {googleContacts.length > 0 && (
+          <div className="life-panel p-3.5 mb-5 flex items-center gap-2 overflow-x-auto">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 dark:text-zinc-200 shrink-0 mr-1">
+              <Users size={14} className="text-indigo-500" />
+              Google Contacts:
+            </span>
+            {googleContacts.slice(0, 8).map((c, idx) => (
+              <button
+                key={idx}
+                onClick={() => {
+                  setEditingReminder({ name: `Call ${c.name}`, phone: c.phone, date: todayStr, time: '10:00', priority: 'medium' });
+                  setShowForm(true);
+                }}
+                className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-white/[0.08] text-xs font-medium text-gray-800 dark:text-zinc-100 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 shrink-0 transition"
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Overdue Alert */}
         {overdueReminders.length > 0 && filter !== 'completed' && (
@@ -300,19 +312,23 @@ const CallReminders = () => {
               </motion.div>
             ))
           ) : (
-            <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
-              <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-              <p className="text-lg text-gray-500">
+            <div className="life-panel text-center py-14 px-6">
+              <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <Phone className="w-6 h-6" />
+              </div>
+              <p className="text-base font-semibold text-gray-900 dark:text-white">
                 {searchTerm ? 'No reminders found matching your search' : 'No call reminders yet'}
+              </p>
+              <p className="text-sm text-gray-600 dark:text-zinc-300 mt-1">
+                Dictate on Home ("Call Rahul at 5pm") or create one manually below.
               </p>
               {!searchTerm && (
                 <button
                   onClick={() => setShowForm(true)}
-                  className="mt-4 text-blue-600 hover:text-blue-700"
+                  className="mt-4 btn-primary inline-flex items-center gap-1.5"
                 >
-                  Create your first reminder
+                  <Plus className="w-4 h-4" />
+                  <span>Create your first reminder</span>
                 </button>
               )}
             </div>

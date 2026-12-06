@@ -30,12 +30,12 @@
   --life-surface-1: #111113;
   --life-surface-2: #18181B;
   --life-surface-hover: #222226;
-  --life-border: rgba(255, 255, 255, 0.08);
-  --life-border-strong: rgba(255, 255, 255, 0.14);
-  --life-border-focus: rgba(129, 140, 248, 0.55);
-  --life-text-primary: #F4F4F5;
+  --life-border: rgba(255, 255, 255, 0.1);
+  --life-border-strong: rgba(255, 255, 255, 0.18);
+  --life-border-focus: rgba(129, 140, 248, 0.65);
+  --life-text-primary: #F8FAFC;
   --life-text-secondary: #D4D4D8;
-  --life-text-muted: #A1A1AA;
+  --life-text-muted: #B4B4BC;
   --life-accent: #6366F1;
   --life-accent-subtle: rgba(99, 102, 241, 0.14);
   --life-success: #10B981;

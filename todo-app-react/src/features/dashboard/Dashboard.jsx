@@ -2,11 +2,13 @@ import React, { useState, useEffect, useMemo } from 'react';
 import useAppStore from '@/store/useAppStore';
 import { useNavigate } from 'react-router-dom';
 import TaskInput from '@/features/tasks/TaskInput';
+import OmniCaptureBar from '@/components/OmniCaptureBar';
+import GoogleConnectorsHub from '@/components/GoogleConnectorsHub';
 import { haptics } from '@/utils/haptics';
 import { getLocalDateStr } from '@/utils/dateUtils';
 import {
   Check, ChevronLeft, ChevronRight, ArrowRight, Flame,
-  DollarSign, Repeat, Bell, BookOpen, Utensils, Clock, Sun, Sparkles
+  DollarSign, Repeat, Bell, BookOpen, Utensils, Clock, Sun, Sparkles, FileText, Calendar
 } from 'lucide-react';
 
 const defaultQuotes = [
@@ -26,6 +28,7 @@ const Dashboard = () => {
     habitHistory,
     meals,
     callReminders,
+    notes,
     journalEntries,
     quotes,
     userEmail,
@@ -36,6 +39,7 @@ const Dashboard = () => {
   } = useAppStore();
 
   const [quoteIndex, setQuoteIndex] = useState(0);
+  const [homeTab, setHomeTab] = useState('workspace'); // workspace | connectors
 
   const quotesToUse = quotes.length > 0 ? quotes : defaultQuotes;
   const currentQuote = quotesToUse[quoteIndex % quotesToUse.length];
@@ -185,6 +189,93 @@ const Dashboard = () => {
           </button>
         </div>
       </div>
+
+      {/* Universal Smart Voice & Text Omni-Capture Hub */}
+      <OmniCaptureBar />
+
+      {/* Workspace / Google Connectors Segmented Tabs (ClickUp & Notion style) */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="inline-flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.1] rounded-xl p-1 shadow-xs">
+          <button
+            onClick={() => setHomeTab('workspace')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              homeTab === 'workspace'
+                ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+                : 'text-gray-600 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+            }`}
+          >
+            Workspace & Jump Back In
+          </button>
+          <button
+            onClick={() => setHomeTab('connectors')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              homeTab === 'connectors'
+                ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+                : 'text-gray-600 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+            }`}
+          >
+            Google Ecosystem Hub
+          </button>
+        </div>
+
+        <button
+          onClick={() => navigate('/tasks')}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.1] text-xs font-semibold text-gray-700 dark:text-zinc-200 hover:border-indigo-400 transition"
+        >
+          <Calendar size={14} className="text-indigo-500" />
+          <span>Open Calendar & Timeline</span>
+        </button>
+      </div>
+
+      {homeTab === 'connectors' ? (
+        <GoogleConnectorsHub onOpenSettings={() => navigate('/settings')} />
+      ) : (
+        <>
+          {/* Notion-Inspired "Jump back in" Strip */}
+          <div className="space-y-2.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400">
+              Jump back in
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {(notes || []).slice(0, 2).map((note) => (
+                <button
+                  key={note.id}
+                  onClick={() => navigate('/notes')}
+                  className="bg-white dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.1] rounded-2xl p-3.5 text-left hover:border-indigo-400 transition flex flex-col justify-between min-h-[92px]"
+                >
+                  <FileText size={16} className="text-indigo-500" />
+                  <div className="mt-2">
+                    <div className="text-xs font-semibold text-gray-900 dark:text-white truncate">
+                      {note.title || 'Untitled Document'}
+                    </div>
+                    <div className="text-[11px] text-gray-500 dark:text-zinc-400 mt-0.5 truncate">
+                      {note.folder || 'Notes Vault'}
+                    </div>
+                  </div>
+                </button>
+              ))}
+              <button
+                onClick={() => navigate('/expenses')}
+                className="bg-white dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.1] rounded-2xl p-3.5 text-left hover:border-emerald-400 transition flex flex-col justify-between min-h-[92px]"
+              >
+                <DollarSign size={16} className="text-emerald-500" />
+                <div className="mt-2">
+                  <div className="text-xs font-semibold text-gray-900 dark:text-white">Receipt OCR & Spend</div>
+                  <div className="text-[11px] text-gray-500 dark:text-zinc-400 mt-0.5">₹{data.monthlySpend.toLocaleString()} this month</div>
+                </div>
+              </button>
+              <button
+                onClick={() => navigate('/sunday-ritual')}
+                className="bg-white dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.1] rounded-2xl p-3.5 text-left hover:border-amber-400 transition flex flex-col justify-between min-h-[92px]"
+              >
+                <Sun size={16} className="text-amber-500" />
+                <div className="mt-2">
+                  <div className="text-xs font-semibold text-gray-900 dark:text-white">Sunday Ritual</div>
+                  <div className="text-[11px] text-gray-500 dark:text-zinc-400 mt-0.5">Weekly review & spine</div>
+                </div>
+              </button>
+            </div>
+          </div>
 
       {/* Main 12-Col Bento Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -521,6 +612,8 @@ const Dashboard = () => {
           </section>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

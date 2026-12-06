@@ -212,13 +212,14 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
 
     return (
       <div className="fixed inset-0 z-[80]">
+        {/* Transparent click-catcher outside cutout so the highlighted control stays 100% crisp & legible */}
         <div
-          className="absolute inset-0 bg-black/75 backdrop-blur-[2px] transition-opacity"
+          className="absolute inset-0 cursor-pointer"
           onClick={() => (isLast ? finishAll(false) : setTourIndex((i) => i + 1))}
         />
 
-        {/* Highlight Ring Over Live Element */}
-        {targetRect && (
+        {/* Highlight Cutout Over Live Element */}
+        {targetRect ? (
           <motion.div
             key={tourIndex}
             initial={{ opacity: 0, scale: 0.94 }}
@@ -229,8 +230,10 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
               width: targetRect.width + 12,
               height: targetRect.height + 12
             }}
-            className="fixed rounded-2xl border-2 border-indigo-400 shadow-[0_0_0_9999px_rgba(0,0,0,0.45),0_0_24px_rgba(99,102,241,0.65)] pointer-events-none"
+            className="fixed rounded-2xl border-2 border-indigo-400 bg-transparent shadow-[0_0_0_9999px_rgba(0,0,0,0.68),0_0_28px_rgba(99,102,241,0.55)] pointer-events-none"
           />
+        ) : (
+          <div className="absolute inset-0 bg-black/68 pointer-events-none" />
         )}
 
         {/* Crisp Annotation Pointer + Okay, Got It Pill (Image 5) */}

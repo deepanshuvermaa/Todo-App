@@ -5,7 +5,7 @@ import NoteCard from './NoteCard';
 import NoteSidebar from './NoteSidebar';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, LayoutGrid, List, Search, Plus, RotateCcw, Trash2, FileText } from 'lucide-react';
+import { Menu, X, LayoutGrid, List, Search, Plus, RotateCcw, Trash2, FileText, FolderOpen, Code2, Calendar } from 'lucide-react';
 
 const NotesManager = () => {
   const {
@@ -104,7 +104,7 @@ const NotesManager = () => {
   };
 
   const handleSaveNote = async (noteData) => {
-    if (selectedNote) {
+    if (selectedNote?.id) {
       await updateNote(selectedNote.id, {
         ...noteData,
         updatedAt: new Date().toISOString()
@@ -284,6 +284,61 @@ const NotesManager = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
             />
+          </div>
+
+          {/* Craft-Inspired Horizontal Action & Template Chips */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
+            {[
+              {
+                label: 'Blank Document',
+                Icon: FileText,
+                onClick: handleCreateNote
+              },
+              {
+                label: 'Meeting Notes',
+                Icon: Calendar,
+                onClick: () => {
+                  setSelectedNote({
+                    title: 'Meeting Notes',
+                    folder: 'Work',
+                    content: '## Agenda\n- [ ] Key decisions\n- [ ] Action items\n\n## Summary\n',
+                    tags: ['meeting']
+                  });
+                  setShowEditor(true);
+                }
+              },
+              {
+                label: 'Code Architecture',
+                Icon: Code2,
+                onClick: () => {
+                  setSelectedNote({
+                    title: 'System Design',
+                    folder: 'Ideas',
+                    content: '## Overview\n\n```ts\n// Core flow\n```\n',
+                    tags: ['architecture']
+                  });
+                  setShowEditor(true);
+                }
+              },
+              {
+                label: 'All Folders',
+                Icon: FolderOpen,
+                onClick: () => {
+                  setSelectedFolder('all');
+                  setActiveView('all');
+                }
+              }
+            ].map(({ label, Icon, onClick }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={onClick}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/80 dark:border-white/[0.1] text-xs font-medium text-gray-700 dark:text-zinc-200 hover:border-indigo-400 shrink-0 transition"
+              >
+                <Icon size={13} className="text-indigo-500" />
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
         </div>
 

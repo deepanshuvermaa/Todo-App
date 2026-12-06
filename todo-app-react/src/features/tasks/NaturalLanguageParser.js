@@ -5,8 +5,9 @@ export class NaturalLanguageParser {
   constructor() {
     this.timePatterns = [
       // Time patterns
-      { pattern: /at (\d{1,2}):?(\d{0,2})\s*(am|pm|AM|PM)?/gi, type: 'time' },
-      { pattern: /(\d{1,2}):(\d{2})\s*(am|pm|AM|PM)?/gi, type: 'time' },
+      { pattern: /\b(?:at|by|before|around|until)\s+(\d{1,2}):?(\d{0,2})\s*(am|pm|AM|PM)?\b/gi, type: 'time' },
+      { pattern: /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|AM|PM)\b/gi, type: 'time' },
+      { pattern: /\b(\d{1,2}):(\d{2})\s*(am|pm|AM|PM)?\b/gi, type: 'time' },
       { pattern: /(morning|afternoon|evening|night)/gi, type: 'timeOfDay' },
 
       // Date patterns
@@ -78,8 +79,10 @@ export class NaturalLanguageParser {
       const matches = [...originalText.matchAll(pattern)];
       matches.forEach(match => {
         this.processMatch(match, type, extracted);
-        // Remove matched text from clean version
-        cleanText = cleanText.replace(match[0], ' ').replace(/\s+/g, ' ');
+        // Preserve semantic verb/category words like "call", "review", "meeting" inside the task text
+        if (type !== 'category') {
+          cleanText = cleanText.replace(match[0], ' ').replace(/\s+/g, ' ');
+        }
       });
     });
 
@@ -106,11 +109,15 @@ export class NaturalLanguageParser {
 
     switch (type) {
       case 'time':
-        extracted.time = this.parseTime(match);
+        if (!extracted.time) {
+          extracted.time = this.parseTime(match);
+        }
         break;
 
       case 'timeOfDay':
-        extracted.time = this.timeOfDayMap[matchText];
+        if (!extracted.time) {
+          extracted.time = this.timeOfDayMap[matchText];
+        }
         break;
 
       case 'relativeDate':

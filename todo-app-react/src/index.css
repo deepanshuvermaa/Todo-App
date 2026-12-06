@@ -96,6 +96,39 @@
   overflow: hidden;
 }
 
+/* Crisp Linear Dark Mode Contrast Normalization */
+.dark .dark\:bg-gray-800 {
+  background-color: #141417;
+}
+.dark .dark\:bg-gray-900 {
+  background-color: #0E0E10;
+}
+.dark .dark\:border-gray-700,
+.dark .dark\:border-gray-800 {
+  border-color: rgba(255, 255, 255, 0.11);
+}
+.dark .text-gray-500:not([class*="dark:text-"]),
+.dark .dark\:text-gray-400 {
+  color: #B4B4BC;
+}
+.dark .dark\:text-gray-500 {
+  color: #9E9EA9;
+}
+.dark .text-gray-600:not([class*="dark:text-"]) {
+  color: #D4D4D8;
+}
+.dark .text-gray-700:not([class*="dark:text-"]) {
+  color: #E4E4E7;
+}
+.dark .text-gray-800:not([class*="dark:text-"]),
+.dark .text-gray-900:not([class*="dark:text-"]) {
+  color: #F4F4F5;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #8B8B96;
+}
+
 @layer utilities {
   .scrollbar-hide {
     -ms-overflow-style: none;
