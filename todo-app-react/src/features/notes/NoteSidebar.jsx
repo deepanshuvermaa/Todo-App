@@ -17,7 +17,7 @@ const NoteSidebar = ({
   onCreateNote
 }) => {
   return (
-    <div className="w-64 bg-white dark:bg-[#10131C] border-r border-gray-200/80 dark:border-white/[0.08] p-4 overflow-y-auto h-full flex flex-col">
+    <div className="w-64 bg-white dark:bg-[#0E0E10] border-r border-gray-200/80 dark:border-white/[0.08] p-4 overflow-y-auto h-full flex flex-col">
       {/* Create Note Button */}
       <button
         onClick={onCreateNote}

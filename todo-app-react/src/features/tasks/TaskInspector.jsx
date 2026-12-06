@@ -222,7 +222,7 @@ const TaskInspector = ({
           onChange={(e) => setNotes(e.target.value)}
           onBlur={handleNotesBlur}
           placeholder="Add notes, links, or checklist context..."
-          className="w-full text-sm bg-gray-50/80 dark:bg-[#181C27] border border-gray-200/70 dark:border-white/[0.08] rounded-xl p-3 text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 resize-none"
+          className="w-full text-sm bg-gray-50/80 dark:bg-[#1A1A1D] border border-gray-200/70 dark:border-white/[0.08] rounded-xl p-3 text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 resize-none"
         />
       </div>
 
@@ -320,7 +320,7 @@ const TaskInspector = ({
               type="date"
               value={task.date || ''}
               onChange={(e) => onUpdate(task.id, { date: e.target.value, isOverdue: false })}
-              className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.08] rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
+              className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.08] rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
             />
           </div>
         </div>
@@ -336,7 +336,7 @@ const TaskInspector = ({
               type="time"
               value={task.time || ''}
               onChange={(e) => onUpdate(task.id, { time: e.target.value || null })}
-              className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.08] rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.08] rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
             />
           </div>
 
@@ -348,7 +348,7 @@ const TaskInspector = ({
             <select
               value={typeof task.recurrence === 'string' ? task.recurrence : ''}
               onChange={(e) => onUpdate(task.id, { recurrence: e.target.value || null })}
-              className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.08] rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.08] rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
             >
               <option value="">None</option>
               <option value="daily">Daily</option>
@@ -417,7 +417,7 @@ const TaskInspector = ({
               value={newTag}
               onChange={(e) => setNewTag(e.target.value)}
               placeholder="Add tag..."
-              className="flex-1 px-2.5 py-1.5 text-xs bg-white dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.08] rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
+              className="flex-1 px-2.5 py-1.5 text-xs bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.08] rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
             />
             <button
               type="submit"

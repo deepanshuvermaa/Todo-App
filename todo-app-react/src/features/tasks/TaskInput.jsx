@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import VoiceButton from '@/shared/components/VoiceButton';
 import NaturalLanguageParser from './NaturalLanguageParser';
+import { getLocalDateStr } from '@/utils/dateUtils';
 import { Plus, CornerDownLeft, Clock, MapPin, Tag, Calendar, AlertCircle } from 'lucide-react';
 
 const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tomorrow at 3pm !high #work'", compact = false }) => {
@@ -47,7 +48,7 @@ const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tom
     inputRef.current?.focus();
   };
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateStr();
   const hasParsedMeta = parsedTask && taskText.trim() && (
     parsedTask.time ||
     parsedTask.priority !== 'medium' ||
@@ -59,7 +60,7 @@ const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tom
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit} className="relative">
-        <div className={`flex items-center gap-2.5 bg-white dark:bg-[#12151E] border border-gray-200/90 dark:border-white/[0.1] rounded-2xl shadow-xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15 transition-all duration-150 ${compact ? 'px-3 py-1.5' : 'px-3.5 py-2'}`}>
+        <div className={`flex items-center gap-2.5 bg-white dark:bg-[#121215] border border-gray-200/90 dark:border-white/[0.1] rounded-2xl shadow-xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15 transition-all duration-150 ${compact ? 'px-3 py-1.5' : 'px-3.5 py-2'}`}>
           <div className="text-indigo-500 dark:text-indigo-400 shrink-0 pl-1">
             <Plus size={19} strokeWidth={2.2} />
           </div>

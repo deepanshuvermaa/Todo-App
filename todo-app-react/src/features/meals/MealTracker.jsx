@@ -4,6 +4,7 @@ import MealForm from './MealForm';
 import MealCard from './MealCard';
 import MealCalendar from './MealCalendar';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import { getLocalDateStr } from '@/utils/dateUtils';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
@@ -31,12 +32,12 @@ const MealTracker = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingMeal, setEditingMeal] = useState(null);
   const [defaultMealType, setDefaultMealType] = useState('lunch');
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(getLocalDateStr());
   const [viewMode, setViewMode] = useState('today'); // today, week, calendar
   const [searchTerm, setSearchTerm] = useState('');
   const [confirmState, setConfirmState] = useState(null);
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateStr();
 
   // Build 7-day strip centered around selectedDate's week (Mon..Sun)
   const weekDays = useMemo(() => {
@@ -48,7 +49,7 @@ const MealTracker = () => {
     return Array.from({ length: 7 }).map((_, i) => {
       const d = new Date(monday);
       d.setDate(monday.getDate() + i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = getLocalDateStr(d);
       return {
         dateStr,
         letter: d.toLocaleDateString('en-US', { weekday: 'narrow' }),
@@ -133,7 +134,7 @@ const MealTracker = () => {
   const shiftWeek = (days) => {
     const d = new Date(selectedDate + 'T12:00:00');
     d.setDate(d.getDate() + days);
-    setSelectedDate(d.toISOString().split('T')[0]);
+    setSelectedDate(getLocalDateStr(d));
   };
 
   return (
@@ -158,7 +159,7 @@ const MealTracker = () => {
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="inline-flex bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
+          <div className="inline-flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
             {[
               { id: 'today', label: 'Day' },
               { id: 'week', label: 'Week' },
@@ -195,14 +196,14 @@ const MealTracker = () => {
       {/* 7-Day Horizontal Strip + Compact Macro Bar */}
       {viewMode !== 'calendar' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-7 gap-2 bg-[#EFEFF1] dark:bg-[#151822] p-1.5 rounded-2xl border border-gray-200/60 dark:border-white/[0.06]">
+          <div className="grid grid-cols-7 gap-2 bg-[#EFEFF1] dark:bg-[#151518] p-1.5 rounded-2xl border border-gray-200/60 dark:border-white/[0.06]">
             {weekDays.map((day) => (
               <button
                 key={day.dateStr}
                 onClick={() => setSelectedDate(day.dateStr)}
                 className={`py-2.5 rounded-xl flex flex-col items-center justify-center transition ${
                   day.isSelected
-                    ? 'bg-white dark:bg-[#1F2433] shadow-sm text-gray-900 dark:text-white'
+                    ? 'bg-white dark:bg-[#222226] shadow-sm text-gray-900 dark:text-white'
                     : 'text-gray-500 dark:text-gray-400 hover:bg-white/60 dark:hover:bg-white/[0.05]'
                 }`}
               >
@@ -213,7 +214,7 @@ const MealTracker = () => {
           </div>
 
           {/* Slim Macro Strip */}
-          <div className="bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 shadow-xs">
+          <div className="bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 shadow-xs">
             {[
               { label: 'Calories', val: `${dailyStats.totalCalories}`, target: `${dailyStats.calorieGoal} kcal`, pct: (dailyStats.totalCalories / dailyStats.calorieGoal) * 100, bar: 'bg-indigo-600' },
               { label: 'Protein', val: `${dailyStats.totalProtein}g`, target: `${dailyStats.proteinGoal}g`, pct: (dailyStats.totalProtein / dailyStats.proteinGoal) * 100, bar: 'bg-emerald-500' },
@@ -244,7 +245,7 @@ const MealTracker = () => {
               placeholder="Search meals or ingredients..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-4 py-2 text-sm bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500"
             />
           </div>
         </div>
@@ -290,7 +291,7 @@ const MealTracker = () => {
             return (
               <div
                 key={key}
-                className="bg-white dark:bg-[#12151E] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-5 shadow-xs"
+                className="bg-white dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-5 shadow-xs"
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">

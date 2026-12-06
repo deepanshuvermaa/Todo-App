@@ -1,4 +1,6 @@
 // Natural Language Processing for Task Input
+import { getLocalDateStr } from '@/utils/dateUtils';
+
 export class NaturalLanguageParser {
   constructor() {
     this.timePatterns = [
@@ -86,7 +88,7 @@ export class NaturalLanguageParser {
 
     // Set default date if none specified
     if (!extracted.date) {
-      extracted.date = new Date().toISOString().split('T')[0];
+      extracted.date = getLocalDateStr();
     }
 
     // Generate suggestions for ambiguous input
@@ -187,7 +189,7 @@ export class NaturalLanguageParser {
         break;
     }
 
-    return date.toISOString().split('T')[0];
+    return getLocalDateStr(date);
   }
 
   parseWeekday(weekdayName) {
@@ -201,7 +203,7 @@ export class NaturalLanguageParser {
     const targetDate = new Date(today);
     targetDate.setDate(today.getDate() + daysToAdd);
 
-    return targetDate.toISOString().split('T')[0];
+    return getLocalDateStr(targetDate);
   }
 
   parseRelativePeriod(text) {
@@ -225,7 +227,7 @@ export class NaturalLanguageParser {
         break;
     }
 
-    return date.toISOString().split('T')[0];
+    return getLocalDateStr(date);
   }
 
   parseDate(match) {
@@ -234,7 +236,7 @@ export class NaturalLanguageParser {
     const year = match[3] ? parseInt(match[3]) : new Date().getFullYear();
 
     const date = new Date(year, month, day);
-    return date.toISOString().split('T')[0];
+    return getLocalDateStr(date);
   }
 
   parseMonthDay(match) {
@@ -250,7 +252,7 @@ export class NaturalLanguageParser {
       date.setFullYear(currentYear + 1);
     }
 
-    return date.toISOString().split('T')[0];
+    return getLocalDateStr(date);
   }
 
   parseDuration(match) {
@@ -278,7 +280,7 @@ export class NaturalLanguageParser {
     }
 
     // Date suggestions
-    if (extracted.date === new Date().toISOString().split('T')[0] &&
+    if (extracted.date === getLocalDateStr() &&
         !originalText.match(/(today|tonight|this)/i)) {
       suggestions.push({
         type: 'date',
@@ -304,7 +306,7 @@ export class NaturalLanguageParser {
 
     // Increase confidence for recognized patterns
     if (extracted.time) score += 0.2;
-    if (extracted.date !== new Date().toISOString().split('T')[0]) score += 0.1;
+    if (extracted.date !== getLocalDateStr()) score += 0.1;
     if (extracted.priority !== 'medium') score += 0.1;
     if (extracted.category) score += 0.1;
     if (extracted.tags.length > 0) score += 0.1;

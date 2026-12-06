@@ -3,6 +3,7 @@ import useAppStore from '@/store/useAppStore';
 import { useNavigate } from 'react-router-dom';
 import TaskInput from '@/features/tasks/TaskInput';
 import { haptics } from '@/utils/haptics';
+import { getLocalDateStr } from '@/utils/dateUtils';
 import {
   Check, ChevronLeft, ChevronRight, ArrowRight, Flame,
   DollarSign, Repeat, Bell, BookOpen, Utensils, Clock, Sun, Sparkles
@@ -50,7 +51,7 @@ const Dashboard = () => {
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const userName = userEmail ? userEmail.split('@')[0] : 'there';
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateStr();
 
   const data = useMemo(() => {
     const todayTasks = tasks.filter((t) => t.date === todayStr);
@@ -149,7 +150,7 @@ const Dashboard = () => {
         {/* Quiet Quote & Ritual Shortcut */}
         <div className="flex flex-wrap items-center gap-3">
           {currentQuote && (
-            <div className="flex items-center gap-3 bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 max-w-md shadow-xs">
+            <div className="flex items-center gap-3 bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 max-w-md shadow-xs">
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] italic text-gray-700 dark:text-gray-200 truncate">
                   “{currentQuote.text}”
@@ -177,7 +178,7 @@ const Dashboard = () => {
 
           <button
             onClick={() => navigate('/sunday-ritual')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] text-sm font-semibold text-gray-700 dark:text-gray-200 hover:border-indigo-400 transition shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] text-sm font-semibold text-gray-700 dark:text-gray-200 hover:border-indigo-400 transition shadow-xs"
           >
             <Sun size={16} className="text-amber-500" />
             <span>Weekly Ritual</span>
@@ -311,7 +312,7 @@ const Dashboard = () => {
                       className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-left transition ${
                         doneToday
                           ? 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30'
-                          : 'bg-gray-50/60 dark:bg-[#181C27] border-gray-200/70 dark:border-white/[0.08] hover:border-indigo-400'
+                          : 'bg-gray-50/60 dark:bg-[#1A1A1D] border-gray-200/70 dark:border-white/[0.08] hover:border-indigo-400'
                       }`}
                     >
                       <div className="min-w-0">
@@ -484,7 +485,7 @@ const Dashboard = () => {
                 {data.upcomingReminders.map((rem) => (
                   <div
                     key={rem.id}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50/80 dark:bg-[#181C27] border border-gray-100 dark:border-white/[0.06]"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50/80 dark:bg-[#1A1A1D] border border-gray-100 dark:border-white/[0.06]"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{rem.name}</p>
@@ -494,7 +495,7 @@ const Dashboard = () => {
                     </div>
                     <button
                       onClick={() => completeCallReminder(rem.id)}
-                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#12151E] border border-gray-200 dark:border-white/10 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-600 transition shrink-0"
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#121215] border border-gray-200 dark:border-white/10 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-600 transition shrink-0"
                     >
                       Done
                     </button>
@@ -507,7 +508,7 @@ const Dashboard = () => {
 
             <button
               onClick={() => navigate('/meals')}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-gray-50/80 dark:bg-[#181C27] border border-gray-100 dark:border-white/[0.06] hover:border-indigo-400 transition"
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-gray-50/80 dark:bg-[#1A1A1D] border border-gray-100 dark:border-white/[0.06] hover:border-indigo-400 transition"
             >
               <div className="flex items-center gap-2.5">
                 <Utensils size={16} className="text-orange-500" />

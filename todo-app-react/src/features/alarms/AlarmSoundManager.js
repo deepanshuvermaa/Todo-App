@@ -4,6 +4,8 @@
  * AND Web Audio API fallback + WakeLock + OS MediaSession + SW Notifications.
  */
 
+import { pushLiveNotification } from '@/services/notificationService';
+
 function createRingtoneWavUrl(freq = 880, secondFreq = 1100) {
   const sampleRate = 22050;
   const durationSec = 1.2;
@@ -108,26 +110,18 @@ export class AlarmSoundManager {
 
   async showPWANotification(title, body) {
     try {
-      if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      const options = {
-        body,
-        icon: '/pwa-192x192.png',
-        badge: '/favicon.svg',
-        vibrate: [500, 200, 500, 200, 500],
+      await pushLiveNotification({
+        category: 'Focus & Alarms',
+        headline: title,
+        subtitle: body,
+        osTitle: title,
+        badgeText: 'Ringing',
+        badgeTone: 'amber',
         requireInteraction: true,
-        renotify: true,
         tag: 'life-alarm-alert',
-        silent: false
-      };
-
-      if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.ready;
-        if (reg && reg.showNotification) {
-          await reg.showNotification(title, options);
-          return;
-        }
-      }
-      new Notification(title, options);
+        url: '/alarms',
+        actionLabel: 'Open Alarms'
+      });
     } catch (e) {
       console.warn('Notification display error:', e);
     }

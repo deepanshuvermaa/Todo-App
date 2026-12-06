@@ -25,22 +25,22 @@
 }
 
 .dark {
-  /* Obsidian (Dark Mode) */
-  --life-canvas: #0B0D12;
-  --life-surface-1: #12151E;
-  --life-surface-2: #181C27;
-  --life-surface-hover: #1F2433;
+  /* Pure Neutral Obsidian (Linear Dark Mode — zero blue cast) */
+  --life-canvas: #08080A;
+  --life-surface-1: #111113;
+  --life-surface-2: #18181B;
+  --life-surface-hover: #222226;
   --life-border: rgba(255, 255, 255, 0.08);
   --life-border-strong: rgba(255, 255, 255, 0.14);
   --life-border-focus: rgba(129, 140, 248, 0.55);
-  --life-text-primary: #F3F4F6;
-  --life-text-secondary: #CBD5E1;
-  --life-text-muted: #94A3B8;
+  --life-text-primary: #F4F4F5;
+  --life-text-secondary: #D4D4D8;
+  --life-text-muted: #A1A1AA;
   --life-accent: #6366F1;
   --life-accent-subtle: rgba(99, 102, 241, 0.14);
   --life-success: #10B981;
-  --life-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --life-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --life-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --life-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 html,

@@ -9,6 +9,7 @@ import {
   Shield, Moon, LogOut, X, Plus, Film, History as HistoryIcon
 } from 'lucide-react';
 import SyncStatus from './SyncStatus';
+import { getLocalDateStr } from '@/utils/dateUtils';
 
 const Sidebar = ({ isOpen, onToggle }) => {
   const navigate = useNavigate();
@@ -29,8 +30,8 @@ const Sidebar = ({ isOpen, onToggle }) => {
     userEmail
   } = useAppStore();
 
-  const todayStr = new Date().toISOString().split('T')[0];
-  const pendingTasksCount = tasks.filter(t => !t.completed && t.date === todayStr).length;
+  const todayStr = getLocalDateStr();
+  const pendingTasksCount = tasks.filter(t => !t.completed && (!t.date || t.date <= todayStr)).length;
 
   const navigationSections = [
     {
@@ -110,7 +111,7 @@ const Sidebar = ({ isOpen, onToggle }) => {
           x: isOpen ? 0 : window.innerWidth >= 768 ? 0 : -320
         }}
         transition={{ type: 'spring', damping: 30, stiffness: 320 }}
-        className="fixed md:sticky top-0 left-0 h-screen bg-white dark:bg-[#10131C] border-r border-gray-200/80 dark:border-white/[0.08] z-50 w-72 md:w-[256px] flex flex-col shrink-0 select-none"
+        className="fixed md:sticky top-0 left-0 h-screen bg-white dark:bg-[#0E0E10] border-r border-gray-200/80 dark:border-white/[0.08] z-50 w-72 md:w-[256px] flex flex-col shrink-0 select-none"
       >
         {/* Top Workspace Header */}
         <div className="h-14 px-4 flex items-center justify-between border-b border-gray-100 dark:border-white/[0.06] shrink-0">
@@ -157,6 +158,7 @@ const Sidebar = ({ isOpen, onToggle }) => {
                 return (
                   <button
                     key={item.id}
+                    data-tour={item.id === 'sunday-ritual' ? 'sidebar-ritual' : undefined}
                     onClick={() => handleNavigation(item.path)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[14px] transition-all duration-150 ${
                       active
@@ -192,7 +194,7 @@ const Sidebar = ({ isOpen, onToggle }) => {
         </nav>
 
         {/* Footer Dock */}
-        <div className="p-3.5 border-t border-gray-100 dark:border-white/[0.06] space-y-3 shrink-0 bg-gray-50/70 dark:bg-[#0D1017]">
+        <div className="p-3.5 border-t border-gray-100 dark:border-white/[0.06] space-y-3 shrink-0 bg-gray-50/70 dark:bg-[#0B0B0D]">
           <SyncStatus />
 
           <div className="flex items-center justify-between px-1">

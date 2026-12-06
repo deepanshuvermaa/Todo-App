@@ -7,6 +7,7 @@ import { create } from 'zustand';
 import { devtools, subscribeWithSelector } from 'zustand/middleware';
 import StorageAdapter from '@/core/storage/StorageAdapter';
 import { supabaseService } from '@/services/CloudflareSyncService';
+import { getLocalDateStr } from '@/utils/dateUtils';
 
 const storage = new StorageAdapter();
 
@@ -241,7 +242,7 @@ const useAppStore = create(
           addTask: async (taskData) => {
             // Handle both string and object inputs for backward compatibility
             const isString = typeof taskData === 'string';
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayStr = getLocalDateStr();
 
             const newTask = {
               id: Date.now().toString(),
@@ -489,7 +490,7 @@ const useAppStore = create(
 
           // F4: Compute overdue status for all tasks (call on load and each day change)
           refreshOverdueStatus: async () => {
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayStr = getLocalDateStr();
             const tasks = get().tasks.map(task => ({
               ...task,
               isOverdue: !task.completed && task.date < todayStr

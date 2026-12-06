@@ -11,7 +11,7 @@ const SyncStatus = () => {
     <div className="relative w-full">
       <button
         onClick={() => setShowMenu(!showMenu)}
-        className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-gray-100/80 dark:bg-[#181C27] hover:bg-gray-200/70 dark:hover:bg-[#1F2433] border border-gray-200/70 dark:border-white/10 transition text-left"
+        className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-gray-100/80 dark:bg-[#1A1A1D] hover:bg-gray-200/70 dark:hover:bg-[#222226] border border-gray-200/70 dark:border-white/10 transition text-left"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="relative flex h-2.5 w-2.5 shrink-0">
@@ -38,7 +38,7 @@ const SyncStatus = () => {
       </button>
 
       {showMenu && (
-        <div className="absolute bottom-full left-0 mb-2 w-full bg-white dark:bg-[#181C27] rounded-xl shadow-xl z-50 border border-gray-200 dark:border-white/10 p-3.5">
+        <div className="absolute bottom-full left-0 mb-2 w-full bg-white dark:bg-[#1A1A1D] rounded-xl shadow-xl z-50 border border-gray-200 dark:border-white/10 p-3.5">
           <div className="mb-2.5 pb-2.5 border-b border-gray-100 dark:border-white/10">
             <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Account</p>
             <p className="text-xs font-mono font-medium text-gray-900 dark:text-gray-100 truncate mt-0.5">{userEmail}</p>

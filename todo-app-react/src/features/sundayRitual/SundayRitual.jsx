@@ -126,7 +126,7 @@ const PaperCard = ({ onClick, children, className = '' }) => (
     whileHover={{ y: -2 }}
     transition={{ type: 'spring', stiffness: 420, damping: 30 }}
     onClick={onClick}
-    className={`bg-[#FCFBF8] dark:bg-[#12151E] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl shadow-xs hover:border-gray-300 dark:hover:border-white/[0.16] cursor-pointer p-5 group transition-colors ${className}`}
+    className={`bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl shadow-xs hover:border-gray-300 dark:hover:border-white/[0.16] cursor-pointer p-5 group transition-colors ${className}`}
   >
     {children}
   </motion.div>
@@ -147,7 +147,7 @@ const Modal = ({ open, title, icon, onClose, onSave, children }) => (
           animate={{ scale: 1, y: 0 }}
           exit={{ scale: 0.96, y: 16 }}
           transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-          className="bg-[#FCFBF8] dark:bg-[#12151E] border border-gray-200 dark:border-white/[0.1] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
+          className="bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200 dark:border-white/[0.1] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200/80 dark:border-white/[0.08]">
@@ -199,7 +199,7 @@ const BulletEditor = ({ items, onChange, placeholder, dotColor }) => {
           <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor}`} />
           <input
             autoFocus={i === items.length - 1 && item === ''}
-            className="flex-1 bg-white dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.1] rounded-xl px-3.5 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500"
+            className="flex-1 bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.1] rounded-xl px-3.5 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500"
             placeholder={placeholder}
             value={item}
             onChange={(e) => update(i, e.target.value)}
@@ -259,7 +259,7 @@ const TaskEditor = ({ tasks, onChange }) => {
           </button>
           <input
             autoFocus={i === tasks.length - 1 && task.text === ''}
-            className={`flex-1 bg-white dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.1] rounded-xl px-3.5 py-2 text-sm placeholder-gray-400 focus:outline-none focus:border-indigo-500 ${
+            className={`flex-1 bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.1] rounded-xl px-3.5 py-2 text-sm placeholder-gray-400 focus:outline-none focus:border-indigo-500 ${
               task.done ? 'line-through text-gray-400' : 'text-gray-900 dark:text-white'
             }`}
             placeholder={`Task ${i + 1}...`}
@@ -402,7 +402,7 @@ const SundayRitual = () => {
   return (
     <div className="sunday-ritual max-w-[1440px] mx-auto space-y-6 pb-10">
       {/* Studio Editorial Header */}
-      <div className="bg-[#FCFBF8] dark:bg-[#12151E] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-6 shadow-xs">
+      <div className="bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-gray-400">
@@ -417,7 +417,7 @@ const SundayRitual = () => {
 
           <div className="flex items-center gap-2.5 flex-wrap">
             {/* Compact Stats Pill */}
-            <div className="inline-flex items-center gap-3 px-3.5 py-2 rounded-xl bg-gray-100/80 dark:bg-[#181C27] text-xs font-medium">
+            <div className="inline-flex items-center gap-3 px-3.5 py-2 rounded-xl bg-gray-100/80 dark:bg-[#1A1A1D] text-xs font-medium">
               <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
                 <Flame className="w-3.5 h-3.5" />
                 {streak}w streak
@@ -429,10 +429,10 @@ const SundayRitual = () => {
             </div>
 
             {/* Week Switcher */}
-            <div className="inline-flex items-center bg-gray-100/80 dark:bg-[#181C27] rounded-xl p-0.5 border border-gray-200/60 dark:border-white/[0.06]">
+            <div className="inline-flex items-center bg-gray-100/80 dark:bg-[#1A1A1D] rounded-xl p-0.5 border border-gray-200/60 dark:border-white/[0.06]">
               <button
                 onClick={() => weekNav(-1)}
-                className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-white dark:hover:bg-[#12151E] transition"
+                className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-white dark:hover:bg-[#121215] transition"
                 title="Previous week"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -446,7 +446,7 @@ const SundayRitual = () => {
                 className={`p-2 rounded-lg transition ${
                   isCurrentWeek
                     ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
-                    : 'text-gray-600 dark:text-gray-300 hover:bg-white dark:hover:bg-[#12151E]'
+                    : 'text-gray-600 dark:text-gray-300 hover:bg-white dark:hover:bg-[#121215]'
                 }`}
                 title="Next week"
               >
@@ -612,7 +612,7 @@ const SundayRitual = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Stacked Left Dark-Spine Weekly Execution Card (Image 4 Left Pattern) */}
-        <div className="lg:col-span-8 bg-white dark:bg-[#12151E] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl overflow-hidden shadow-xs divide-y divide-gray-100 dark:divide-white/[0.06]">
+        <div className="lg:col-span-8 bg-white dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl overflow-hidden shadow-xs divide-y divide-gray-100 dark:divide-white/[0.06]">
           {executionDays.map(({ key, short, offset, accent }) => {
             const tasks = (session[key] || []).filter((t) => t.text.trim());
             const doneCount = tasks.filter((t) => t.done).length;
@@ -624,7 +624,7 @@ const SundayRitual = () => {
                 <button
                   type="button"
                   onClick={() => !isFuture && openModal(key)}
-                  className="w-20 shrink-0 bg-[#101218] dark:bg-black text-white flex flex-col items-center justify-center py-3 px-2 hover:bg-[#191C26] transition text-center border-b border-white/[0.08]"
+                  className="w-20 shrink-0 bg-[#101218] dark:bg-black text-white flex flex-col items-center justify-center py-3 px-2 hover:bg-[#1E1E22] transition text-center border-b border-white/[0.08]"
                 >
                   <span className="text-[10px] font-semibold tracking-widest text-gray-400">
                     {short}
@@ -701,7 +701,7 @@ const SundayRitual = () => {
             <button
               type="button"
               onClick={() => !isFuture && openModal('fyf')}
-              className="w-20 shrink-0 bg-indigo-950 dark:bg-[#0D1024] text-white flex flex-col items-center justify-center py-3 px-2 hover:bg-indigo-900 transition text-center"
+              className="w-20 shrink-0 bg-indigo-950 dark:bg-[#141418] text-white flex flex-col items-center justify-center py-3 px-2 hover:bg-indigo-900 transition text-center"
             >
               <span className="text-[10px] font-semibold tracking-widest text-indigo-300">FYF</span>
               <Target className="w-4 h-4 mt-1 text-indigo-200" />
@@ -758,7 +758,7 @@ const SundayRitual = () => {
       </div>
 
       {/* Section 3: Compact 26-Week Ritual Matrix (Image 1 Right Heatmap Style) */}
-      <div className="bg-[#FCFBF8] dark:bg-[#12151E] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-5 shadow-xs">
+      <div className="bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <Flame className="w-4 h-4 text-amber-500" />
@@ -791,7 +791,7 @@ const SundayRitual = () => {
                     : h.completed
                     ? 'bg-emerald-500 text-white'
                     : 'bg-gray-200/80 dark:bg-white/[0.08] text-gray-500 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-white/[0.14]'
-                } ${isSelected ? 'ring-2 ring-offset-2 ring-gray-900 dark:ring-white ring-offset-[#FCFBF8] dark:ring-offset-[#12151E]' : ''}`}
+                } ${isSelected ? 'ring-2 ring-offset-2 ring-gray-900 dark:ring-white ring-offset-[#FCFBF8] dark:ring-offset-[#121215]' : ''}`}
               >
                 {new Date(h.date + 'T12:00:00').getDate()}
               </button>
@@ -835,7 +835,7 @@ const SundayRitual = () => {
           {isTextType(modal.type) && (
             <textarea
               autoFocus
-              className="w-full bg-white dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.1] rounded-xl px-3.5 py-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500 resize-none h-36"
+              className="w-full bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.1] rounded-xl px-3.5 py-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500 resize-none h-36"
               placeholder="Write clearly and concisely..."
               value={modal.draft}
               onChange={(e) => updateDraft(e.target.value)}

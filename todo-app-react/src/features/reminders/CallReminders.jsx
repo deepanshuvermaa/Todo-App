@@ -160,7 +160,7 @@ const CallReminders = () => {
 
       {/* Filter & Search Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs self-start">
+        <div className="inline-flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs self-start">
           <button
             onClick={() => setFilter('pending')}
             className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${filter === 'pending' ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'}`}

@@ -5,6 +5,7 @@ import HabitForm from './HabitForm';
 import HabitStats from './HabitStats';
 import HabitCalendar from './HabitCalendar';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import { getLocalDateStr } from '@/utils/dateUtils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Clock, Flame, Check } from 'lucide-react';
 
@@ -25,12 +26,12 @@ const HabitTracker = () => {
       // Calculate current streak
       let currentStreak = 0;
       const today = new Date();
-      const todayStr = today.toISOString().split('T')[0];
+      const todayStr = getLocalDateStr(today);
 
       for (let i = 0; i <= 365; i++) {
         const checkDate = new Date(today);
         checkDate.setDate(checkDate.getDate() - i);
-        const dateStr = checkDate.toISOString().split('T')[0];
+        const dateStr = getLocalDateStr(checkDate);
 
         if (history[dateStr]) {
           currentStreak++;
@@ -59,7 +60,7 @@ const HabitTracker = () => {
       for (let i = 0; i < 30; i++) {
         const date = new Date();
         date.setDate(date.getDate() - i);
-        last30Days.push(date.toISOString().split('T')[0]);
+        last30Days.push(getLocalDateStr(date));
       }
 
       const completedDays = last30Days.filter(date => history[date]).length;
@@ -142,7 +143,7 @@ const HabitTracker = () => {
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
+          <div className="flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
             {['grid', 'list', 'calendar'].map((mode) => (
               <button
                 key={mode}
@@ -223,7 +224,7 @@ const HabitTracker = () => {
                     habit={habit}
                     history={habitHistory[habit.id] || {}}
                     viewMode={viewMode}
-                    onToggleToday={() => handleToggleDay(habit.id, new Date().toISOString().split('T')[0])}
+                    onToggleToday={() => handleToggleDay(habit.id, getLocalDateStr())}
                     onToggleDate={(dateStr) => handleToggleDay(habit.id, dateStr)}
                     onEdit={() => {
                       setEditingHabit(habit);
@@ -278,7 +279,7 @@ const HabitTracker = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-[#FCFBF8] dark:bg-[#12151E] border border-gray-200 dark:border-white/[0.1] rounded-3xl p-6 shadow-2xl space-y-5"
+              className="w-full max-w-md bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200 dark:border-white/[0.1] rounded-3xl p-6 shadow-2xl space-y-5"
             >
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
@@ -318,7 +319,7 @@ const HabitTracker = () => {
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-[#171B26] border border-gray-200/80 dark:border-white/[0.06] rounded-2xl p-4">
+              <div className="bg-white dark:bg-[#18181B] border border-gray-200/80 dark:border-white/[0.06] rounded-2xl p-4">
                 <div className="flex items-baseline justify-between mb-3">
                   <div>
                     <div className="text-xs font-semibold text-gray-500 dark:text-gray-400">Total repetitions</div>
@@ -327,7 +328,7 @@ const HabitTracker = () => {
                     </div>
                   </div>
                   <button
-                    onClick={() => handleToggleDay(selectedHabit.id, new Date().toISOString().split('T')[0])}
+                    onClick={() => handleToggleDay(selectedHabit.id, getLocalDateStr())}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                       habitsWithStats.find((h) => h.id === selectedHabit.id)?.completedToday
                         ? 'bg-orange-500 text-white'
@@ -347,7 +348,7 @@ const HabitTracker = () => {
                   {Array.from({ length: 28 }).map((_, idx) => {
                     const d = new Date();
                     d.setDate(d.getDate() - (27 - idx));
-                    const ds = d.toISOString().split('T')[0];
+                    const ds = getLocalDateStr(d);
                     const done = !!(habitHistory[selectedHabit.id] || {})[ds];
                     return (
                       <button

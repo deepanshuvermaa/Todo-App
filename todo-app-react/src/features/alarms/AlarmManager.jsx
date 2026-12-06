@@ -292,7 +292,7 @@ const AlarmManager = () => {
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
+          <div className="flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
             <button
               onClick={() => setViewMode('list')}
               className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
@@ -364,7 +364,7 @@ const AlarmManager = () => {
                 <select
                   value={alarmSettings.soundType}
                   onChange={(e) => setAlarmSettings(prev => ({ ...prev, soundType: e.target.value }))}
-                  className="flex-1 px-3 py-1.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#181C27] text-gray-900 dark:text-white"
+                  className="flex-1 px-3 py-1.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#1A1A1D] text-gray-900 dark:text-white"
                 >
                   {soundManagerRef.current.getSoundTypes().map(type => (
                     <option key={type} value={type}>

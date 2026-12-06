@@ -161,7 +161,7 @@ const BucketList = () => {
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 inline-flex shadow-xs">
+          <div className="bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 inline-flex shadow-xs">
             <button
               onClick={() => setActiveTab('list')}
               className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${

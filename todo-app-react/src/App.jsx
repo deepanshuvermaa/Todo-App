@@ -22,13 +22,15 @@ import LinkManager from '@/features/links/LinkManager';
 import History from '@/features/history/History';
 import About from '@/features/about/About';
 import GlobalVoiceButton from './components/GlobalVoiceButton';
+import LivePushBanner from './components/LivePushBanner';
+import InteractiveOnboarding from './components/Onboarding/InteractiveOnboarding';
 import LoadingScreen from './components/LoadingScreen';
 import AuthModal from '@/features/auth/AuthModal';
 import SundayRitual from '@/features/sundayRitual/SundayRitual';
 import AdminPanel from '@/features/admin/AdminPanel';
 import LandingPage from '@/pages/LandingPage';
 import useKeyboardShortcuts from '@/hooks/useKeyboardShortcuts';
-import { Search, Menu, Plus } from 'lucide-react';
+import { Search, Menu, Plus, Compass } from 'lucide-react';
 import './index.css';
 
 const ROUTE_TITLES = {
@@ -64,8 +66,15 @@ function AppContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    const openTour = () => setShowOnboarding(true);
+    window.addEventListener('life:open-onboarding', openTour);
+    return () => window.removeEventListener('life:open-onboarding', openTour);
+  }, []);
 
   useEffect(() => {
     const checkScreenSize = () => {
@@ -178,8 +187,13 @@ function AppContent() {
 
   return (
     <ErrorBoundary>
-      <div className="app min-h-screen bg-[#F6F7F9] dark:bg-[#0B0D12] text-gray-900 dark:text-gray-100">
+      <div className="app min-h-screen bg-[#F6F7F9] dark:bg-[#08080A] text-gray-900 dark:text-gray-100">
         {isLoading && <LoadingScreen />}
+        <LivePushBanner />
+        <InteractiveOnboarding
+          forceOpen={showOnboarding}
+          onClose={() => setShowOnboarding(false)}
+        />
 
         <GlobalSearch
           isOpen={searchOpen}
@@ -203,7 +217,7 @@ function AppContent() {
 
           <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
             {/* Clean Command Top Bar */}
-            <header className="h-14 shrink-0 bg-white/90 dark:bg-[#10131C]/90 backdrop-blur-md border-b border-gray-200/80 dark:border-white/[0.08] px-4 md:px-6 flex items-center justify-between gap-4">
+            <header className="h-14 shrink-0 bg-white/90 dark:bg-[#0E0E10]/90 backdrop-blur-md border-b border-gray-200/80 dark:border-white/[0.08] px-4 md:px-6 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   onClick={() => setSidebarOpen(true)}
@@ -225,6 +239,16 @@ function AppContent() {
 
               <div className="flex items-center gap-2.5">
                 <button
+                  onClick={() => setShowOnboarding(true)}
+                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06] border border-gray-200/70 dark:border-white/[0.08] transition"
+                  title="Interactive Tour & Push Preview"
+                >
+                  <Compass size={14} />
+                  <span>Tour</span>
+                </button>
+
+                <button
+                  data-tour="new-task"
                   onClick={() => navigate('/tasks')}
                   className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[13px] font-semibold shadow-xs transition"
                 >
@@ -233,13 +257,14 @@ function AppContent() {
                 </button>
 
                 <button
+                  data-tour="global-search"
                   onClick={() => setSearchOpen(true)}
-                  className="flex items-center gap-2.5 px-3 py-1.5 bg-gray-100 dark:bg-[#181C27] hover:bg-gray-200/70 dark:hover:bg-[#1F2433] border border-gray-200/70 dark:border-white/[0.08] rounded-xl transition-colors text-[13px] text-gray-500 dark:text-gray-400 sm:min-w-[230px]"
+                  className="flex items-center gap-2.5 px-3 py-1.5 bg-gray-100 dark:bg-[#1A1A1D] hover:bg-gray-200/70 dark:hover:bg-[#222226] border border-gray-200/70 dark:border-white/[0.08] rounded-xl transition-colors text-[13px] text-gray-500 dark:text-gray-400 sm:min-w-[230px]"
                   aria-label="Global search (Ctrl+K)"
                 >
                   <Search size={15} className="shrink-0" />
                   <span className="hidden sm:inline">Search workspace...</span>
-                  <kbd className="hidden sm:inline-block ml-auto text-[11px] font-mono bg-white dark:bg-[#10131C] border border-gray-200 dark:border-white/10 rounded px-1.5 py-0.5 text-gray-400">
+                  <kbd className="hidden sm:inline-block ml-auto text-[11px] font-mono bg-white dark:bg-[#0E0E10] border border-gray-200 dark:border-white/10 rounded px-1.5 py-0.5 text-gray-400">
                     Ctrl+K
                   </kbd>
                 </button>
@@ -249,7 +274,7 @@ function AppContent() {
             </header>
 
             {/* Full-Width Fluid Content Area */}
-            <main className="flex-1 overflow-y-auto bg-[#F6F7F9] dark:bg-[#0B0D12]" role="main">
+            <main className="flex-1 overflow-y-auto bg-[#F6F7F9] dark:bg-[#08080A]" role="main">
               <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
                 <Routes>
                   <Route path="/" element={<Dashboard />} />

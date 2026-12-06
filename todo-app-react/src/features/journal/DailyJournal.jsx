@@ -175,7 +175,7 @@ const DailyJournal = () => {
           </p>
         </div>
 
-        <div className="inline-flex bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs self-start">
+        <div className="inline-flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs self-start">
           {['write', 'calendar', 'insights'].map((mode) => (
             <button
               key={mode}

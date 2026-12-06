@@ -67,6 +67,24 @@ class CloudflareSyncService {
     return this.signInWithEmail(email, password);
   }
 
+  async signInWithGoogleCredential({ credential, accessToken, clientId }) {
+    try {
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential, accessToken, clientId })
+      });
+      const json = await res.json();
+      if (!res.ok || !json.user) {
+        return { user: null, error: json.error || 'Google sign-in failed' };
+      }
+      this.saveLocalSession(json.user);
+      return { user: json.user, error: null };
+    } catch (err) {
+      return { user: null, error: err.message || 'Network error during Google sign-in' };
+    }
+  }
+
   async signInWithMagicLink(email) {
     return this.signInWithEmail(email, 'default');
   }

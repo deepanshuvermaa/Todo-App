@@ -5,6 +5,7 @@ import TaskInput from './TaskInput';
 import TaskInspector from './TaskInspector';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, CheckCircle2, Calendar, AlertTriangle, Layers, Inbox, Clock } from 'lucide-react';
+import { getLocalDateStr } from '@/utils/dateUtils';
 
 const TaskManager = () => {
   const {
@@ -23,7 +24,7 @@ const TaskManager = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTaskId, setSelectedTaskId] = useState(null);
 
-  const todayStr = (currentDate || new Date().toISOString()).split('T')[0];
+  const todayStr = getLocalDateStr();
 
   const viewCounts = useMemo(() => {
     const today = tasks.filter((t) => t.date === todayStr);
@@ -31,8 +32,9 @@ const TaskManager = () => {
     const overdue = tasks.filter((t) => !t.completed && t.date && t.date < todayStr);
     const completed = tasks.filter((t) => t.completed);
     return {
-      today: today.filter((t) => !t.completed).length,
-      todayTotal: today.length,
+      today: today.filter((t) => !t.completed).length + overdue.length,
+      todayOnlyPending: today.filter((t) => !t.completed).length,
+      todayTotal: today.length + overdue.length,
       todayDone: today.filter((t) => t.completed).length,
       upcoming: upcoming.length,
       overdue: overdue.length,
@@ -40,6 +42,21 @@ const TaskManager = () => {
       completed: completed.length
     };
   }, [tasks, todayStr]);
+
+  const overdueTasksForToday = useMemo(() => {
+    return tasks.filter((task) => {
+      if (task.completed || !task.date || task.date >= todayStr) return false;
+      if (searchQuery && !task.text.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+      if (priorityFilter !== 'all' && (task.priority || 'medium') !== priorityFilter) return false;
+      return true;
+    });
+  }, [tasks, todayStr, searchQuery, priorityFilter]);
+
+  const rescheduleOverdueToToday = async () => {
+    for (const t of overdueTasksForToday) {
+      await updateTask(t.id, { date: todayStr, isOverdue: false });
+    }
+  };
 
   const filteredTasks = useMemo(() => {
     return tasks
@@ -61,7 +78,7 @@ const TaskManager = () => {
         }
         if (view === 'overdue') return !task.completed && task.date && task.date < todayStr;
         if (view === 'completed') return task.completed;
-        return true; // 'all'
+        return !task.completed; // 'all'
       })
       .sort((a, b) => {
         if (a.completed !== b.completed) return a.completed ? 1 : -1;
@@ -77,7 +94,7 @@ const TaskManager = () => {
         const order = { high: 0, medium: 1, low: 2 };
         return (order[a.priority || 'medium'] ?? 1) - (order[b.priority || 'medium'] ?? 1);
       });
-  }, [tasks, todayStr, view, priorityFilter, sortBy, searchQuery]);
+  }, [tasks, todayStr, view, selectedUpcomingDate, priorityFilter, sortBy, searchQuery]);
 
   const selectedTask = useMemo(
     () => tasks.find((t) => t.id === selectedTaskId) || null,
@@ -107,7 +124,7 @@ const TaskManager = () => {
     return Array.from({ length: 7 }).map((_, i) => {
       const d = new Date(base);
       d.setDate(base.getDate() + i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = getLocalDateStr(d);
       return {
         dateStr,
         shortDay: d.toLocaleDateString('en-US', { weekday: 'narrow' }),
@@ -137,7 +154,7 @@ const TaskManager = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-[#12151E] p-1.5 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs">
+        <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-[#121215] p-1.5 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs">
           {viewTabs.map((tab) => {
             const Icon = tab.icon;
             const active = view === tab.id;
@@ -180,7 +197,7 @@ const TaskManager = () => {
 
           {/* Filter & Search Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1 bg-white dark:bg-[#12151E] p-1 rounded-xl border border-gray-200/80 dark:border-white/[0.08] self-start">
+            <div className="inline-flex items-center gap-1 bg-white dark:bg-[#121215] p-1 rounded-xl border border-gray-200/80 dark:border-white/[0.08] self-start">
               {['all', 'high', 'medium', 'low'].map((p) => (
                 <button
                   key={p}
@@ -204,14 +221,14 @@ const TaskManager = () => {
                   placeholder="Filter tasks..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 text-[13px] bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:border-indigo-500"
+                  className="w-full pl-9 pr-3 py-1.5 text-[13px] bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-3 py-1.5 text-[13px] font-medium bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-700 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
+                className="px-3 py-1.5 text-[13px] font-medium bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-700 dark:text-gray-200 focus:outline-none focus:border-indigo-500"
               >
                 <option value="smart">Smart Sort</option>
                 <option value="priority">By Priority</option>
@@ -222,7 +239,7 @@ const TaskManager = () => {
 
           {/* Compact 7-Day Date Strip for Upcoming & Schedule (Image 3 Pattern) */}
           {(view === 'upcoming' || view === 'schedule') && (
-            <div className="bg-white dark:bg-[#12151E] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto shadow-xs">
+            <div className="bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto shadow-xs">
               {view === 'upcoming' && (
                 <button
                   onClick={() => setSelectedUpcomingDate(null)}
@@ -263,10 +280,10 @@ const TaskManager = () => {
 
           {/* Task Stream or Time-Block Schedule */}
           {view === 'schedule' ? (
-            <div className="bg-[#FCFBF8] dark:bg-[#12151E] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl overflow-hidden shadow-xs">
+            <div className="bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl overflow-hidden shadow-xs">
               {/* Unscheduled tasks for this day */}
               {filteredTasks.filter((t) => !t.time).length > 0 && (
-                <div className="px-4 py-3 border-b border-gray-200/70 dark:border-white/[0.06] bg-white/70 dark:bg-[#171B26]">
+                <div className="px-4 py-3 border-b border-gray-200/70 dark:border-white/[0.06] bg-white/70 dark:bg-[#18181B]">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2">
                     All-day / Unscheduled (click to open & assign time)
                   </div>
@@ -280,7 +297,7 @@ const TaskManager = () => {
                           className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
                             selectedTaskId === t.id
                               ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
-                              : 'border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#12151E] text-gray-700 dark:text-gray-200 hover:border-gray-300'
+                              : 'border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#121215] text-gray-700 dark:text-gray-200 hover:border-gray-300'
                           }`}
                         >
                           <span
@@ -359,6 +376,41 @@ const TaskManager = () => {
               </div>
             </div>
           ) : (
+          <div className="space-y-4">
+            {/* Surface Overdue carryover tasks directly inside Today view (Things 3 / Todoist style) */}
+            {view === 'today' && overdueTasksForToday.length > 0 && (
+              <div className="life-panel overflow-hidden border-amber-200/70 dark:border-amber-500/20">
+                <div className="px-4 py-2.5 bg-amber-50/70 dark:bg-amber-500/[0.07] border-b border-amber-200/60 dark:border-amber-500/15 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                    <AlertTriangle size={14} />
+                    Overdue ({overdueTasksForToday.length})
+                  </span>
+                  <button
+                    onClick={rescheduleOverdueToToday}
+                    className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  >
+                    Reschedule all to Today
+                  </button>
+                </div>
+                <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+                  {overdueTasksForToday.map((task) => (
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      isSelected={selectedTaskId === task.id}
+                      onSelect={(t) => setSelectedTaskId(t.id)}
+                      onToggle={() => toggleTask(task.id)}
+                      onUpdate={(updates) => updateTask(task.id, updates)}
+                      onDelete={() => {
+                        if (selectedTaskId === task.id) setSelectedTaskId(null);
+                        deleteTask(task.id);
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
           <div className="life-panel overflow-hidden divide-y divide-gray-100 dark:divide-white/[0.06]">
             <AnimatePresence initial={false}>
               {filteredTasks.length > 0 ? (
@@ -384,7 +436,7 @@ const TaskManager = () => {
                     />
                   </motion.div>
                 ))
-              ) : (
+              ) : (view === 'today' && overdueTasksForToday.length > 0) ? null : (
                 <div className="py-16 px-6 text-center">
                   {view === 'today' && viewCounts.todayTotal > 0 && viewCounts.today === 0 ? (
                     <div className="max-w-sm mx-auto space-y-2">
@@ -411,6 +463,7 @@ const TaskManager = () => {
                 </div>
               )}
             </AnimatePresence>
+          </div>
           </div>
           )}
         </div>

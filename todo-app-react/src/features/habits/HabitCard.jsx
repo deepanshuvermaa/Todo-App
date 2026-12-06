@@ -104,7 +104,7 @@ const HabitCard = ({
       <motion.div
         whileHover={{ y: -1 }}
         onClick={onClick}
-        className="bg-[#FCFBF8] dark:bg-[#12151E] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-4 shadow-xs hover:border-gray-300 dark:hover:border-white/[0.16] transition"
+        className="bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-4 shadow-xs hover:border-gray-300 dark:hover:border-white/[0.16] transition"
       >
         <div className="flex items-center gap-3.5 min-w-0 flex-1">
           <button
@@ -179,7 +179,7 @@ const HabitCard = ({
     <motion.div
       whileHover={{ y: -2 }}
       onClick={onClick}
-      className={`bg-[#FCFBF8] dark:bg-[#12151E] border rounded-2xl p-5 cursor-pointer flex flex-col justify-between shadow-xs transition group ${
+      className={`bg-[#FCFBF8] dark:bg-[#121215] border rounded-2xl p-5 cursor-pointer flex flex-col justify-between shadow-xs transition group ${
         habit.completedToday
           ? 'border-orange-300/90 dark:border-orange-500/40'
           : 'border-gray-200/85 dark:border-white/[0.08] hover:border-gray-300 dark:hover:border-white/[0.16]'
@@ -226,7 +226,7 @@ const HabitCard = ({
       </div>
 
       {/* Total Repetitions + 12-Week Square Matrix Heatmap */}
-      <div className="mt-4 pt-3.5 border-t border-gray-200/70 dark:border-white/[0.06] bg-white dark:bg-[#171B26] rounded-xl p-3.5 border border-gray-100 dark:border-white/[0.05]">
+      <div className="mt-4 pt-3.5 border-t border-gray-200/70 dark:border-white/[0.06] bg-white dark:bg-[#18181B] rounded-xl p-3.5 border border-gray-100 dark:border-white/[0.05]">
         <div className="flex items-baseline justify-between mb-2.5">
           <div>
             <div className="text-[11px] font-medium text-gray-400">Total repetitions</div>

@@ -348,7 +348,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.96, opacity: 0 }}
-        className="bg-white dark:bg-[#12151E] border border-gray-200 dark:border-white/[0.1] rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden"
+        className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-white/[0.1] rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -371,7 +371,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
                 e.target.value = '';
               }}
               defaultValue=""
-              className="hidden sm:block px-2.5 py-1.5 text-xs font-medium rounded-lg bg-gray-100 dark:bg-[#181C27] text-gray-700 dark:text-gray-200 border border-gray-200/70 dark:border-white/[0.08]"
+              className="hidden sm:block px-2.5 py-1.5 text-xs font-medium rounded-lg bg-gray-100 dark:bg-[#1A1A1D] text-gray-700 dark:text-gray-200 border border-gray-200/70 dark:border-white/[0.08]"
             >
               <option value="">Templates...</option>
               <option value="meeting">Meeting Notes</option>
@@ -425,7 +425,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
         </div>
 
         {/* Unified Toolbar */}
-        <div className="px-5 py-2.5 border-b border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#0D1017] flex flex-wrap items-center gap-1.5">
+        <div className="px-5 py-2.5 border-b border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#0B0B0D] flex flex-wrap items-center gap-1.5">
           <div className="flex items-center gap-0.5 pr-2 border-r border-gray-200 dark:border-white/[0.08]">
             <button type="button" onClick={() => insertFormatting('bold')} className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-white/[0.08]" title="Bold"><Bold size={15} /></button>
             <button type="button" onClick={() => insertFormatting('italic')} className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-white/[0.08]" title="Italic"><Italic size={15} /></button>
@@ -478,19 +478,19 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
             <select
               value={noteData.folder}
               onChange={(e) => setNoteData((prev) => ({ ...prev, folder: e.target.value }))}
-              className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#181C27] border border-gray-200 dark:border-white/[0.1] text-gray-800 dark:text-gray-200"
+              className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.1] text-gray-800 dark:text-gray-200"
             >
               {folders.map((f) => (
                 <option key={f} value={f}>{f}</option>
               ))}
             </select>
 
-            <div className="inline-flex bg-gray-200/80 dark:bg-[#181C27] rounded-lg p-0.5">
+            <div className="inline-flex bg-gray-200/80 dark:bg-[#1A1A1D] rounded-lg p-0.5">
               <button
                 type="button"
                 onClick={() => setMode('edit')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  mode === 'edit' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
+                  mode === 'edit' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
                 }`}
               >
                 <Edit3 size={12} />
@@ -500,7 +500,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
                 type="button"
                 onClick={() => setMode('preview')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  mode === 'preview' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
+                  mode === 'preview' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
                 }`}
               >
                 <Eye size={12} />
@@ -524,7 +524,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
               className="w-full min-h-[260px] bg-transparent text-[15px] leading-relaxed text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none resize-none font-sans"
             />
           ) : (
-            <div className="min-h-[260px] p-4 rounded-xl bg-gray-50/70 dark:bg-[#0D1017] border border-gray-200/70 dark:border-white/[0.06]">
+            <div className="min-h-[260px] p-4 rounded-xl bg-gray-50/70 dark:bg-[#0B0B0D] border border-gray-200/70 dark:border-white/[0.06]">
               {renderMarkdownPreview(noteData.content)}
             </div>
           )}
@@ -537,7 +537,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {noteData.images.map((img) => (
-                  <div key={img.id} className="relative group rounded-xl overflow-hidden border border-gray-200 dark:border-white/[0.08] bg-gray-100 dark:bg-[#181C27]">
+                  <div key={img.id} className="relative group rounded-xl overflow-hidden border border-gray-200 dark:border-white/[0.08] bg-gray-100 dark:bg-[#1A1A1D]">
                     <img src={img.url} alt={img.name || 'Attachment'} className="w-full h-36 object-cover" />
                     <button
                       type="button"
@@ -613,7 +613,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#0D1017] flex items-center justify-between">
+        <div className="px-5 py-3.5 border-t border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#0B0B0D] flex items-center justify-between">
           <span className="text-xs text-gray-500 dark:text-gray-400">
             Supports Markdown, code blocks, pasted images & clickable links
           </span>

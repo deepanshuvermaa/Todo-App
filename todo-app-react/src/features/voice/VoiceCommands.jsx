@@ -236,7 +236,7 @@ const VoiceCommands = () => {
                 <button
                   key={idx}
                   onClick={() => runCommand(cmd.text)}
-                  className="w-full text-left p-3 rounded-xl bg-gray-50 dark:bg-[#181C27] border border-gray-200/70 dark:border-white/[0.06] hover:border-indigo-400 transition block"
+                  className="w-full text-left p-3 rounded-xl bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/70 dark:border-white/[0.06] hover:border-indigo-400 transition block"
                 >
                   <p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                     "{cmd.text}"
@@ -266,7 +266,7 @@ const VoiceCommands = () => {
             ) : (
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {history.map((item) => (
-                  <div key={item.id} className="p-3 rounded-xl bg-gray-50 dark:bg-[#181C27] border border-gray-200/60 dark:border-white/[0.06]">
+                  <div key={item.id} className="p-3 rounded-xl bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/60 dark:border-white/[0.06]">
                     <div className="flex justify-between items-center text-xs text-gray-500 mb-1">
                       <span>{item.timestamp}</span>
                       <span className="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold">

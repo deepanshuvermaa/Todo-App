@@ -198,7 +198,7 @@ const NotesManager = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="bg-white dark:bg-[#12151E] border-b border-gray-200/80 dark:border-white/[0.08] p-4 space-y-3">
+        <div className="bg-white dark:bg-[#121215] border-b border-gray-200/80 dark:border-white/[0.08] p-4 space-y-3">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div className="flex items-center gap-3">
               <button
@@ -238,17 +238,17 @@ const NotesManager = () => {
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              <div className="inline-flex bg-gray-100 dark:bg-[#181C27] rounded-xl p-1">
+              <div className="inline-flex bg-gray-100 dark:bg-[#1A1A1D] rounded-xl p-1">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`p-1.5 rounded-lg transition ${viewMode === 'grid' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'}`}
+                  className={`p-1.5 rounded-lg transition ${viewMode === 'grid' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'}`}
                   title="Grid view"
                 >
                   <LayoutGrid size={15} />
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-1.5 rounded-lg transition ${viewMode === 'list' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'}`}
+                  className={`p-1.5 rounded-lg transition ${viewMode === 'list' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'}`}
                   title="List view"
                 >
                   <List size={15} />
@@ -258,7 +258,7 @@ const NotesManager = () => {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-3 py-1.5 bg-gray-100 dark:bg-[#181C27] border border-gray-200/70 dark:border-white/[0.08] rounded-xl text-xs font-medium text-gray-700 dark:text-gray-200"
+                className="px-3 py-1.5 bg-gray-100 dark:bg-[#1A1A1D] border border-gray-200/70 dark:border-white/[0.08] rounded-xl text-xs font-medium text-gray-700 dark:text-gray-200"
               >
                 <option value="updated">Last Modified</option>
                 <option value="created">Date Created</option>
@@ -282,13 +282,13 @@ const NotesManager = () => {
               placeholder="Search notes, code blocks, tags..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 dark:bg-[#181C27] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
             />
           </div>
         </div>
 
         {/* Notes Feed */}
-        <div className="flex-1 overflow-y-auto p-4 bg-[#F6F7F9] dark:bg-[#0B0D12]">
+        <div className="flex-1 overflow-y-auto p-4 bg-[#F6F7F9] dark:bg-[#08080A]">
           {filteredNotes.length === 0 ? (
             <div className="text-center py-16 space-y-2">
               <FileText size={32} className="mx-auto text-gray-400" />

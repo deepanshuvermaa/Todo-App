@@ -236,7 +236,7 @@ const SimpleMovieRecommendations = () => {
               transition={{ delay: index * 0.04 }}
               className="life-panel overflow-hidden group cursor-pointer"
             >
-              <div className="relative aspect-[2/3] bg-gray-200 dark:bg-[#181C27]">
+              <div className="relative aspect-[2/3] bg-gray-200 dark:bg-[#1A1A1D]">
                 <img
                   src={movie.poster}
                   alt={movie.title}

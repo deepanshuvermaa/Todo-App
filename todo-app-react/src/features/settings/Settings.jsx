@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
 import StorageAdapter from '@/core/storage/StorageAdapter';
+import { pushLiveNotification, requestNotificationAccess } from '@/services/notificationService';
 
 const storage = new StorageAdapter();
 
@@ -55,6 +56,10 @@ const Settings = () => {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showImportConfirm, setShowImportConfirm] = useState(false);
   const [pendingImportData, setPendingImportData] = useState(null);
+  const [googleClientId, setGoogleClientId] = useState(() => {
+    try { return localStorage.getItem('life_google_client_id') || ''; } catch { return ''; }
+  });
+  const [clientIdSaved, setClientIdSaved] = useState(false);
 
   // Validate that imported JSON has correct shape
   const validateImportData = (data) => {
@@ -163,6 +168,75 @@ const Settings = () => {
                 }`}
               />
             </button>
+          )
+        }
+      ]
+    },
+    {
+      title: 'Push Notifications, Onboarding & Google Auth',
+      items: [
+        {
+          title: 'Live Push Notification Preview',
+          description: 'Arm browser notifications and preview the live progress card layout',
+          component: (
+            <button
+              onClick={async () => {
+                const perm = await requestNotificationAccess();
+                await pushLiveNotification({
+                  category: 'Focus Session',
+                  headline: 'Arriving at Daily Target · 85%',
+                  subtitle: `Live notifications ${perm === 'granted' ? 'armed on this device' : 'preview active'}`,
+                  badgeText: perm === 'granted' ? 'Active' : 'Preview',
+                  badgeTone: 'emerald',
+                  progress: 85,
+                  url: '/alarms',
+                  actionLabel: 'Open Focus'
+                });
+              }}
+              className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition"
+            >
+              Test Push Card
+            </button>
+          )
+        },
+        {
+          title: 'Interactive Onboarding & Tour',
+          description: 'Replay the setup flow, check-in cadence picker, and workspace spotlight tour',
+          component: (
+            <button
+              onClick={() => {
+                try { localStorage.removeItem('life_onboarding_v2'); } catch {}
+                window.dispatchEvent(new Event('life:open-onboarding'));
+              }}
+              className="px-3.5 py-1.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg text-xs font-semibold hover:opacity-90 transition"
+            >
+              Launch Tour
+            </button>
+          )
+        },
+        {
+          title: 'Google OAuth Client ID',
+          description: 'Enable Continue with Google sign-in across browsers (or set GOOGLE_CLIENT_ID in Cloudflare env)',
+          component: (
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={googleClientId}
+                onChange={(e) => setGoogleClientId(e.target.value)}
+                placeholder="xxxx.apps.googleusercontent.com"
+                className="w-48 sm:w-64 px-2.5 py-1.5 text-xs font-mono rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+              />
+              <button
+                onClick={() => {
+                  try { localStorage.setItem('life_google_client_id', googleClientId.trim()); } catch {}
+                  setClientIdSaved(true);
+                  setTimeout(() => setClientIdSaved(false), 2500);
+                }}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold"
+              >
+                {clientIdSaved ? 'Saved' : 'Save'}
+              </button>
+            </div>
           )
         }
       ]

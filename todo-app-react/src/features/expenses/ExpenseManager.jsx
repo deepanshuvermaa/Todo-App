@@ -178,16 +178,16 @@ const ExpenseManager = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           {/* Date Filter */}
           <div>
-            <div className="bg-gray-100 dark:bg-[#181C27] rounded-xl p-1 inline-flex mb-2 border border-gray-200/70 dark:border-white/[0.08]">
+            <div className="bg-gray-100 dark:bg-[#1A1A1D] rounded-xl p-1 inline-flex mb-2 border border-gray-200/70 dark:border-white/[0.08]">
               <button
                 onClick={() => setFilterMode('month')}
-                className={filterMode === 'month' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs rounded-lg px-3 py-1 text-xs font-semibold' : 'px-3 py-1 text-xs font-medium text-gray-500 dark:text-gray-400'}
+                className={filterMode === 'month' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs rounded-lg px-3 py-1 text-xs font-semibold' : 'px-3 py-1 text-xs font-medium text-gray-500 dark:text-gray-400'}
               >
                 Month
               </button>
               <button
                 onClick={() => setFilterMode('range')}
-                className={filterMode === 'range' ? 'bg-white dark:bg-[#12151E] text-gray-900 dark:text-white shadow-xs rounded-lg px-3 py-1 text-xs font-semibold' : 'px-3 py-1 text-xs font-medium text-gray-500 dark:text-gray-400'}
+                className={filterMode === 'range' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs rounded-lg px-3 py-1 text-xs font-semibold' : 'px-3 py-1 text-xs font-medium text-gray-500 dark:text-gray-400'}
               >
                 Date Range
               </button>

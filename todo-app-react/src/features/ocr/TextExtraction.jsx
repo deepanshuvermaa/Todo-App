@@ -153,7 +153,7 @@ const TextExtraction = () => {
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
             disabled={isProcessing}
-            className="px-3 py-1.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#12151E] text-gray-800 dark:text-gray-200"
+            className="px-3 py-1.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#121215] text-gray-800 dark:text-gray-200"
           >
             {Object.entries(languages).map(([code, name]) => (
               <option key={code} value={code}>
@@ -180,7 +180,7 @@ const TextExtraction = () => {
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isProcessing}
-                className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border border-dashed border-gray-300 dark:border-white/15 hover:border-indigo-500 bg-gray-50/70 dark:bg-[#181C27] transition disabled:opacity-50"
+                className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border border-dashed border-gray-300 dark:border-white/15 hover:border-indigo-500 bg-gray-50/70 dark:bg-[#1A1A1D] transition disabled:opacity-50"
               >
                 <Upload size={20} className="text-indigo-600 dark:text-indigo-400" />
                 <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">Upload Image</span>
@@ -190,7 +190,7 @@ const TextExtraction = () => {
               <button
                 onClick={() => cameraInputRef.current?.click()}
                 disabled={isProcessing}
-                className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border border-dashed border-gray-300 dark:border-white/15 hover:border-indigo-500 bg-gray-50/70 dark:bg-[#181C27] transition disabled:opacity-50"
+                className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border border-dashed border-gray-300 dark:border-white/15 hover:border-indigo-500 bg-gray-50/70 dark:bg-[#1A1A1D] transition disabled:opacity-50"
               >
                 <Camera size={20} className="text-emerald-600 dark:text-emerald-400" />
                 <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">Click Photo</span>
@@ -330,7 +330,7 @@ const TextExtraction = () => {
                       setSelectedImage(item.image);
                       setConfidence(item.confidence);
                     }}
-                    className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 dark:bg-[#181C27] border border-gray-200/70 dark:border-white/[0.06] hover:border-indigo-400 cursor-pointer transition"
+                    className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/70 dark:border-white/[0.06] hover:border-indigo-400 cursor-pointer transition"
                   >
                     <img src={item.image} alt="" className="w-12 h-12 object-cover rounded-lg shrink-0" />
                     <div className="flex-1 min-w-0">

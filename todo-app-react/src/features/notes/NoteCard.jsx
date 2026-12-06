@@ -82,12 +82,12 @@ const NoteCard = ({ note, viewMode, onEdit, onDelete }) => {
     <motion.div
       whileHover={{ y: -2 }}
       onClick={onEdit}
-      className="bg-white dark:bg-[#12151E] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-3 hover:border-gray-300 dark:hover:border-white/[0.16] transition cursor-pointer flex flex-col shadow-xs group"
+      className="bg-white dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-3 hover:border-gray-300 dark:hover:border-white/[0.16] transition cursor-pointer flex flex-col shadow-xs group"
     >
       {/* Miniature Document Sheet Preview */}
-      <div className="bg-[#FAFAF7] dark:bg-[#171B26] border border-gray-200/70 dark:border-white/[0.06] rounded-xl p-3.5 h-44 overflow-hidden flex flex-col">
+      <div className="bg-[#FAFAF7] dark:bg-[#18181B] border border-gray-200/70 dark:border-white/[0.06] rounded-xl p-3.5 h-44 overflow-hidden flex flex-col">
         {firstImage ? (
-          <div className="h-20 -mx-1 -mt-1 mb-2.5 rounded-lg overflow-hidden bg-gray-100 dark:bg-[#10131C]">
+          <div className="h-20 -mx-1 -mt-1 mb-2.5 rounded-lg overflow-hidden bg-gray-100 dark:bg-[#0E0E10]">
             <img src={firstImage} alt="" className="w-full h-full object-cover" />
           </div>
         ) : (

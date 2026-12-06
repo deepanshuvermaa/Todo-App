@@ -152,7 +152,7 @@ const LinkManager = () => {
               <select
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
-                className="px-3.5 py-2.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#181C27] text-gray-800 dark:text-gray-200 sm:w-40"
+                className="px-3.5 py-2.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#1A1A1D] text-gray-800 dark:text-gray-200 sm:w-40"
               >
                 <option value="">Category</option>
                 {categories.slice(1).map((cat) => (
@@ -183,14 +183,14 @@ const LinkManager = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search saved links..."
-                className="w-full pl-9 pr-3.5 py-2 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#181C27] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                className="w-full pl-9 pr-3.5 py-2 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#1A1A1D] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
               />
             </div>
 
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3.5 py-2 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#181C27] text-gray-800 dark:text-gray-200"
+              className="px-3.5 py-2 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#1A1A1D] text-gray-800 dark:text-gray-200"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -233,7 +233,7 @@ const LinkManager = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => visitLink(link.id, href)}
-                          className="sm:w-52 h-40 sm:h-auto shrink-0 bg-gray-100 dark:bg-[#181C27] overflow-hidden block"
+                          className="sm:w-52 h-40 sm:h-auto shrink-0 bg-gray-100 dark:bg-[#1A1A1D] overflow-hidden block"
                         >
                           <img
                             src={link.image}

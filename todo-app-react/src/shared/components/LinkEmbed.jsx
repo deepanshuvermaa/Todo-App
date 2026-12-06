@@ -87,7 +87,7 @@ const LinkEmbed = ({ onLinkEmbed, className = '' }) => {
               if (errorMsg) setErrorMsg('');
             }}
             placeholder="Paste URL (e.g. linear.app)"
-            className="w-52 px-2.5 py-1.5 text-xs border border-gray-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#181C27] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+            className="w-52 px-2.5 py-1.5 text-xs border border-gray-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#1A1A1D] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
             disabled={isProcessing}
             autoFocus
           />
@@ -121,7 +121,7 @@ export const LinkPreview = ({ linkData, onRemove, className = '' }) => {
 
   return (
     <div
-      className={`group relative bg-gray-50 dark:bg-[#181C27] border border-gray-200/80 dark:border-white/[0.08] rounded-xl overflow-hidden hover:border-indigo-400 transition ${className}`}
+      className={`group relative bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/80 dark:border-white/[0.08] rounded-xl overflow-hidden hover:border-indigo-400 transition ${className}`}
     >
       <a
         href={href}
@@ -139,7 +139,7 @@ export const LinkPreview = ({ linkData, onRemove, className = '' }) => {
             }}
           />
         ) : (
-          <div className="w-12 h-12 bg-white dark:bg-[#12151E] border border-gray-200 dark:border-white/[0.08] rounded-lg flex items-center justify-center flex-shrink-0 self-center">
+          <div className="w-12 h-12 bg-white dark:bg-[#121215] border border-gray-200 dark:border-white/[0.08] rounded-lg flex items-center justify-center flex-shrink-0 self-center">
             {linkData.favicon && linkData.favicon.startsWith('http') ? (
               <img src={linkData.favicon} alt="" className="w-5 h-5 rounded" />
             ) : (

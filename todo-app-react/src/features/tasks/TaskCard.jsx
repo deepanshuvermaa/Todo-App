@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { haptics } from '@/utils/haptics';
+import { getLocalDateStr, addLocalDaysStr } from '@/utils/dateUtils';
 import {
   Clock, MapPin, Timer, Folder, RotateCcw,
   Pencil, Trash2, Check, AlertCircle, Calendar, FileText
@@ -37,7 +38,7 @@ const TaskCard = ({
     onToggle();
   };
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateStr();
   const isOverdue = !task.completed && task.date && task.date < todayStr;
 
   const recurrenceLabel = () => {
@@ -50,9 +51,7 @@ const TaskCard = ({
 
   const handleRescheduleTomorrow = (e) => {
     e.stopPropagation();
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    onUpdate({ date: d.toISOString().split('T')[0], isOverdue: false });
+    onUpdate({ date: addLocalDaysStr(1), isOverdue: false });
   };
 
   return (
@@ -73,7 +72,7 @@ const TaskCard = ({
       {showDeleteConfirm && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute inset-0 z-20 flex items-center justify-between px-4 bg-white/95 dark:bg-[#12151E]/95 backdrop-blur-xs"
+          className="absolute inset-0 z-20 flex items-center justify-between px-4 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-xs"
         >
           <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
             Move "{task.text}" to trash?
@@ -141,7 +140,7 @@ const TaskCard = ({
                   setEditText(task.text);
                 }
               }}
-              className="w-full px-2.5 py-1 text-[15px] bg-white dark:bg-[#181C27] border border-indigo-500 rounded-lg text-gray-900 dark:text-white focus:outline-none"
+              className="w-full px-2.5 py-1 text-[15px] bg-white dark:bg-[#1A1A1D] border border-indigo-500 rounded-lg text-gray-900 dark:text-white focus:outline-none"
               autoFocus
               aria-label="Edit task"
             />

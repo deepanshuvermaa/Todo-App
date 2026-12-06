@@ -1,3 +1,5 @@
+import colors from 'tailwindcss/colors'
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -8,6 +10,9 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Use true neutral Zinc instead of blue-tinted default Gray/Slate for Linear-style dark mode
+        gray: colors.zinc,
+        slate: colors.zinc,
         primary: {
           50: '#eff6ff',
           100: '#dbeafe',
