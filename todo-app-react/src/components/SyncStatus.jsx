@@ -11,17 +11,17 @@ const SyncStatus = () => {
     <div className="relative w-full">
       <button
         onClick={() => setShowMenu(!showMenu)}
-        className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-gray-100/80 dark:bg-[#1A1A1D] hover:bg-gray-200/70 dark:hover:bg-[#222226] border border-gray-200/70 dark:border-white/10 transition text-left"
+        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-[#141418] hover:bg-white dark:hover:bg-[#1A1A20] border border-zinc-200/80 dark:border-white/[0.08] transition text-left"
       >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="relative flex h-2.5 w-2.5 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="relative flex h-2 w-2 shrink-0">
             {syncStatus === 'syncing' && (
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EA580C] opacity-75" />
             )}
             <span
-              className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+              className={`relative inline-flex rounded-full h-2 w-2 ${
                 syncStatus === 'syncing'
-                  ? 'bg-indigo-500'
+                  ? 'bg-[#EA580C]'
                   : syncStatus === 'failed'
                   ? 'bg-rose-500'
                   : syncStatus === 'offline'
@@ -30,45 +30,35 @@ const SyncStatus = () => {
               }`}
             />
           </span>
-          <span className="text-[13px] font-medium text-gray-700 dark:text-gray-200 truncate">
-            {syncStatus === 'syncing' ? 'Syncing...' : syncStatus === 'offline' ? 'Offline Mode' : 'Edge Synced'}
+          <span className="text-[12px] font-medium text-zinc-700 dark:text-zinc-200 truncate">
+            {syncStatus === 'syncing' ? 'Syncing...' : syncStatus === 'offline' ? 'Offline' : 'Synced'}
           </span>
         </div>
-        <span className="text-[11px] text-gray-400 dark:text-gray-500 font-mono">D1</span>
+        <span className="text-[10.5px] font-mono text-zinc-400 dark:text-zinc-500 truncate max-w-[90px]">
+          {lastSyncTime ? new Date(lastSyncTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Live'}
+        </span>
       </button>
 
       {showMenu && (
-        <div className="absolute bottom-full left-0 mb-2 w-full bg-white dark:bg-[#1A1A1D] rounded-xl shadow-xl z-50 border border-gray-200 dark:border-white/10 p-3.5">
-          <div className="mb-2.5 pb-2.5 border-b border-gray-100 dark:border-white/10">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Account</p>
-            <p className="text-xs font-mono font-medium text-gray-900 dark:text-gray-100 truncate mt-0.5">{userEmail}</p>
+        <div className="absolute bottom-full left-0 mb-2 w-full bg-white dark:bg-[#141418] rounded-xl shadow-xl z-50 border border-zinc-200 dark:border-white/[0.1] p-3.5 space-y-2.5">
+          <div>
+            <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Signed in as</p>
+            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate mt-0.5">{userEmail}</p>
           </div>
 
-          <div className="mb-3 space-y-1">
-            <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
-              <span>Status</span>
-              <span className="font-semibold capitalize text-gray-900 dark:text-gray-100">{syncStatus}</span>
-            </div>
-            {lastSyncTime && (
-              <div className="text-[11px] text-gray-400">
-                Last synced: {new Date(lastSyncTime).toLocaleTimeString()}
-              </div>
-            )}
-          </div>
-
-          <div className="flex gap-2">
+          <div className="flex gap-2 pt-1">
             <button
               onClick={() => {
                 syncToCloud();
                 setShowMenu(false);
               }}
-              className="flex-1 py-1.5 px-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition"
+              className="btn-primary flex-1 py-1.5 text-xs"
             >
-              Sync Now
+              Refresh
             </button>
             <button
               onClick={() => setShowMenu(false)}
-              className="py-1.5 px-2.5 text-xs font-medium text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 transition"
+              className="btn-secondary py-1.5 px-2.5 text-xs"
             >
               Close
             </button>

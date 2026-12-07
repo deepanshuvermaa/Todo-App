@@ -9,7 +9,6 @@ export const GOOGLE_CONNECTORS = [
     id: 'calendar',
     name: 'Google Calendar',
     scope: 'https://www.googleapis.com/auth/calendar.readonly',
-    tier: 'Free · Standard OAuth',
     target: 'Schedule Timeline & Month Grid',
     description: 'Sync upcoming meetings and events directly onto your daily time-blocking grid.'
   },
@@ -17,7 +16,6 @@ export const GOOGLE_CONNECTORS = [
     id: 'tasks',
     name: 'Google Tasks',
     scope: 'https://www.googleapis.com/auth/tasks.readonly',
-    tier: 'Free · Standard OAuth',
     target: 'Tasks & Focus Queue',
     description: 'Import open to-dos and due dates from Google Tasks lists straight into LIFE.'
   },
@@ -25,7 +23,6 @@ export const GOOGLE_CONNECTORS = [
     id: 'contacts',
     name: 'Google Contacts',
     scope: 'https://www.googleapis.com/auth/contacts.readonly',
-    tier: 'Free · Standard OAuth',
     target: 'Call Reminders',
     description: 'Pull contact names and phone numbers for instant call reminders.'
   },
@@ -33,7 +30,6 @@ export const GOOGLE_CONNECTORS = [
     id: 'drive',
     name: 'Google Drive Vault',
     scope: 'https://www.googleapis.com/auth/drive.file',
-    tier: 'Free · Non-Sensitive',
     target: 'Workspace Backup',
     description: 'Save workspace JSON & Markdown backups to your own Google Drive.'
   },
@@ -41,7 +37,6 @@ export const GOOGLE_CONNECTORS = [
     id: 'youtube',
     name: 'YouTube Liked / Watchlist',
     scope: 'https://www.googleapis.com/auth/youtube.readonly',
-    tier: 'Free · Standard OAuth',
     target: 'Link Manager & Watchlist',
     description: 'Bring liked and bookmarked videos into Link Manager automatically.'
   },
@@ -49,9 +44,8 @@ export const GOOGLE_CONNECTORS = [
     id: 'gmail',
     name: 'Gmail Action Triage',
     scope: 'https://www.googleapis.com/auth/gmail.readonly',
-    tier: 'Restricted Scope (Free in Testing Mode)',
     target: 'Starred Emails -> Tasks',
-    description: 'Convert starred emails into actionable tasks (supports up to 100 Google Cloud Test Users for free).'
+    description: 'Convert starred emails into actionable tasks automatically.'
   }
 ];
 

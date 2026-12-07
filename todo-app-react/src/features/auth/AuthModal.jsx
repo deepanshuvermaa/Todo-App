@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Eye, EyeOff, ArrowLeft, Settings2, Check } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { cloudflareSyncService as syncService } from '../../services/CloudflareSyncService';
 import BrandMark from '@/components/BrandMark';
-
-const CLIENT_ID_STORAGE_KEY = 'life_google_client_id';
 
 export default function AuthModal({ onSuccess, onClose }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
@@ -19,18 +17,12 @@ export default function AuthModal({ onSuccess, onClose }) {
   const [googleClientId, setGoogleClientId] = useState(() => {
     const envId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
     if (envId && !envId.includes('your_google')) return envId;
-    try {
-      return localStorage.getItem(CLIENT_ID_STORAGE_KEY) || '';
-    } catch {
-      return '';
-    }
+    return '';
   });
-  const [showClientConfig, setShowClientConfig] = useState(false);
-  const [clientIdDraft, setClientIdDraft] = useState(googleClientId);
   const [gsiReady, setGsiReady] = useState(false);
   const googleBtnRef = useRef(null);
 
-  // Also check Cloudflare Pages runtime env (/api/auth/google)
+  // Check runtime Google OAuth configuration silently
   useEffect(() => {
     let mounted = true;
     fetch('/api/auth/google')
@@ -38,7 +30,6 @@ export default function AuthModal({ onSuccess, onClose }) {
       .then((data) => {
         if (mounted && data?.clientId && !googleClientId) {
           setGoogleClientId(data.clientId);
-          setClientIdDraft(data.clientId);
         }
       })
       .catch(() => {});
@@ -111,22 +102,6 @@ export default function AuthModal({ onSuccess, onClose }) {
     script.onload = initGsi;
     document.head.appendChild(script);
   }, [googleClientId, mode, onSuccess]);
-
-  const handleSaveClientId = (e) => {
-    e.preventDefault();
-    const trimmed = clientIdDraft.trim();
-    if (!trimmed) {
-      setError('Paste a valid Google OAuth Client ID (ending in .apps.googleusercontent.com)');
-      return;
-    }
-    try {
-      localStorage.setItem(CLIENT_ID_STORAGE_KEY, trimmed);
-    } catch {}
-    setGoogleClientId(trimmed);
-    setShowClientConfig(false);
-    setError('');
-    setSuccess('Google Client ID saved. Choose your Google account below.');
-  };
 
   const handleSignUp = async (e) => {
     e.preventDefault();
@@ -206,11 +181,11 @@ export default function AuthModal({ onSuccess, onClose }) {
             {mode === 'login' ? 'Welcome back to LIFE' : 'Begin your LIFE OS'}
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            Personal operating system · Edge synced via Cloudflare D1
+            Personal operating system
           </p>
         </div>
 
-        {/* Google Auth Button / Setup */}
+        {/* Google Auth Button */}
         <div className="space-y-2.5 mb-5">
           {googleClientId ? (
             <div className="space-y-2">
@@ -222,27 +197,17 @@ export default function AuthModal({ onSuccess, onClose }) {
                 <button
                   type="button"
                   disabled
-                  className="w-full py-2.5 px-4 rounded-full border border-gray-200 dark:border-white/[0.12] bg-white dark:bg-[#1A1A1D] text-sm font-semibold text-gray-700 dark:text-gray-200 flex items-center justify-center gap-2.5 opacity-80"
+                  className="w-full py-2.5 px-4 rounded-full border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#1A1A1D] text-sm font-semibold text-zinc-700 dark:text-zinc-200 flex items-center justify-center gap-2.5 opacity-80"
                 >
                   <span>Loading Google Sign-In...</span>
                 </button>
               )}
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => setShowClientConfig(!showClientConfig)}
-                  className="text-[11px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 inline-flex items-center gap-1"
-                >
-                  <Settings2 className="w-3 h-3" />
-                  <span>Change Google Client ID</span>
-                </button>
-              </div>
             </div>
           ) : (
             <button
               type="button"
-              onClick={() => setShowClientConfig(!showClientConfig)}
-              className="w-full py-2.5 px-4 rounded-full border border-gray-200 dark:border-white/[0.12] bg-white dark:bg-[#1A1A1D] hover:bg-gray-50 dark:hover:bg-[#222226] text-sm font-semibold text-gray-800 dark:text-white flex items-center justify-center gap-2.5 shadow-xs transition"
+              onClick={() => setError('Google sign-in is not yet configured for this workspace. Use email below.')}
+              className="w-full py-2.5 px-4 rounded-full border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#1A1A1D] hover:bg-zinc-50 dark:hover:bg-[#222226] text-sm font-semibold text-zinc-800 dark:text-white flex items-center justify-center gap-2.5 shadow-xs transition"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -252,36 +217,6 @@ export default function AuthModal({ onSuccess, onClose }) {
               </svg>
               <span>{mode === 'signup' ? 'Sign up with Google' : 'Continue with Google'}</span>
             </button>
-          )}
-
-          {showClientConfig && (
-            <form
-              onSubmit={handleSaveClientId}
-              className="p-3.5 rounded-2xl bg-white dark:bg-[#18181B] border border-gray-200 dark:border-white/[0.1] space-y-2.5 text-xs"
-            >
-              <div className="font-semibold text-gray-800 dark:text-gray-200">
-                Google OAuth Client ID Setup
-              </div>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                Paste your Google Web Client ID (or set <code className="font-mono">GOOGLE_CLIENT_ID</code> in Cloudflare Pages env). Ensure <code className="font-mono">{window.location.origin}</code> is in Authorized JavaScript Origins.
-              </p>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={clientIdDraft}
-                  onChange={(e) => setClientIdDraft(e.target.value)}
-                  placeholder="1234567890-xxxx.apps.googleusercontent.com"
-                  className="flex-1 px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#0E0E10] border border-gray-200 dark:border-white/[0.1] text-xs font-mono text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
-                />
-                <button
-                  type="submit"
-                  className="px-3 py-2 rounded-xl bg-indigo-600 text-white font-semibold inline-flex items-center gap-1"
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  Save
-                </button>
-              </div>
-            </form>
           )}
         </div>
 
