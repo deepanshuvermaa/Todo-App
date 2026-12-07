@@ -155,7 +155,7 @@ const TaskManager = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-[#121215] p-1.5 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs">
+        <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-[#121216] p-1 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] shadow-xs">
           {viewTabs.map((tab) => {
             const Icon = tab.icon;
             const active = view === tab.id;
@@ -163,22 +163,22 @@ const TaskManager = () => {
               <button
                 key={tab.id}
                 onClick={() => setView(tab.id)}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[13px] font-semibold transition ${
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+                    ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B] shadow-xs'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100/80 dark:hover:bg-white/[0.05]'
                 }`}
               >
-                <Icon size={14} />
+                <Icon size={13} />
                 <span>{tab.label}</span>
                 {tab.count > 0 && (
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-mono ${
+                    className={`px-1.5 py-0.5 rounded-md text-[10.5px] font-mono ${
                       active
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-white/15 dark:bg-black/15'
                         : tab.id === 'overdue'
-                        ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400'
-                        : 'bg-gray-100 dark:bg-white/[0.08] text-gray-500 dark:text-gray-400'
+                        ? 'bg-orange-500/15 text-[#EA580C]'
+                        : 'bg-zinc-100 dark:bg-white/[0.08] text-zinc-500 dark:text-zinc-400'
                     }`}
                   >
                     {tab.count}

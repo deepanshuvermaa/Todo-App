@@ -1,21 +1,13 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
+import BrandMark from '@/components/BrandMark';
 
-const LogoSVG = () => {
-  const petals = [];
-  for (let i = 0; i < 8; i++) {
-    const angle = (i / 8) * Math.PI * 2;
-    const cx = 16 + 10 * Math.cos(angle);
-    const cy = 16 + 10 * Math.sin(angle);
-    petals.push(<circle key={i} cx={cx} cy={cy} r={3.5} fill="#ef4d23" />);
-  }
-  return (
-    <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8">
-      {petals}
-      <circle cx={16} cy={16} r={3.5} fill="#ef4d23" />
-    </svg>
-  );
-};
+const LogoSVG = () => (
+  <div className="flex items-center gap-2 pl-1">
+    <BrandMark size={28} />
+    <span className="font-semibold text-[13px] tracking-tight text-zinc-900">LIFE</span>
+  </div>
+);
 
 export default function LandingNavbar({ onLogin }) {
   const [mobileOpen, setMobileOpen] = useState(false);

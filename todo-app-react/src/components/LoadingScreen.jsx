@@ -1,37 +1,25 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import BrandMark from '@/components/BrandMark';
 
 const LoadingScreen = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-      <div className="text-center">
+    <div className="min-h-screen flex items-center justify-center bg-[#F5F4F0] dark:bg-[#09090B]">
+      <div className="flex flex-col items-center gap-4 text-center">
         <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-          className="inline-block"
+          animate={{ scale: [0.96, 1.03, 0.96], opacity: [0.85, 1, 0.85] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <svg className="w-16 h-16 text-blue-500" fill="none" viewBox="0 0 24 24">
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            />
-          </svg>
+          <BrandMark size={52} />
         </motion.div>
-        <h2 className="mt-4 text-xl font-semibold text-gray-700 dark:text-gray-300">
-          Loading your tasks...
-        </h2>
-        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-          Preparing your offline-first experience
-        </p>
+        <div className="space-y-1">
+          <p className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            LIFE Workspace
+          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
+            Initializing local vault...
+          </p>
+        </div>
       </div>
     </div>
   );

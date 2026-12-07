@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, ArrowUpRight, Bell } from 'lucide-react';
 import { subscribeLiveNotifications } from '@/services/notificationService';
+import BrandMark from '@/components/BrandMark';
 
 const BADGE_CLASSES = {
   emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
@@ -26,10 +27,8 @@ export function LivePushCard({ item, onDismiss, onAction }) {
       {/* Top Meta Header (Binance / Blinkit Inspired) */}
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-5 h-5 rounded-md bg-indigo-600 flex items-center justify-center text-white text-[10px] font-bold shrink-0">
-            L
-          </div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 truncate">
+          <BrandMark size={20} />
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
             {item.appLabel} · {item.category}
           </span>
         </div>

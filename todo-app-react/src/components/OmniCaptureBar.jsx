@@ -162,14 +162,14 @@ const OmniCaptureBar = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#121215] border border-gray-200/90 dark:border-white/[0.12] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div className="life-panel p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-          <Sparkles size={14} />
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
+          <Sparkles size={13} className="text-[#EA580C]" />
           <span>Universal Voice & Smart Router</span>
         </div>
-        <span className="text-[11px] text-gray-500 dark:text-gray-300">
-          Auto-sorts tasks, paired reminders, expenses, meals, habits & notes
+        <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+          tasks · reminders · expenses · meals · notes
         </span>
       </div>
 
@@ -179,23 +179,23 @@ const OmniCaptureBar = () => {
           e.preventDefault();
           runCapture();
         }}
-        className={`flex items-center gap-2 rounded-xl border px-3 py-2 transition ${
+        className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 transition ${
           listening
-            ? 'border-rose-500 bg-rose-50/40 dark:bg-rose-500/10 ring-2 ring-rose-500/20'
-            : 'border-gray-200 dark:border-white/[0.12] bg-gray-50/70 dark:bg-[#1A1A1D] focus-within:border-indigo-500'
+            ? 'border-[#EA580C] bg-orange-50/40 dark:bg-orange-500/10 ring-2 ring-orange-500/20'
+            : 'border-zinc-200/90 dark:border-white/[0.1] bg-[#FAF9F5] dark:bg-[#16161B] focus-within:border-zinc-400 dark:focus-within:border-white/25'
         }`}
       >
         <button
           type="button"
           onClick={toggleMic}
           title={listening ? 'Stop listening' : 'Speak naturally'}
-          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition ${
+          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition ${
             listening
-              ? 'bg-rose-600 text-white animate-pulse shadow-sm'
-              : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+              ? 'bg-[#EA580C] text-white animate-pulse shadow-sm'
+              : 'bg-[#141413] hover:bg-black text-white dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B]'
           }`}
         >
-          {listening ? <MicOff size={16} /> : <Mic size={16} />}
+          {listening ? <MicOff size={15} /> : <Mic size={15} />}
         </button>
 
         <input
@@ -204,32 +204,33 @@ const OmniCaptureBar = () => {
           onChange={(e) => setInput(e.target.value)}
           placeholder={
             listening
-              ? 'Listening... speak naturally (e.g. "I need to finish report by 4pm today")'
-              : 'Speak or type: "Spent 340 on McDonald\'s" or "Finish deck by 4pm today"'
+              ? 'Listening... speak naturally (e.g. "Finish client deck by 4pm today")'
+              : 'Speak or type anything — "Spent 340 on McDonald\'s" or "Finish deck by 4pm today"'
           }
-          className="flex-1 bg-transparent text-sm sm:text-[15px] text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-400 focus:outline-none min-w-0"
+          className="flex-1 bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none min-w-0 px-1"
         />
 
         {input.trim() && (
           <button
             type="submit"
+            onMouseDown={(e) => e.preventDefault()}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold hover:opacity-90 transition shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141413] hover:bg-black text-white dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B] text-xs font-semibold transition shrink-0"
           >
             <span>{submitting ? 'Routing...' : 'Auto-Sort'}</span>
-            <CornerDownLeft size={13} />
+            <CornerDownLeft size={12} />
           </button>
         )}
       </form>
 
-      {/* Live Preview Route Chips OR Clickable Examples */}
+      {/* Live Preview Route Chips OR Subtle Prompt Chips */}
       {plannedActions.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          <span className="text-[11px] font-medium text-gray-500 dark:text-zinc-300">Will route to:</span>
+          <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Will route to:</span>
           {plannedActions.map((act, idx) => (
             <span
               key={idx}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[11px] font-semibold ${
                 BADGE_TONES[act.type] || BADGE_TONES.note
               }`}
             >
@@ -240,13 +241,13 @@ const OmniCaptureBar = () => {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-gray-500 dark:text-zinc-400 mr-1">Try:</span>
+          <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mr-1">Examples:</span>
           {EXAMPLE_PROMPTS.map((ex) => (
             <button
               key={ex}
               type="button"
               onClick={() => setInput(ex)}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-zinc-200 hover:bg-gray-200 dark:hover:bg-white/[0.12] transition truncate max-w-[260px]"
+              className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-100/90 dark:bg-white/[0.05] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/80 dark:hover:bg-white/[0.1] border border-transparent hover:border-zinc-200 dark:hover:border-white/10 transition truncate max-w-[260px]"
             >
               {ex}
             </button>

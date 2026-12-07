@@ -215,11 +215,19 @@ const HabitCard = ({
           </button>
         </div>
 
-        <h3 className="mt-3 text-lg font-semibold tracking-tight text-gray-900 dark:text-white leading-snug">
-          {habit.name}
+        <h3 className="mt-3.5 text-[22px] font-editorial tracking-tight text-zinc-900 dark:text-white leading-snug">
+          I will{' '}
+          <span className="underline decoration-[#EA580C]/60 underline-offset-4">
+            {habit.name}
+          </span>
+          ,{' '}
+          <span className="italic text-zinc-600 dark:text-zinc-300">
+            {getFrequencyText(habit.frequency).toLowerCase()}
+            {habit.reminder ? ` at ${habit.reminder}` : ''}
+          </span>
         </h3>
         {habit.description && (
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
+          <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
             {habit.description}
           </p>
         )}

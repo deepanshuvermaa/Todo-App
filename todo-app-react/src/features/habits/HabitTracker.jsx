@@ -143,15 +143,15 @@ const HabitTracker = () => {
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
+          <div className="flex bg-white dark:bg-[#121216] border border-zinc-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
             {['grid', 'list', 'calendar'].map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
-                className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold capitalize transition ${
+                className={`px-3 py-1.5 rounded-lg text-[12.5px] font-semibold capitalize transition ${
                   viewMode === mode
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+                    ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B] shadow-xs'
+                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
                 }`}
               >
                 {mode}

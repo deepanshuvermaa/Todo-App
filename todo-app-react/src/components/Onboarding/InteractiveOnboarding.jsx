@@ -17,6 +17,7 @@ import {
 import { LivePushCard } from '@/components/LivePushBanner';
 import { pushLiveNotification, requestNotificationAccess } from '@/services/notificationService';
 import AlarmSoundManager from '@/features/alarms/AlarmSoundManager';
+import BrandMark from '@/components/BrandMark';
 
 const STORAGE_KEY = 'life_onboarding_v2';
 const PREFS_KEY = 'life_user_ritual_prefs';
@@ -181,8 +182,9 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
           animate={{ scale: 1, opacity: 1 }}
           className="flex flex-col items-center gap-5"
         >
-          <div className="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-2xl">
-            <span className="text-3xl font-bold text-white tracking-tight">L</span>
+          <BrandMark size={64} className="shadow-2xl" />
+          <div className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-300">
+            LIFE OS
           </div>
           <div className="flex items-center gap-2">
             {[0, 1, 2].map((d) => (

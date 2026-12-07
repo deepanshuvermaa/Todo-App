@@ -251,8 +251,7 @@ const BucketList = () => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg
-                       bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="input-field sm:w-48"
           >
             <option value="priority">Sort by Priority</option>
             <option value="deadline">Sort by Deadline</option>
@@ -263,41 +262,32 @@ const BucketList = () => {
 
         {/* Statistics - Only show for list tab */}
         {activeTab === 'list' && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-          >
-            <p className="text-sm text-gray-500">Total Dreams</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{stats.total}</p>
-          </motion.div>
+        <div className="life-panel overflow-hidden grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80 dark:divide-white/[0.07] mb-6">
+          <div className="px-4 py-3.5 space-y-1">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Total Dreams</p>
+            <p className="text-2xl font-semibold font-mono text-zinc-900 dark:text-white">{stats.total}</p>
+          </div>
 
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-          >
-            <p className="text-sm text-gray-500">Completed</p>
-            <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
-            <p className="text-xs text-gray-500">{stats.completionRate}%</p>
-          </motion.div>
+          <div className="px-4 py-3.5 space-y-1">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Completed</p>
+            <div className="flex items-baseline gap-2">
+              <p className="text-2xl font-semibold font-mono text-emerald-600 dark:text-emerald-400">{stats.completed}</p>
+              <span className="text-xs font-mono text-zinc-400">{stats.completionRate}%</span>
+            </div>
+          </div>
 
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-          >
-            <p className="text-sm text-gray-500">In Progress</p>
-            <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
-            <p className="text-xs text-gray-500">Avg {stats.avgProgress}%</p>
-          </motion.div>
+          <div className="px-4 py-3.5 space-y-1">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">In Progress</p>
+            <div className="flex items-baseline gap-2">
+              <p className="text-2xl font-semibold font-mono text-zinc-900 dark:text-white">{stats.inProgress}</p>
+              <span className="text-xs font-mono text-zinc-400">Avg {stats.avgProgress}%</span>
+            </div>
+          </div>
 
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-          >
-            <p className="text-sm text-gray-500">Upcoming</p>
-            <p className="text-2xl font-bold text-orange-600">{stats.upcomingDeadlines}</p>
-            <p className="text-xs text-gray-500">Next 30 days</p>
-          </motion.div>
+          <div className="px-4 py-3.5 space-y-1">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Upcoming (30d)</p>
+            <p className="text-2xl font-semibold font-mono text-[#EA580C]">{stats.upcomingDeadlines}</p>
+          </div>
         </div>
         )}
       </div>

@@ -1,46 +1,52 @@
 /**
  * LIFE Design Tokens & Surface System
- * Things 3 clarity + Linear precision + Sunsama calm workspace
+ * Craft Studio Warm Paper (Light) + Linear Carbon Precision (Dark)
  */
 
 :root {
-  --life-font: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --life-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --life-serif: "Instrument Serif", Georgia, serif;
+  --life-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Studio Paper (Light Mode) */
-  --life-canvas: #F6F7F9;
+  /* Craft Studio Warm Paper (Light Mode) */
+  --life-canvas: #F5F4F0;
+  --life-chrome: #FAF9F5;
   --life-surface-1: #FFFFFF;
-  --life-surface-2: #F0F2F5;
-  --life-surface-hover: #E8EBEF;
-  --life-border: rgba(15, 23, 42, 0.08);
-  --life-border-strong: rgba(15, 23, 42, 0.14);
-  --life-border-focus: rgba(94, 106, 210, 0.55);
-  --life-text-primary: #111827;
-  --life-text-secondary: #4B5563;
-  --life-text-muted: #6B7280;
-  --life-accent: #4F46E5;
-  --life-accent-subtle: rgba(79, 70, 229, 0.08);
+  --life-surface-2: #EFECE6;
+  --life-surface-hover: #E7E4DC;
+  --life-border: rgba(24, 24, 27, 0.08);
+  --life-border-strong: rgba(24, 24, 27, 0.14);
+  --life-border-focus: rgba(24, 24, 27, 0.45);
+  --life-text-primary: #141413;
+  --life-text-secondary: #52524E;
+  --life-text-muted: #787770;
+  --life-accent: #141413;
+  --life-signal: #EA580C;
+  --life-accent-subtle: rgba(20, 20, 19, 0.06);
   --life-success: #10B981;
-  --life-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --life-shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --life-shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04);
+  --life-shadow-md: 0 6px 20px rgba(20, 20, 19, 0.06);
 }
 
 .dark {
-  /* Pure Neutral Obsidian (Linear Dark Mode — zero blue cast) */
-  --life-canvas: #08080A;
-  --life-surface-1: #111113;
-  --life-surface-2: #18181B;
-  --life-surface-hover: #222226;
-  --life-border: rgba(255, 255, 255, 0.1);
-  --life-border-strong: rgba(255, 255, 255, 0.18);
-  --life-border-focus: rgba(129, 140, 248, 0.65);
-  --life-text-primary: #F8FAFC;
+  /* Linear Pure Carbon (Zero Blue Cast) */
+  --life-canvas: #09090B;
+  --life-chrome: #09090B;
+  --life-surface-1: #121216;
+  --life-surface-2: #18181D;
+  --life-surface-hover: #212128;
+  --life-border: rgba(255, 255, 255, 0.08);
+  --life-border-strong: rgba(255, 255, 255, 0.15);
+  --life-border-focus: rgba(255, 255, 255, 0.35);
+  --life-text-primary: #FAFAFA;
   --life-text-secondary: #D4D4D8;
-  --life-text-muted: #B4B4BC;
-  --life-accent: #6366F1;
-  --life-accent-subtle: rgba(99, 102, 241, 0.14);
+  --life-text-muted: #A1A1AA;
+  --life-accent: #FAFAFA;
+  --life-signal: #EA580C;
+  --life-accent-subtle: rgba(255, 255, 255, 0.07);
   --life-success: #10B981;
-  --life-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --life-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --life-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.45);
+  --life-shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
 html,
@@ -48,14 +54,23 @@ body {
   font-family: var(--life-font);
   background-color: var(--life-canvas);
   color: var(--life-text-primary);
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.5;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Crisp Hairline Cards */
+.font-editorial {
+  font-family: var(--life-serif);
+}
+
+.font-mono {
+  font-family: var(--life-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile Architectural Surfaces */
 .life-panel {
   background-color: var(--life-surface-1);
   border: 1px solid var(--life-border);
@@ -80,14 +95,14 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(113, 113, 122, 0.28);
   border-radius: 9999px;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: rgba(161, 161, 170, 0.22);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.55);
+  background: rgba(113, 113, 122, 0.5);
 }

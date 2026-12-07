@@ -133,18 +133,21 @@ const Dashboard = () => {
   return (
     <div className="max-w-[1440px] mx-auto space-y-6">
       {/* Top Editorial Banner */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white capitalize">
-            {greeting}, {userName}
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+            {greeting},{' '}
+            <span className="font-editorial italic font-normal text-zinc-700 dark:text-zinc-200 capitalize">
+              {userName}
+            </span>
           </h1>
-          <p className="mt-1 text-[15px] text-gray-500 dark:text-gray-400">
-            {formattedDate} &nbsp;·&nbsp;{' '}
-            <span className="font-medium text-gray-700 dark:text-gray-200">
+          <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+            <span className="font-mono text-xs">{formattedDate}</span> &nbsp;·&nbsp;{' '}
+            <span className="font-medium text-zinc-800 dark:text-zinc-200">
               {data.pendingToday.length} tasks remaining
             </span>
             {data.overdueTasks.length > 0 && (
-              <span className="text-rose-600 dark:text-rose-400 font-medium">
+              <span className="text-[#EA580C] font-medium">
                 {' '}· {data.overdueTasks.length} overdue
               </span>
             )}
@@ -152,29 +155,29 @@ const Dashboard = () => {
         </div>
 
         {/* Quiet Quote & Ritual Shortcut */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {currentQuote && (
-            <div className="flex items-center gap-3 bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl px-4 py-2.5 max-w-md shadow-xs">
+            <div className="flex items-center gap-3 life-panel px-3.5 py-2 max-w-md">
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] italic text-gray-700 dark:text-gray-200 truncate">
+                <p className="text-xs italic text-zinc-700 dark:text-zinc-200 truncate">
                   “{currentQuote.text}”
                 </p>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">— {currentQuote.author}</p>
+                <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-0.5">— {currentQuote.author}</p>
               </div>
               <div className="flex items-center gap-0.5 shrink-0">
                 <button
                   onClick={() => setQuoteIndex((prev) => (prev - 1 + quotesToUse.length) % quotesToUse.length)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
+                  className="p-1 rounded-md text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 transition"
                   aria-label="Previous quote"
                 >
-                  <ChevronLeft size={15} />
+                  <ChevronLeft size={14} />
                 </button>
                 <button
                   onClick={() => setQuoteIndex((prev) => (prev + 1) % quotesToUse.length)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
+                  className="p-1 rounded-md text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 transition"
                   aria-label="Next quote"
                 >
-                  <ChevronRight size={15} />
+                  <ChevronRight size={14} />
                 </button>
               </div>
             </div>
@@ -182,9 +185,9 @@ const Dashboard = () => {
 
           <button
             onClick={() => navigate('/sunday-ritual')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] text-sm font-semibold text-gray-700 dark:text-gray-200 hover:border-indigo-400 transition shadow-xs"
+            className="btn-secondary inline-flex items-center gap-2"
           >
-            <Sun size={16} className="text-amber-500" />
+            <Sun size={14} className="text-[#EA580C]" />
             <span>Weekly Ritual</span>
           </button>
         </div>

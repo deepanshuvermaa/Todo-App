@@ -111,15 +111,15 @@ const GlobalVoiceButton = () => {
       <button
         data-tour="global-voice"
         onClick={toggleListening}
-        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+        className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all ${
           isListening
-            ? 'bg-rose-600 text-white animate-pulse shadow-sm'
-            : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs'
+            ? 'bg-orange-600 border-orange-500 text-white animate-pulse shadow-sm'
+            : 'bg-white dark:bg-[#131317] border-zinc-200/90 dark:border-white/[0.09] text-zinc-700 dark:text-zinc-200 hover:border-zinc-300 dark:hover:border-white/[0.2]'
         }`}
-        title={isListening ? 'Listening... Click to confirm' : 'Quick Voice Capture'}
+        title={isListening ? 'Listening... Click to confirm' : 'Voice Capture'}
         aria-label={isListening ? 'Stop listening' : 'Start voice command'}
       >
-        {isListening ? <Square size={15} className="fill-white" /> : <Mic size={16} />}
+        {isListening ? <Square size={13} className="fill-white" /> : <Mic size={14} />}
       </button>
 
       {/* Ambient Voice Capture Overlay Sheet (Image 1 Reference Pattern) */}

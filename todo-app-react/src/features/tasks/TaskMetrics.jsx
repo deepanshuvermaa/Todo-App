@@ -1,59 +1,35 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 const TaskMetrics = ({ metrics }) => {
-  const getProgressColor = (rate) => {
-    if (rate >= 80) return 'bg-green-500';
-    if (rate >= 60) return 'bg-yellow-500';
-    if (rate >= 40) return 'bg-orange-500';
-    return 'bg-red-500';
-  };
-
   return (
-    <div className="task-metrics grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="metric-card bg-white p-4 rounded-lg border border-gray-200"
-      >
-        <div className="text-2xl font-bold text-gray-800">{metrics.total}</div>
-        <div className="text-sm text-gray-500">Total Tasks</div>
-      </motion.div>
+    <div className="life-panel overflow-hidden grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80 dark:divide-white/[0.07] mb-4">
+      <div className="px-4 py-3 space-y-1">
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Total Tasks</div>
+        <div className="text-2xl font-semibold font-mono text-zinc-900 dark:text-white">{metrics.total}</div>
+      </div>
 
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="metric-card bg-white p-4 rounded-lg border border-gray-200"
-      >
-        <div className="text-2xl font-bold text-green-600">{metrics.completed}</div>
-        <div className="text-sm text-gray-500">Completed</div>
-      </motion.div>
+      <div className="px-4 py-3 space-y-1">
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Completed</div>
+        <div className="text-2xl font-semibold font-mono text-emerald-600 dark:text-emerald-400">{metrics.completed}</div>
+      </div>
 
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="metric-card bg-white p-4 rounded-lg border border-gray-200"
-      >
-        <div className="text-2xl font-bold text-yellow-600">{metrics.pending}</div>
-        <div className="text-sm text-gray-500">Pending</div>
-      </motion.div>
+      <div className="px-4 py-3 space-y-1">
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Pending</div>
+        <div className="text-2xl font-semibold font-mono text-[#EA580C]">{metrics.pending}</div>
+      </div>
 
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="metric-card bg-white p-4 rounded-lg border border-gray-200"
-      >
-        <div className="flex items-center gap-2">
-          <div className="text-2xl font-bold text-blue-600">
-            {metrics.completionRate}%
-          </div>
+      <div className="px-4 py-3 space-y-1.5">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Completion</span>
+          <span className="text-sm font-semibold font-mono text-zinc-900 dark:text-white">{metrics.completionRate}%</span>
         </div>
-        <div className="text-sm text-gray-500">Completion Rate</div>
-        <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${metrics.completionRate}%` }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className={`h-full ${getProgressColor(metrics.completionRate)}`}
+        <div className="h-1.5 bg-zinc-100 dark:bg-white/[0.07] rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#EA580C] rounded-full transition-all duration-300"
+            style={{ width: `${metrics.completionRate}%` }}
           />
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

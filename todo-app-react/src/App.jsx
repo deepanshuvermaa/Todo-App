@@ -187,7 +187,7 @@ function AppContent() {
 
   return (
     <ErrorBoundary>
-      <div className="app min-h-screen bg-[#F6F7F9] dark:bg-[#08080A] text-gray-900 dark:text-gray-100">
+      <div className="app min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100">
         {isLoading && <LoadingScreen />}
         <LivePushBanner />
         <InteractiveOnboarding
@@ -216,65 +216,65 @@ function AppContent() {
           />
 
           <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-            {/* Clean Command Top Bar */}
-            <header className="h-14 shrink-0 bg-white/90 dark:bg-[#0E0E10]/90 backdrop-blur-md border-b border-gray-200/80 dark:border-white/[0.08] px-4 md:px-6 flex items-center justify-between gap-4">
+            {/* Calm 48px Architectural Top Command Bar */}
+            <header className="h-12 shrink-0 bg-[#FAF9F5]/90 dark:bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-200/80 dark:border-white/[0.07] px-4 md:px-6 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   onClick={() => setSidebarOpen(true)}
-                  className="md:hidden p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                  className="md:hidden p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-white/[0.06]"
                   aria-label="Open sidebar"
                 >
-                  <Menu size={20} />
+                  <Menu size={18} />
                 </button>
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <h2 className="text-[15px] font-semibold text-gray-900 dark:text-white truncate">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h2 className="text-[13.5px] font-semibold text-zinc-900 dark:text-white truncate">
                     {pageTitle}
                   </h2>
-                  <span className="hidden sm:inline-block text-gray-300 dark:text-gray-700">/</span>
-                  <span className="hidden sm:inline-block text-sm text-gray-500 dark:text-gray-400">
+                  <span className="hidden sm:inline-block text-zinc-300 dark:text-zinc-700">/</span>
+                  <span className="hidden sm:inline-block text-xs font-mono text-zinc-500 dark:text-zinc-400">
                     {todayLabel}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowOnboarding(true)}
-                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06] border border-gray-200/70 dark:border-white/[0.08] transition"
-                  title="Interactive Tour & Push Preview"
+                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-white/[0.06] transition"
+                  title="Guided Workspace Tour & Push Preview"
                 >
-                  <Compass size={14} />
-                  <span>Tour</span>
-                </button>
-
-                <button
-                  data-tour="new-task"
-                  onClick={() => navigate('/tasks')}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[13px] font-semibold shadow-xs transition"
-                >
-                  <Plus size={15} />
-                  <span>New Task</span>
+                  <Compass size={13} />
+                  <span>Guide</span>
                 </button>
 
                 <button
                   data-tour="global-search"
                   onClick={() => setSearchOpen(true)}
-                  className="flex items-center gap-2.5 px-3 py-1.5 bg-gray-100 dark:bg-[#1A1A1D] hover:bg-gray-200/70 dark:hover:bg-[#222226] border border-gray-200/70 dark:border-white/[0.08] rounded-xl transition-colors text-[13px] text-gray-500 dark:text-gray-400 sm:min-w-[230px]"
+                  className="flex items-center gap-2 px-2.5 py-1 bg-white dark:bg-[#131317] hover:border-zinc-300 dark:hover:border-white/[0.16] border border-zinc-200/90 dark:border-white/[0.09] rounded-lg transition-colors text-xs text-zinc-500 dark:text-zinc-400 sm:min-w-[205px]"
                   aria-label="Global search (Ctrl+K)"
                 >
-                  <Search size={15} className="shrink-0" />
-                  <span className="hidden sm:inline">Search workspace...</span>
-                  <kbd className="hidden sm:inline-block ml-auto text-[11px] font-mono bg-white dark:bg-[#0E0E10] border border-gray-200 dark:border-white/10 rounded px-1.5 py-0.5 text-gray-400">
-                    Ctrl+K
+                  <Search size={13} className="shrink-0" />
+                  <span className="hidden sm:inline">Search or jump...</span>
+                  <kbd className="hidden sm:inline-block ml-auto text-[10px] font-mono bg-zinc-100 dark:bg-[#1A1A20] border border-zinc-200/80 dark:border-white/10 rounded px-1.5 py-0.5 text-zinc-500 dark:text-zinc-400">
+                    Ctrl K
                   </kbd>
+                </button>
+
+                <button
+                  data-tour="new-task"
+                  onClick={() => navigate('/tasks')}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#141413] hover:bg-black text-white dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B] text-xs font-semibold transition"
+                >
+                  <Plus size={13} strokeWidth={2.3} />
+                  <span>New Task</span>
                 </button>
 
                 <GlobalVoiceButton />
               </div>
             </header>
 
-            {/* Full-Width Fluid Content Area */}
-            <main className="flex-1 overflow-y-auto bg-[#F6F7F9] dark:bg-[#08080A]" role="main">
+            {/* Fluid Architectural Canvas */}
+            <main className="flex-1 overflow-y-auto bg-[#F5F4F0] dark:bg-[#09090B]" role="main">
               <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
                 <Routes>
                   <Route path="/" element={<Dashboard />} />

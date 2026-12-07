@@ -283,23 +283,23 @@ const ExpenseManager = () => {
       />
 
       {/* Summary */}
-      <div className="mt-6 p-4 ultra-card">
+      <div className="mt-6 p-5 life-panel">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
-            <span className="text-gray-500">Total Expenses:</span>
-            <p className="text-xl font-bold text-ultra">₹{stats.total.toFixed(2)}</p>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Total Expenses</span>
+            <p className="text-xl font-semibold font-mono text-zinc-900 dark:text-white mt-0.5">₹{stats.total.toFixed(2)}</p>
           </div>
           <div>
-            <span className="text-gray-500">Count:</span>
-            <p className="text-xl font-bold">{stats.count}</p>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Count</span>
+            <p className="text-xl font-semibold font-mono text-zinc-900 dark:text-white mt-0.5">{stats.count}</p>
           </div>
           <div>
-            <span className="text-gray-500">Daily Average:</span>
-            <p className="text-xl font-bold text-ultra">₹{stats.dailyAverage.toFixed(2)}</p>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Daily Average</span>
+            <p className="text-xl font-semibold font-mono text-zinc-900 dark:text-white mt-0.5">₹{stats.dailyAverage.toFixed(2)}</p>
           </div>
           <div>
-            <span className="text-gray-500">Largest:</span>
-            <p className="text-xl font-bold text-ultra">₹{stats.largestExpense.toFixed(2)}</p>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Largest</span>
+            <p className="text-xl font-semibold font-mono text-zinc-900 dark:text-white mt-0.5">₹{stats.largestExpense.toFixed(2)}</p>
           </div>
         </div>
       </div>

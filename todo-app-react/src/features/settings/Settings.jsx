@@ -396,16 +396,13 @@ const Settings = () => {
       )}
 
       <div className="space-y-6">
-        {settingsSections.map((section, sectionIndex) => (
-          <motion.div
+        {settingsSections.map((section) => (
+          <div
             key={section.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: sectionIndex * 0.1 }}
-            className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
+            className="life-panel overflow-hidden"
           >
             <div className="p-6">
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-white mb-4">
                 {section.title}
               </h2>
 
@@ -413,7 +410,7 @@ const Settings = () => {
                 {section.items.map((item, itemIndex) => (
                   <div
                     key={itemIndex}
-                    className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0"
+                    className="flex items-center justify-between py-3 border-b border-zinc-100 dark:border-white/[0.06] last:border-b-0"
                   >
                     <div className="flex-1">
                       <h3 className="font-medium text-gray-900 dark:text-white">
@@ -433,7 +430,7 @@ const Settings = () => {
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         ))}
 
         <GoogleConnectorsHub />

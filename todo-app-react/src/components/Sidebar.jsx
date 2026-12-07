@@ -9,6 +9,7 @@ import {
   Shield, Moon, LogOut, X, Plus, Film, History as HistoryIcon
 } from 'lucide-react';
 import SyncStatus from './SyncStatus';
+import BrandMark from './BrandMark';
 import { getLocalDateStr } from '@/utils/dateUtils';
 
 const Sidebar = ({ isOpen, onToggle }) => {
@@ -111,45 +112,48 @@ const Sidebar = ({ isOpen, onToggle }) => {
           x: isOpen ? 0 : window.innerWidth >= 768 ? 0 : -320
         }}
         transition={{ type: 'spring', damping: 30, stiffness: 320 }}
-        className="fixed md:sticky top-0 left-0 h-screen bg-white dark:bg-[#0E0E10] border-r border-gray-200/80 dark:border-white/[0.08] z-50 w-72 md:w-[256px] flex flex-col shrink-0 select-none"
+        className="fixed md:sticky top-0 left-0 h-screen bg-[#FAF9F5] dark:bg-[#09090B] border-r border-zinc-200/80 dark:border-white/[0.07] z-50 w-64 md:w-[238px] flex flex-col shrink-0 select-none"
       >
         {/* Top Workspace Header */}
-        <div className="h-14 px-4 flex items-center justify-between border-b border-gray-100 dark:border-white/[0.06] shrink-0">
+        <div className="h-12 px-3.5 flex items-center justify-between border-b border-zinc-200/70 dark:border-white/[0.06] shrink-0">
           <button
             onClick={() => handleNavigation('/')}
             className="flex items-center gap-2.5 text-left group"
           >
-            <div className="w-7 h-7 rounded-lg bg-indigo-600 dark:bg-indigo-500 flex items-center justify-center text-white shadow-sm font-bold text-xs tracking-tight">
-              L
+            <BrandMark size={24} />
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-semibold text-[13.5px] tracking-tight text-zinc-900 dark:text-white">
+                LIFE
+              </span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+                OS
+              </span>
             </div>
-            <span className="font-bold text-[15px] tracking-tight text-gray-900 dark:text-white">
-              LIFE
-            </span>
           </button>
 
           <div className="flex items-center gap-1">
             <button
               onClick={() => handleNavigation('/tasks')}
-              title="Quick Add Task"
-              className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition"
+              title="New Task"
+              className="p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-white/[0.06] transition"
             >
-              <Plus size={16} />
+              <Plus size={15} />
             </button>
             <button
               onClick={onToggle}
-              className="md:hidden p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+              className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
               aria-label="Close menu"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+        <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
           {navigationSections.map((section) => (
-            <div key={section.title} className="space-y-1">
-              <h3 className="px-3 pb-1 text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+            <div key={section.title} className="space-y-0.5">
+              <h3 className="px-2.5 pb-1 text-[10.5px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.08em]">
                 {section.title}
               </h3>
               {section.items.map((item) => {
@@ -160,27 +164,30 @@ const Sidebar = ({ isOpen, onToggle }) => {
                     key={item.id}
                     data-tour={item.id === 'sunday-ritual' ? 'sidebar-ritual' : undefined}
                     onClick={() => handleNavigation(item.path)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[14px] transition-all duration-150 ${
+                    className={`relative w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[13px] transition-all duration-150 ${
                       active
-                        ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold'
-                        : 'text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100/80 dark:hover:bg-white/[0.05] hover:text-gray-900 dark:hover:text-white'
+                        ? 'bg-zinc-200/80 dark:bg-white/[0.08] text-zinc-950 dark:text-white font-semibold'
+                        : 'text-zinc-600 dark:text-zinc-400 font-medium hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] hover:text-zinc-950 dark:hover:text-zinc-100'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    {active && (
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#EA580C]" />
+                    )}
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <IconComponent
-                        size={17}
-                        strokeWidth={active ? 2.2 : 1.8}
-                        className={active ? 'text-indigo-600 dark:text-indigo-400 shrink-0' : 'text-gray-400 dark:text-gray-500 shrink-0'}
+                        size={15}
+                        strokeWidth={active ? 2.1 : 1.7}
+                        className={active ? 'text-zinc-900 dark:text-white shrink-0' : 'text-zinc-400 dark:text-zinc-500 shrink-0'}
                       />
                       <span className="truncate">{item.label}</span>
                     </div>
 
                     {item.count !== null && item.count > 0 && (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium tabular-nums ${
+                        className={`text-[11px] font-mono tabular-nums ${
                           active
-                            ? 'bg-indigo-100 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300'
-                            : 'bg-gray-100 dark:bg-white/[0.06] text-gray-500 dark:text-gray-400'
+                            ? 'text-zinc-700 dark:text-zinc-200 font-semibold'
+                            : 'text-zinc-400 dark:text-zinc-500'
                         }`}
                       >
                         {item.count}
@@ -194,15 +201,15 @@ const Sidebar = ({ isOpen, onToggle }) => {
         </nav>
 
         {/* Footer Dock */}
-        <div className="p-3.5 border-t border-gray-100 dark:border-white/[0.06] space-y-3 shrink-0 bg-gray-50/70 dark:bg-[#0B0B0D]">
+        <div className="p-3 border-t border-zinc-200/70 dark:border-white/[0.06] space-y-2.5 shrink-0 bg-[#F5F4F0]/80 dark:bg-[#0B0B0D]">
           <SyncStatus />
 
           <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-semibold text-xs shrink-0 uppercase">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <div className="w-6 h-6 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center font-semibold text-[11px] shrink-0 uppercase">
                 {displayName.charAt(0)}
               </div>
-              <p className="text-[13px] font-medium text-gray-700 dark:text-gray-300 truncate">
+              <p className="text-[12.5px] font-medium text-zinc-700 dark:text-zinc-300 truncate">
                 {displayName}
               </p>
             </div>

@@ -1,3 +1,4 @@
+@import './styles/fonts.css';
 @import './styles/design-tokens.css';
 @import './styles/premium-effects.css';
 @import './styles/ultra-hd.css';
@@ -37,49 +38,50 @@
 .ocr-button,
 .link-embed-button {
   @apply inline-flex items-center justify-center p-2 rounded-lg transition-all duration-150;
-  @apply text-gray-500 hover:text-indigo-600 hover:bg-indigo-50;
-  @apply dark:text-gray-400 dark:hover:text-indigo-400 dark:hover:bg-indigo-950/40;
+  @apply text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100;
+  @apply dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08];
   @apply focus:outline-none;
 }
 
 .voice-button.listening {
-  @apply text-rose-600 bg-rose-50 animate-pulse dark:text-rose-400 dark:bg-rose-950/40;
+  @apply text-orange-600 bg-orange-50 animate-pulse dark:text-orange-400 dark:bg-orange-500/15;
 }
 
 .voice-button:disabled,
 .screenshot-button:disabled,
 .ocr-button:disabled,
 .link-embed-button:disabled {
-  @apply text-gray-300 cursor-not-allowed dark:text-gray-600;
+  @apply text-zinc-300 cursor-not-allowed dark:text-zinc-600;
 }
 
-/* Shared Form Controls */
+/* Monochrome Architectural Form Controls & Actions */
 .btn-primary {
-  @apply bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm px-4 py-2 rounded-xl transition-colors;
+  @apply bg-[#141413] hover:bg-black text-white font-semibold text-[13px] px-3.5 py-2 rounded-xl transition-all shadow-sm;
+  @apply dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B];
 }
 
 .btn-secondary {
-  @apply bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium text-sm px-4 py-2 rounded-xl transition-colors;
-  @apply dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-gray-200;
+  @apply bg-white hover:bg-[#FAF9F5] text-zinc-800 border border-zinc-200/90 font-medium text-[13px] px-3.5 py-2 rounded-xl transition-all;
+  @apply dark:bg-[#18181D] dark:hover:bg-[#212128] dark:border-white/[0.1] dark:text-zinc-200;
 }
 
 .btn-danger {
-  @apply bg-rose-600 hover:bg-rose-500 text-white font-medium text-sm px-4 py-2 rounded-xl transition-colors;
+  @apply bg-rose-600 hover:bg-rose-500 text-white font-medium text-[13px] px-3.5 py-2 rounded-xl transition-colors;
 }
 
 .input-field,
 .form-input,
 .form-textarea,
 .form-select {
-  @apply w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl bg-white text-gray-900;
-  @apply dark:border-gray-700 dark:bg-[#1A1A1D] dark:text-gray-100;
-  @apply focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500;
-  @apply placeholder:text-gray-400 dark:placeholder:text-gray-500;
+  @apply w-full px-3.5 py-2 text-sm border border-zinc-200/90 rounded-xl bg-white text-zinc-900;
+  @apply dark:border-white/[0.1] dark:bg-[#16161B] dark:text-zinc-100;
+  @apply focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-white/15 focus:border-zinc-400 dark:focus:border-white/30;
+  @apply placeholder:text-zinc-400 dark:placeholder:text-zinc-500;
 }
 
 .card {
-  @apply bg-white border border-gray-200/80 rounded-2xl shadow-sm;
-  @apply dark:bg-[#121215] dark:border-gray-800;
+  @apply bg-white border border-zinc-200/80 rounded-2xl shadow-sm;
+  @apply dark:bg-[#121216] dark:border-white/[0.08];
 }
 
 .line-clamp-2 {
@@ -96,16 +98,16 @@
   overflow: hidden;
 }
 
-/* Crisp Linear Dark Mode Contrast Normalization */
+/* Crisp Carbon Obsidian Dark Mode Contrast Normalization */
 .dark .dark\:bg-gray-800 {
-  background-color: #141417;
+  background-color: #131317;
 }
 .dark .dark\:bg-gray-900 {
-  background-color: #0E0E10;
+  background-color: #0D0D10;
 }
 .dark .dark\:border-gray-700,
 .dark .dark\:border-gray-800 {
-  border-color: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.09);
 }
 .dark .text-gray-500:not([class*="dark:text-"]),
 .dark .dark\:text-gray-400 {
@@ -122,7 +124,7 @@
 }
 .dark .text-gray-800:not([class*="dark:text-"]),
 .dark .text-gray-900:not([class*="dark:text-"]) {
-  color: #F4F4F5;
+  color: #FAFAFA;
 }
 .dark input::placeholder,
 .dark textarea::placeholder {

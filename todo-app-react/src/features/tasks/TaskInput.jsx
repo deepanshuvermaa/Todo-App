@@ -60,9 +60,9 @@ const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tom
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit} className="relative">
-        <div className={`flex items-center gap-2.5 bg-white dark:bg-[#121215] border border-gray-200/90 dark:border-white/[0.1] rounded-2xl shadow-xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15 transition-all duration-150 ${compact ? 'px-3 py-1.5' : 'px-3.5 py-2'}`}>
-          <div className="text-indigo-500 dark:text-indigo-400 shrink-0 pl-1">
-            <Plus size={19} strokeWidth={2.2} />
+        <div className={`flex items-center gap-2.5 bg-white dark:bg-[#121216] border border-zinc-200/90 dark:border-white/[0.1] rounded-2xl shadow-xs focus-within:border-zinc-400 dark:focus-within:border-white/30 transition-all duration-150 ${compact ? 'px-3 py-1.5' : 'px-3.5 py-2'}`}>
+          <div className="text-zinc-400 dark:text-zinc-500 shrink-0 pl-1">
+            <Plus size={18} strokeWidth={2.2} />
           </div>
 
           <input
@@ -71,24 +71,24 @@ const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tom
             value={taskText}
             onChange={(e) => setTaskText(e.target.value)}
             placeholder={placeholder}
-            className="flex-1 min-w-0 bg-transparent py-2 text-[15px] text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent py-2 text-[14.5px] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none"
             disabled={isAdding}
           />
 
           <div className="flex items-center gap-1.5 shrink-0">
             <VoiceButton
               onResult={handleVoiceResult}
-              className="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] rounded-xl transition"
+              className="p-2 text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-xl transition"
               title="Voice Input"
             />
 
             <button
               type="submit"
               disabled={!taskText.trim() || isAdding}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150 ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12.5px] font-semibold transition-all duration-150 ${
                 taskText.trim() && !isAdding
-                  ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs'
-                  : 'bg-gray-100 dark:bg-white/[0.05] text-gray-400 dark:text-gray-600 cursor-not-allowed'
+                  ? 'bg-[#141413] hover:bg-black text-white dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B] shadow-xs'
+                  : 'bg-zinc-100 dark:bg-white/[0.05] text-zinc-400 dark:text-zinc-600 cursor-not-allowed'
               }`}
               title="Press Enter to Add"
               aria-label="Add task"

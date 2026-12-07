@@ -1,128 +1,31 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import {
-  BookOpen,
-  Flame,
-  PenLine,
-  Smile,
-  SmilePlus,
-  Meh,
-  Frown,
-  AlertCircle,
-  Heart,
-  Trophy
-} from 'lucide-react';
+import { BookOpen, Flame, PenLine, Smile, Heart, Trophy } from 'lucide-react';
 
 const JournalStats = ({ stats }) => {
-  const getMoodIcon = (mood) => {
-    const cls = "w-6 h-6 text-indigo-500";
-    const moods = {
-      amazing: <SmilePlus className={cls} />,
-      good: <Smile className={cls} />,
-      okay: <Meh className={cls} />,
-      bad: <Frown className={cls} />,
-      terrible: <AlertCircle className={cls} />
-    };
-    return moods[mood] || <Meh className={cls} />;
-  };
+  const cells = [
+    { label: 'Entries', value: stats.totalEntries, Icon: BookOpen, accent: 'text-zinc-500 dark:text-zinc-400' },
+    { label: 'Streak', value: `${stats.currentStreak}d`, Icon: Flame, accent: 'text-[#EA580C]' },
+    { label: 'Avg Words', value: stats.avgWords, Icon: PenLine, accent: 'text-zinc-500 dark:text-zinc-400' },
+    { label: 'Tone', value: stats.dominantMood || 'Neutral', Icon: Smile, accent: 'text-emerald-600 dark:text-emerald-400', capitalize: true },
+    { label: 'Gratitude', value: stats.gratitudeItems || 0, Icon: Heart, accent: 'text-rose-500' },
+    { label: 'Total Words', value: stats.totalWords || 0, Icon: Trophy, accent: 'text-zinc-500 dark:text-zinc-400' }
+  ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-      {/* Total Entries */}
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-      >
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Entries</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-              {stats.totalEntries}
-            </p>
+    <div className="life-panel overflow-hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80 dark:divide-white/[0.07]">
+      {cells.map(({ label, value, Icon, accent, capitalize }) => (
+        <div key={label} className="px-4 py-3.5 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+              {label}
+            </span>
+            <Icon className={`w-3.5 h-3.5 ${accent}`} strokeWidth={1.9} />
           </div>
-          <BookOpen className="w-5 h-5 text-indigo-500" />
-        </div>
-      </motion.div>
-
-      {/* Current Streak */}
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-      >
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Streak</p>
-            <p className="text-2xl font-bold text-orange-600">
-              {stats.currentStreak}
-            </p>
+          <div className={`text-xl font-semibold font-mono tracking-tight text-zinc-900 dark:text-white ${capitalize ? 'capitalize font-sans text-lg' : ''}`}>
+            {value}
           </div>
-          <Flame className="w-5 h-5 text-orange-500" />
         </div>
-      </motion.div>
-
-      {/* Average Words */}
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-      >
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Avg Words</p>
-            <p className="text-2xl font-bold text-blue-600">
-              {stats.avgWords}
-            </p>
-          </div>
-          <PenLine className="w-5 h-5 text-blue-500" />
-        </div>
-      </motion.div>
-
-      {/* Dominant Mood */}
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-      >
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Mood</p>
-            <p className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize">
-              {stats.dominantMood}
-            </p>
-          </div>
-          {getMoodIcon(stats.dominantMood)}
-        </div>
-      </motion.div>
-
-      {/* Gratitude Items */}
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-      >
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Gratitude</p>
-            <p className="text-2xl font-bold text-purple-600">
-              {stats.gratitudeItems}
-            </p>
-          </div>
-          <Heart className="w-5 h-5 text-rose-500" />
-        </div>
-      </motion.div>
-
-      {/* Completion Rate */}
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700"
-      >
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">This Month</p>
-            <p className="text-2xl font-bold text-green-600">
-              {Math.round((stats.totalEntries / 30) * 100)}%
-            </p>
-          </div>
-          <Trophy className="w-5 h-5 text-emerald-500" />
-        </div>
-      </motion.div>
+      ))}
     </div>
   );
 };

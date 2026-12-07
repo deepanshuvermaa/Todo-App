@@ -160,22 +160,22 @@ const CallReminders = () => {
 
       {/* Filter & Search Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs self-start">
+        <div className="inline-flex bg-white dark:bg-[#121216] border border-zinc-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs self-start">
           <button
             onClick={() => setFilter('pending')}
-            className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${filter === 'pending' ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'}`}
+            className={`px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition ${filter === 'pending' ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B]' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'}`}
           >
             Pending ({callReminders.length})
           </button>
           <button
             onClick={() => setFilter('completed')}
-            className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${filter === 'completed' ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'}`}
+            className={`px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition ${filter === 'completed' ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B]' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'}`}
           >
             Completed ({completedCallReminders.length})
           </button>
           <button
             onClick={() => setFilter('all')}
-            className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${filter === 'all' ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'}`}
+            className={`px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition ${filter === 'all' ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B]' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'}`}
           >
             All
           </button>

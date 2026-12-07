@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Eye, EyeOff, ArrowLeft, Settings2, Check } from 'lucide-react';
 import { cloudflareSyncService as syncService } from '../../services/CloudflareSyncService';
+import BrandMark from '@/components/BrandMark';
 
 const CLIENT_ID_STORAGE_KEY = 'life_google_client_id';
 
@@ -197,16 +198,14 @@ export default function AuthModal({ onSuccess, onClose }) {
         </button>
       )}
 
-      <div className="relative z-10 w-full max-w-md bg-[#FCFBF8] dark:bg-[#121215] rounded-3xl shadow-2xl p-7 sm:p-8 border border-gray-200 dark:border-white/[0.1]">
+      <div className="relative z-10 w-full max-w-md bg-[#FAF9F5] dark:bg-[#121216] rounded-3xl shadow-2xl p-7 sm:p-8 border border-zinc-200 dark:border-white/[0.1]">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-11 h-11 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm mb-3">
-            L
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-            {mode === 'login' ? 'Sign in to LIFE' : 'Create your LIFE account'}
+          <BrandMark size={48} className="mb-3.5 shadow-md" />
+          <h1 className="text-3xl font-editorial tracking-tight text-zinc-900 dark:text-white">
+            {mode === 'login' ? 'Welcome back to LIFE' : 'Begin your LIFE OS'}
           </h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
             Personal operating system · Edge synced via Cloudflare D1
           </p>
         </div>
