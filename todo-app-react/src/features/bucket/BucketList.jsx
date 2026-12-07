@@ -5,6 +5,7 @@ import BucketListCard from './BucketListCard';
 import VisionBoard from './VisionBoard';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Search, Plus } from 'lucide-react';
 
 const BucketList = () => {
   const { bucketList, addBucketItem, updateBucketItem, deleteBucketItem } = useAppStore();
@@ -147,37 +148,38 @@ const BucketList = () => {
   ];
 
   return (
-    <div className="bucket-list max-w-[1440px] mx-auto space-y-6">
+    <div className="bucket-list max-w-[1440px] mx-auto space-y-6 pb-10">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
+
       {/* Editorial Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Bucket List
+          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+            Life Horizons
           </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {stats.completed} of {stats.total} goals achieved · {stats.inProgress} in progress
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            Long-term milestones, travel chapters, and visual aspirations
           </p>
         </div>
 
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 inline-flex shadow-xs">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="bg-white dark:bg-[#121216] border border-zinc-200/80 dark:border-white/[0.08] rounded-xl p-1 inline-flex shadow-xs">
             <button
               onClick={() => setActiveTab('list')}
-              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${
+              className={`px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition ${
                 activeTab === 'list'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+                  ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B] shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
               }`}
             >
-              Dreams List
+              Horizons
             </button>
             <button
               onClick={() => setActiveTab('vision')}
-              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${
+              className={`px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition ${
                 activeTab === 'vision'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+                  ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B] shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
               }`}
             >
               Vision Board
@@ -190,107 +192,123 @@ const BucketList = () => {
                 setEditingItem(null);
                 setShowForm(true);
               }}
-              className="btn-primary inline-flex items-center gap-2"
+              className="btn-primary inline-flex items-center gap-1.5"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Add Dream</span>
+              <Plus size={15} />
+              <span>New Horizon</span>
             </button>
           )}
         </div>
       </div>
 
-      <div className="space-y-4">
+      {/* Bespoke Horizon Progress Strip + Pill Filters (Zero 4-Box Grid) */}
+      {activeTab === 'list' && (
+        <div className="space-y-4">
+          <div className="life-panel p-5 sm:p-6 space-y-4">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <div className="font-editorial italic text-2xl sm:text-3xl text-zinc-900 dark:text-white leading-snug">
+                  {stats.total === 0
+                    ? 'Chart the chapters you refuse to leave unwritten.'
+                    : `${stats.completed} of ${stats.total} horizons realized`}
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                  <span>{stats.inProgress} in motion</span>
+                  <span>·</span>
+                  <span>{stats.avgProgress}% cumulative progress</span>
+                  {stats.upcomingDeadlines > 0 && (
+                    <>
+                      <span>·</span>
+                      <span className="text-[#EA580C] font-semibold">
+                        {stats.upcomingDeadlines} target within 30d
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
 
-        {/* Search Bar - Only show for list tab */}
-        {activeTab === 'list' && (
-        <div className="mb-4">
-          <input
-            type="text"
-            placeholder="Search your dreams..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="input-field"
-          />
-          </div>
-        )}
-
-        {/* Filters - Only show for list tab */}
-        {activeTab === 'list' && (
-        <div className="flex flex-wrap gap-4 mb-4">
-          {/* Category Filter */}
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg
-                       bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="all">All Categories</option>
-            {categories.map(cat => (
-              <option key={cat.value} value={cat.value}>
-                {cat.label}
-              </option>
-            ))}
-          </select>
-
-          {/* Status Filter */}
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg
-                       bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="all">All Status</option>
-            <option value="not-started">Not Started</option>
-            <option value="in-progress">In Progress</option>
-            <option value="completed">Completed</option>
-          </select>
-
-          {/* Sort By */}
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="input-field sm:w-48"
-          >
-            <option value="priority">Sort by Priority</option>
-            <option value="deadline">Sort by Deadline</option>
-            <option value="progress">Sort by Progress</option>
-          </select>
-          </div>
-        )}
-
-        {/* Statistics - Only show for list tab */}
-        {activeTab === 'list' && (
-        <div className="life-panel overflow-hidden grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80 dark:divide-white/[0.07] mb-6">
-          <div className="px-4 py-3.5 space-y-1">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Total Dreams</p>
-            <p className="text-2xl font-semibold font-mono text-zinc-900 dark:text-white">{stats.total}</p>
-          </div>
-
-          <div className="px-4 py-3.5 space-y-1">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Completed</p>
-            <div className="flex items-baseline gap-2">
-              <p className="text-2xl font-semibold font-mono text-emerald-600 dark:text-emerald-400">{stats.completed}</p>
-              <span className="text-xs font-mono text-zinc-400">{stats.completionRate}%</span>
+              <div className="flex items-center gap-2">
+                <div className="relative w-48 sm:w-56">
+                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                  <input
+                    type="text"
+                    placeholder="Search horizons..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-[#FAF9F5] dark:bg-[#16161B] text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400"
+                  />
+                </div>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="px-2.5 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#16161B] text-zinc-800 dark:text-zinc-200"
+                >
+                  <option value="priority">Priority</option>
+                  <option value="deadline">Target Date</option>
+                  <option value="progress">Progress</option>
+                </select>
+              </div>
             </div>
-          </div>
 
-          <div className="px-4 py-3.5 space-y-1">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">In Progress</p>
-            <div className="flex items-baseline gap-2">
-              <p className="text-2xl font-semibold font-mono text-zinc-900 dark:text-white">{stats.inProgress}</p>
-              <span className="text-xs font-mono text-zinc-400">Avg {stats.avgProgress}%</span>
+            <div className="h-1.5 w-full bg-zinc-100 dark:bg-white/[0.06] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#EA580C] rounded-full transition-all duration-500"
+                style={{ width: `${stats.completionRate}%` }}
+              />
             </div>
-          </div>
 
-          <div className="px-4 py-3.5 space-y-1">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">Upcoming (30d)</p>
-            <p className="text-2xl font-semibold font-mono text-[#EA580C]">{stats.upcomingDeadlines}</p>
+            {/* Category & Status Horizontal Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+                <button
+                  onClick={() => setFilterCategory('all')}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition ${
+                    filterCategory === 'all'
+                      ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B]'
+                      : 'bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300'
+                  }`}
+                >
+                  All Chapters
+                </button>
+                {categories.map((cat) => (
+                  <button
+                    key={cat.value}
+                    onClick={() => setFilterCategory(cat.value)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition ${
+                      filterCategory === cat.value
+                        ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B]'
+                        : 'bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#18181D] p-0.5 rounded-lg text-[11px] font-medium">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'in-progress', label: 'In Motion' },
+                  { id: 'not-started', label: 'Planned' },
+                  { id: 'completed', label: 'Realized' }
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => setFilterStatus(s.id)}
+                    className={`px-2 py-1 rounded-md transition ${
+                      filterStatus === s.id
+                        ? 'bg-white dark:bg-[#121216] text-zinc-900 dark:text-white shadow-xs'
+                        : 'text-zinc-500 dark:text-zinc-400'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-        )}
-      </div>
+      )}
 
       {/* Tab Content */}
       {activeTab === 'list' ? (

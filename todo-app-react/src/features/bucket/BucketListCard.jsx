@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   Plane,
   Compass,
@@ -11,14 +10,28 @@ import {
   Sparkles,
   Target,
   MapPin,
-  Calendar
+  Calendar,
+  Pencil,
+  Trash2
 } from 'lucide-react';
+
+const CATEGORY_TINTS = {
+  travel: 'from-sky-500/20 to-indigo-500/5',
+  adventure: 'from-orange-500/20 to-amber-500/5',
+  career: 'from-indigo-500/20 to-violet-500/5',
+  education: 'from-emerald-500/20 to-teal-500/5',
+  fitness: 'from-rose-500/20 to-orange-500/5',
+  creative: 'from-fuchsia-500/20 to-pink-500/5',
+  financial: 'from-emerald-500/20 to-lime-500/5',
+  personal: 'from-amber-500/20 to-yellow-500/5',
+  other: 'from-zinc-500/15 to-zinc-500/5'
+};
 
 const BucketListCard = ({ item, onEdit, onDelete, onUpdateProgress }) => {
   const [showDetails, setShowDetails] = useState(false);
 
   const getCategoryIcon = (category) => {
-    const cls = "w-5 h-5 text-indigo-500";
+    const cls = 'w-4 h-4 text-zinc-700 dark:text-zinc-200';
     const icons = {
       travel: <Plane className={cls} />,
       adventure: <Compass className={cls} />,
@@ -33,212 +46,185 @@ const BucketListCard = ({ item, onEdit, onDelete, onUpdateProgress }) => {
     return icons[category] || <Target className={cls} />;
   };
 
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case 'high':
-        return 'border-red-500 bg-red-50 dark:bg-red-900/20';
-      case 'low':
-        return 'border-green-500 bg-green-50 dark:bg-green-900/20';
-      default:
-        return 'border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20';
-    }
-  };
-
   const getStatusBadge = (status) => {
     switch (status) {
       case 'completed':
-        return { text: 'Completed', class: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' };
+        return { text: 'Realized', class: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' };
       case 'in-progress':
-        return { text: 'In Progress', class: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' };
+        return { text: 'In Motion', class: 'bg-orange-500/15 text-[#EA580C]' };
       default:
-        return { text: 'Not Started', class: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300' };
+        return { text: 'Horizon', class: 'bg-zinc-100 text-zinc-600 dark:bg-white/[0.07] dark:text-zinc-300' };
     }
   };
 
   const getDaysUntilDeadline = () => {
     if (!item.deadline) return null;
     const days = Math.ceil((new Date(item.deadline) - new Date()) / (1000 * 60 * 60 * 24));
-    if (days < 0) return 'Overdue';
+    if (days < 0) return 'Past target';
     if (days === 0) return 'Today';
     if (days === 1) return 'Tomorrow';
-    return `${days} days`;
+    return `${days}d left`;
   };
 
-  const completedSteps = item.steps?.filter(step => step.completed).length || 0;
+  const completedSteps = item.steps?.filter((step) => step.completed).length || 0;
   const totalSteps = item.steps?.length || 0;
   const statusBadge = getStatusBadge(item.status);
   const daysUntil = getDaysUntilDeadline();
+  const gradientTint = CATEGORY_TINTS[item.category] || CATEGORY_TINTS.other;
 
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      className={`bg-white dark:bg-gray-800 rounded-lg shadow-md border-2 overflow-hidden ${
-        getPriorityColor(item.priority)
-      } ${item.status === 'completed' ? 'opacity-75' : ''}`}
+    <div
+      className={`life-panel overflow-hidden flex flex-col justify-between transition group ${
+        item.status === 'completed' ? 'opacity-75' : 'hover:border-zinc-300 dark:hover:border-white/[0.18]'
+      }`}
     >
-      {/* Image Header */}
-      {item.imageUrl && (
-        <div className="h-48 overflow-hidden">
+      {/* Editorial Chapter Cover */}
+      {item.imageUrl ? (
+        <div className="h-40 overflow-hidden bg-zinc-100 dark:bg-[#18181D]">
           <img
             src={item.imageUrl}
             alt={item.title}
-            className="w-full h-full object-cover"
-            onError={(e) => e.target.style.display = 'none'}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            onError={(e) => {
+              e.currentTarget.parentElement.style.display = 'none';
+            }}
           />
         </div>
+      ) : (
+        <div className={`h-2 w-full bg-gradient-to-r ${gradientTint}`} />
       )}
 
-      <div className="p-5">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-3">
-          <div className="flex items-start gap-3 flex-1">
-            <span className="text-2xl mt-1">{getCategoryIcon(item.category)}</span>
-            <div className="flex-1">
-              <h3 className={`font-semibold text-gray-900 dark:text-gray-100 ${
-                item.status === 'completed' ? 'line-through' : ''
-              }`}>
-                {item.title}
-              </h3>
-              
-              {/* Status Badge */}
-              <span className={`inline-block px-2 py-1 text-xs rounded-full mt-1 ${statusBadge.class}`}>
+      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+        <div>
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-[#FAF9F5] dark:bg-[#18181D] border border-zinc-200/80 dark:border-white/[0.09] flex items-center justify-center shrink-0">
+                {getCategoryIcon(item.category)}
+              </div>
+              <span className={`px-2 py-0.5 text-[11px] font-semibold rounded-md ${statusBadge.class}`}>
                 {statusBadge.text}
               </span>
             </div>
+
+            <span className="text-[10.5px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              {item.priority || 'medium'}
+            </span>
           </div>
 
-          {/* Priority Indicator */}
-          <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-            item.priority === 'high' ? 'bg-red-200 text-red-800' :
-            item.priority === 'low' ? 'bg-green-200 text-green-800' :
-            'bg-yellow-200 text-yellow-800'
-          }`}>
-            {item.priority}
-          </span>
-        </div>
-
-        {/* Description */}
-        {item.description && (
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
-            {item.description}
-          </p>
-        )}
-
-        {/* Quick Info */}
-        <div className="flex flex-wrap gap-3 text-sm text-gray-500 mb-3">
-          {item.location && (
-            <div className="flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5" />
-              <span>{item.location}</span>
-            </div>
-          )}
-
-          {item.estimatedCost && (
-            <div className="flex items-center gap-1">
-              <DollarSign className="w-3.5 h-3.5" />
-              <span>{item.estimatedCost}</span>
-            </div>
-          )}
-
-          {daysUntil && (
-            <div className={`flex items-center gap-1 ${
-              daysUntil === 'Overdue' ? 'text-red-600 font-medium' : ''
-            }`}>
-              <Calendar className="w-3.5 h-3.5" />
-              <span>{daysUntil}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Progress Bar */}
-        <div className="mb-3">
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-xs text-gray-500">Progress</span>
-            <span className="text-xs font-medium">{item.progress || 0}%</span>
-          </div>
-          <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${item.progress || 0}%` }}
-              transition={{ duration: 0.5 }}
-              className={`h-full ${
-                item.progress >= 80 ? 'bg-green-500' :
-                item.progress >= 50 ? 'bg-blue-500' :
-                item.progress >= 20 ? 'bg-yellow-500' :
-                'bg-gray-400'
-              }`}
-            />
-          </div>
-        </div>
-
-        {/* Steps Progress */}
-        {totalSteps > 0 && (
-          <div className="mb-3 p-2 bg-gray-50 dark:bg-gray-900 rounded">
-            <div className="flex justify-between items-center">
-              <span className="text-xs text-gray-500">Steps</span>
-              <span className="text-xs font-medium">
-                {completedSteps} / {totalSteps} completed
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Motivation (shown on hover/click) */}
-        {item.motivation && (
-          <button
-            onClick={() => setShowDetails(!showDetails)}
-            className="text-xs text-blue-600 hover:text-blue-700 mb-3"
+          <h3
+            className={`mt-3 font-editorial text-2xl tracking-tight text-zinc-900 dark:text-white leading-snug ${
+              item.status === 'completed' ? 'line-through' : ''
+            }`}
           >
-            {showDetails ? 'Hide' : 'Show'} motivation →
-          </button>
-        )}
+            {item.title}
+          </h3>
 
-        {showDetails && item.motivation && (
-          <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded text-sm text-gray-700 dark:text-gray-300">
-            <p className="font-medium mb-1">Why this matters:</p>
-            <p>{item.motivation}</p>
+          {item.description && (
+            <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-300 line-clamp-2 leading-relaxed">
+              {item.description}
+            </p>
+          )}
+
+          {(item.location || item.estimatedCost || daysUntil) && (
+            <div className="mt-3 flex flex-wrap gap-3 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              {item.location && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3 h-3" />
+                  {item.location}
+                </span>
+              )}
+              {item.estimatedCost && (
+                <span className="inline-flex items-center gap-1">
+                  <DollarSign className="w-3 h-3" />
+                  {item.estimatedCost}
+                </span>
+              )}
+              {daysUntil && (
+                <span className={`inline-flex items-center gap-1 ${daysUntil === 'Past target' ? 'text-rose-500' : ''}`}>
+                  <Calendar className="w-3 h-3" />
+                  {daysUntil}
+                </span>
+              )}
+            </div>
+          )}
+
+          {totalSteps > 0 && (
+            <div className="mt-3 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              Milestones: {completedSteps}/{totalSteps} done
+            </div>
+          )}
+
+          {item.motivation && (
+            <div className="mt-2.5">
+              <button
+                onClick={() => setShowDetails(!showDetails)}
+                className="text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white underline"
+              >
+                {showDetails ? 'Hide note' : 'Read why this matters'}
+              </button>
+              {showDetails && (
+                <p className="mt-1.5 p-2.5 rounded-xl bg-[#FAF9F5] dark:bg-[#18181D] text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                  {item.motivation}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Progress & Actions */}
+        <div className="pt-3 border-t border-zinc-200/70 dark:border-white/[0.06] space-y-2.5">
+          <div>
+            <div className="flex justify-between items-center text-[11px] font-mono mb-1">
+              <span className="text-zinc-400">Progress</span>
+              <span className="font-semibold text-zinc-900 dark:text-white">{item.progress || 0}%</span>
+            </div>
+            <div className="h-1.5 bg-zinc-100 dark:bg-white/[0.07] rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  item.progress >= 80 ? 'bg-emerald-500' : 'bg-[#EA580C]'
+                }`}
+                style={{ width: `${item.progress || 0}%` }}
+              />
+            </div>
           </div>
-        )}
 
-        {/* Actions */}
-        <div className="flex gap-2">
-          {item.status !== 'completed' && (
-            <div className="flex-1">
-              <label className="text-xs text-gray-500 block mb-1">Update Progress</label>
+          <div className="flex items-center justify-between gap-2">
+            {item.status !== 'completed' ? (
               <input
                 type="range"
                 min="0"
                 max="100"
                 value={item.progress || 0}
-                onChange={(e) => onUpdateProgress(parseInt(e.target.value))}
-                className="w-full h-8"
+                onChange={(e) => onUpdateProgress(parseInt(e.target.value, 10))}
+                className="flex-1 accent-[#EA580C] cursor-pointer"
+                aria-label="Update progress"
               />
-            </div>
-          )}
+            ) : (
+              <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                Milestone Complete
+              </span>
+            )}
 
-          <div className="flex gap-1">
-            <button
-              onClick={onEdit}
-              className="p-2 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900 rounded"
-              title="Edit"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-              </svg>
-            </button>
-            <button
-              onClick={onDelete}
-              className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900 rounded"
-              title="Delete"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                onClick={onEdit}
+                className="p-1.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+                title="Edit"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={onDelete}
+                className="p-1.5 text-zinc-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                title="Delete"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

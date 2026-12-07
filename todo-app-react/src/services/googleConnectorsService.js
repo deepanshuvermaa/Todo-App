@@ -3,6 +3,9 @@ import { getLocalDateStr } from '@/utils/dateUtils';
 const CONNECTORS_KEY = 'life_google_connectors_v1';
 const CACHE_KEY = 'life_google_connector_cache_v1';
 const TOKEN_SESSION_KEY = 'life_google_oauth_token';
+const PENDING_SYNC_KEY = 'life_pending_google_sync';
+
+export const DEFAULT_CONNECTOR_IDS = ['calendar', 'tasks', 'contacts', 'drive'];
 
 export const GOOGLE_CONNECTORS = [
   {
@@ -291,4 +294,46 @@ export async function syncConnectorById(connectorId, accessToken, store) {
   };
   saveConnectorState(nextState);
   return { count, state: nextState };
+}
+
+export async function syncMultipleConnectors(connectorIds = [], accessToken, store) {
+  let totalItems = 0;
+  const syncedApps = [];
+  const failedApps = [];
+  let latestState = loadConnectorState();
+
+  for (const id of connectorIds) {
+    try {
+      const res = await syncConnectorById(id, accessToken, store);
+      totalItems += res.count;
+      latestState = res.state;
+      syncedApps.push(id);
+    } catch (err) {
+      failedApps.push({ id, error: err?.message || 'Sync error' });
+    }
+  }
+
+  return { syncedApps, failedApps, totalItems, state: latestState };
+}
+
+export function queuePendingGoogleSync(connectorIds, accessToken) {
+  try {
+    sessionStorage.setItem(PENDING_SYNC_KEY, JSON.stringify({ connectorIds, accessToken }));
+  } catch {}
+}
+
+export async function consumeAndRunPendingGoogleSync(store) {
+  let raw = null;
+  try {
+    raw = sessionStorage.getItem(PENDING_SYNC_KEY);
+    if (raw) sessionStorage.removeItem(PENDING_SYNC_KEY);
+  } catch {}
+  if (!raw) return null;
+  try {
+    const { connectorIds, accessToken } = JSON.parse(raw);
+    if (!Array.isArray(connectorIds) || !connectorIds.length || !accessToken) return null;
+    return await syncMultipleConnectors(connectorIds, accessToken, store);
+  } catch {
+    return null;
+  }
 }

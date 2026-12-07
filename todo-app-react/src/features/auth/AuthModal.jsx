@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft, Check } from 'lucide-react';
 import { cloudflareSyncService as syncService } from '../../services/CloudflareSyncService';
 import BrandMark from '@/components/BrandMark';
+import {
+  GOOGLE_CONNECTORS,
+  DEFAULT_CONNECTOR_IDS,
+  authorizeGoogleScopes,
+  queuePendingGoogleSync
+} from '@/services/googleConnectorsService';
 
 export default function AuthModal({ onSuccess, onClose }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
@@ -20,7 +26,49 @@ export default function AuthModal({ onSuccess, onClose }) {
     return '';
   });
   const [gsiReady, setGsiReady] = useState(false);
+  const [selectedApps, setSelectedApps] = useState(DEFAULT_CONNECTOR_IDS);
   const googleBtnRef = useRef(null);
+
+  const toggleApp = (id) => {
+    setSelectedApps((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const handleOneClickGoogleConnect = async () => {
+    if (!googleClientId) {
+      setError('Google sign-in is not yet configured for this workspace. Use email below.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      const scopes = Array.from(
+        new Set([
+          'openid',
+          'email',
+          'profile',
+          ...GOOGLE_CONNECTORS.filter((c) => selectedApps.includes(c.id)).map((c) => c.scope)
+        ])
+      );
+      const tokenObj = await authorizeGoogleScopes(googleClientId, scopes);
+      const { user, error: gErr } = await syncService.signInWithGoogleCredential({
+        accessToken: tokenObj.accessToken,
+        clientId: googleClientId
+      });
+      if (gErr || !user) {
+        setLoading(false);
+        setError(gErr || 'Google authentication failed');
+        return;
+      }
+      if (selectedApps.length > 0) {
+        queuePendingGoogleSync(selectedApps, tokenObj.accessToken);
+      }
+      setLoading(false);
+      onSuccess(user);
+    } catch (err) {
+      setLoading(false);
+      setError(err?.message || 'Google connection cancelled');
+    }
+  };
 
   // Check runtime Google OAuth configuration silently
   useEffect(() => {
@@ -185,38 +233,62 @@ export default function AuthModal({ onSuccess, onClose }) {
           </p>
         </div>
 
-        {/* Google Auth Button */}
-        <div className="space-y-2.5 mb-5">
-          {googleClientId ? (
-            <div className="space-y-2">
-              <div
-                ref={googleBtnRef}
-                className="w-full min-h-[44px] flex items-center justify-center"
-              />
-              {!gsiReady && (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-2.5 px-4 rounded-full border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#1A1A1D] text-sm font-semibold text-zinc-700 dark:text-zinc-200 flex items-center justify-center gap-2.5 opacity-80"
-                >
-                  <span>Loading Google Sign-In...</span>
-                </button>
-              )}
+        {/* Google Auth + Instant App Connector Picker */}
+        <div className="space-y-3 mb-5">
+          <div className="rounded-2xl border border-zinc-200/90 dark:border-white/[0.08] bg-white/80 dark:bg-[#16161B] p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
+                Auto-connect with your Google account
+              </span>
+              <span className="text-[10.5px] font-mono text-zinc-400">
+                {selectedApps.length} selected
+              </span>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setError('Google sign-in is not yet configured for this workspace. Use email below.')}
-              className="w-full py-2.5 px-4 rounded-full border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#1A1A1D] hover:bg-zinc-50 dark:hover:bg-[#222226] text-sm font-semibold text-zinc-800 dark:text-white flex items-center justify-center gap-2.5 shadow-xs transition"
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-              </svg>
-              <span>{mode === 'signup' ? 'Sign up with Google' : 'Continue with Google'}</span>
-            </button>
+            <div className="flex flex-wrap gap-1.5">
+              {GOOGLE_CONNECTORS.map((c) => {
+                const picked = selectedApps.includes(c.id);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => toggleApp(c.id)}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium border transition ${
+                      picked
+                        ? 'bg-[#141413] text-white border-[#141413] dark:bg-white dark:text-[#09090B] dark:border-white'
+                        : 'bg-zinc-50 dark:bg-[#121216] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-white/[0.08]'
+                    }`}
+                  >
+                    {picked && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
+                    <span>{c.name.replace('Google ', '').replace(' Vault', '').replace(' Liked / Watchlist', '').replace(' Action Triage', '')}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={handleOneClickGoogleConnect}
+            className="w-full py-2.5 px-4 rounded-full border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#1A1A1D] hover:bg-zinc-50 dark:hover:bg-[#222226] text-sm font-semibold text-zinc-800 dark:text-white flex items-center justify-center gap-2.5 shadow-xs transition disabled:opacity-60"
+          >
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span>
+              {loading
+                ? 'Connecting Google...'
+                : mode === 'signup'
+                ? 'Connect & Sign up with Google'
+                : 'Connect & Continue with Google'}
+            </span>
+          </button>
+
+          {googleClientId && selectedApps.length === 0 && (
+            <div ref={googleBtnRef} className="w-full min-h-[40px] flex items-center justify-center" />
           )}
         </div>
 

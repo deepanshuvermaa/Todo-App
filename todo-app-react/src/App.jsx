@@ -25,6 +25,8 @@ import GlobalVoiceButton from './components/GlobalVoiceButton';
 import LivePushBanner from './components/LivePushBanner';
 import InteractiveOnboarding from './components/Onboarding/InteractiveOnboarding';
 import LoadingScreen from './components/LoadingScreen';
+import { consumeAndRunPendingGoogleSync } from './services/googleConnectorsService';
+import { pushLiveNotification } from './services/notificationService';
 import AuthModal from '@/features/auth/AuthModal';
 import SundayRitual from '@/features/sundayRitual/SundayRitual';
 import AdminPanel from '@/features/admin/AdminPanel';
@@ -90,6 +92,22 @@ function AppContent() {
   useEffect(() => {
     initialize();
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || isLoading) return;
+    consumeAndRunPendingGoogleSync(useAppStore.getState()).then((res) => {
+      if (res && res.syncedApps.length > 0) {
+        pushLiveNotification({
+          category: 'Google Ecosystem',
+          headline: `Connected ${res.syncedApps.length} Google app${res.syncedApps.length === 1 ? '' : 's'}`,
+          subtitle: `Synced ${res.totalItems} item${res.totalItems === 1 ? '' : 's'} into your workspace automatically`,
+          badgeText: 'Connected',
+          badgeTone: 'emerald',
+          progress: 100
+        });
+      }
+    });
+  }, [isAuthenticated, isLoading]);
 
   useEffect(() => {
     if (darkMode) {
