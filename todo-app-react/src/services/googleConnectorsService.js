@@ -118,7 +118,7 @@ export function getStoredAccessToken() {
 
 export async function authorizeGoogleScopes(clientId, scopes = []) {
   if (!clientId) {
-    throw new Error('Add your Google OAuth Client ID first in Settings or Login.');
+    throw new Error('Google Workspace sign-in is not yet enabled on this deployment.');
   }
   const oauth2 = await loadGoogleGisScript();
   if (!oauth2?.initTokenClient) {
