@@ -84,6 +84,7 @@ const useAppStore = create(
 
           // Auth & Sync State
           isAuthenticated: false,
+          isGuest: false,
           userEmail: null,
           userId: null,
           syncStatus: 'idle', // idle, syncing, success, failed, offline
@@ -184,20 +185,33 @@ const useAppStore = create(
                 document.documentElement.classList.remove('dark');
               }
 
-              // Restore Supabase session
+              // Restore session
               const { user, error: sessionError } = await supabaseService.restoreSession();
               if (user && !sessionError) {
+                const guestFlag = !!user.isGuest;
                 set({
                   isAuthenticated: true,
+                  isGuest: guestFlag,
                   userEmail: user.email,
                   userId: user.id
                 });
 
-                // Pull data from cloud
-                await get().pullFromCloud();
-
-                // Setup realtime subscriptions
-                get().setupRealtimeSync();
+                if (guestFlag) {
+                  await get().seedStarterWorkspaceIfEmpty();
+                } else {
+                  const hadLocalBeforePull =
+                    get().tasks.length > 0 ||
+                    get().expenses.length > 0 ||
+                    get().notes.length > 0 ||
+                    get().habits.length > 0;
+                  // Pull data from cloud and push back any local guest upgrades
+                  await get().pullFromCloud();
+                  if (hadLocalBeforePull) {
+                    get().syncToCloud();
+                  }
+                  // Setup realtime subscriptions
+                  get().setupRealtimeSync();
+                }
               }
 
               // Setup network handlers (online/offline detection)
@@ -1668,6 +1682,7 @@ const useAppStore = create(
 
               set({
                 isAuthenticated: true,
+                isGuest: false,
                 userEmail: user.email,
                 userId: user.id,
                 syncStatus: 'idle'
@@ -1709,6 +1724,111 @@ const useAppStore = create(
             }
           },
 
+          seedStarterWorkspaceIfEmpty: async () => {
+            const s = get();
+            const isEmpty =
+              s.tasks.length === 0 &&
+              s.expenses.length === 0 &&
+              s.notes.length === 0 &&
+              s.habits.length === 0 &&
+              s.bucketList.length === 0;
+            if (!isEmpty) {
+              if (!s.onboardingCompleted) {
+                set({ onboardingCompleted: true });
+                await storage.set('onboardingCompleted', true);
+              }
+              return;
+            }
+
+            const todayStr = getLocalDateStr();
+            const nowIso = new Date().toISOString();
+            const starterTasks = [
+              {
+                id: 'starter_task_1',
+                text: 'Plan my top 3 priorities for today',
+                date: todayStr,
+                time: '09:30',
+                duration: 30,
+                priority: 'high',
+                tags: ['focus'],
+                completed: false,
+                createdAt: nowIso
+              },
+              {
+                id: 'starter_task_2',
+                text: 'Drag me onto an hour in Schedule view',
+                date: todayStr,
+                time: null,
+                duration: 60,
+                priority: 'medium',
+                tags: ['planning'],
+                completed: false,
+                createdAt: nowIso
+              }
+            ];
+            const starterHabits = [
+              {
+                id: 'starter_habit_1',
+                name: 'Morning sunlight and hydration',
+                frequency: 'daily',
+                category: 'health',
+                createdAt: nowIso
+              }
+            ];
+            const starterNotes = [
+              {
+                id: 'starter_note_1',
+                title: 'Welcome to your LIFE workspace',
+                content: 'Try natural voice capture in the top bar: say "spent 240 on coffee" or "call Alex tomorrow at 4pm". When ready to sync across devices, click Save & Sign In in the sidebar.',
+                category: 'Ideas',
+                pinned: true,
+                createdAt: nowIso,
+                updatedAt: nowIso
+              }
+            ];
+            const starterBucket = [
+              {
+                id: 'starter_bucket_1',
+                title: 'Build a calm, intentional weekly routine',
+                category: 'Growth',
+                priority: 'high',
+                completed: false,
+                createdAt: nowIso
+              }
+            ];
+
+            set({
+              tasks: starterTasks,
+              habits: starterHabits,
+              notes: starterNotes,
+              bucketList: starterBucket,
+              onboardingCompleted: true
+            });
+
+            await storage.setBatch({
+              tasks: starterTasks,
+              habits: starterHabits,
+              notes: starterNotes,
+              bucketList: starterBucket,
+              onboardingCompleted: true
+            });
+          },
+
+          enterGuestMode: async () => {
+            const { user } = supabaseService.signInAsGuest();
+            set({
+              isAuthenticated: true,
+              isGuest: true,
+              userEmail: user.email,
+              userId: user.id,
+              syncStatus: 'idle'
+            });
+            await storage.set('userEmail', user.email);
+            await storage.set('userId', user.id);
+            await get().seedStarterWorkspaceIfEmpty();
+            return user;
+          },
+
           signOut: async () => {
             try {
               supabaseService.unsubscribeFromChanges();
@@ -1719,6 +1839,7 @@ const useAppStore = create(
               // Complete wipe of user state to guarantee zero cross-user data leakage
               set({
                 isAuthenticated: false,
+                isGuest: false,
                 userEmail: null,
                 userId: null,
                 syncStatus: 'idle',
@@ -1757,7 +1878,7 @@ const useAppStore = create(
           // Cloud Sync Methods
           syncToCloud: async () => {
             const state = get();
-            if (!state.isAuthenticated || !state.userId) return;
+            if (!state.isAuthenticated || !state.userId || state.isGuest) return;
             if (state._syncInProgress) return;
 
             set({ _syncInProgress: true, syncStatus: 'syncing' });
@@ -1811,7 +1932,7 @@ const useAppStore = create(
 
           pullFromCloud: async () => {
             const state = get();
-            if (!state.isAuthenticated || !state.userId) return;
+            if (!state.isAuthenticated || !state.userId || state.isGuest) return;
 
             try {
               set({ syncStatus: 'syncing' });

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sunday System — Mockup (matches app theme)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['-apple-system','BlinkMacSystemFont','Inter','SF Pro Display','Segoe UI','Roboto','sans-serif']
+        },
+        colors: {
+          brand: '#667eea'
+        }
+      }
+    }
+  }
+</script>
+<style>
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Display', 'Segoe UI', sans-serif; letter-spacing: -0.01em; }
+
+  /* exact app glass-card */
+  .glass-card {
+    background: rgba(17,24,39,0.7);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37), inset 0 0 0 1px rgba(255,255,255,0.05);
+    border-radius: 16px;
+  }
+
+  /* exact app ultra-card dark */
+  .ultra-card {
+    background: rgb(31,41,55);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 2px 8px 0 rgba(0,0,0,0.3);
+    border-radius: 12px;
+  }
+  .light .ultra-card {
+    background: white;
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 2px 8px 0 rgba(0,0,0,0.06);
+  }
+
+  /* hover-lift from premium-effects.css */
+  .hover-lift { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); cursor: pointer; }
+  .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -15px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1); }
+
+  /* brand scrollbar from ultra-hd.css */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb { background: #667eea; border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+  /* sidebar active blue — exact from Sidebar.jsx */
+  .nav-active { background: rgba(30,58,138,0.3); color: #93c5fd; } /* dark:bg-blue-900/30 dark:text-blue-300 */
+  .nav-item { color: #d1d5db; transition: background 0.15s; border-radius: 8px; }
+  .nav-item:hover { background: #374151; } /* dark:hover:bg-gray-700 */
+
+  /* modal backdrop */
+  .modal-backdrop { backdrop-filter: blur(4px); background: rgba(0,0,0,0.5); }
+
+  /* streak dot */
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  /* brand button — btn-premium */
+  .btn-brand {
+    background: #667eea;
+    color: white;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 8px 18px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(102,126,234,0.2);
+  }
+  .btn-brand:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.6); }
+
+  textarea:focus, input:focus { outline: none; }
+
+  /* tile fill indicator */
+  .fill-pip { width: 7px; height: 7px; border-radius: 50%; }
+
+  /* completion check */
+  .check-box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #4b5563; flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; }
+  .check-box.done { background: #667eea; border-color: #667eea; }
+
+  /* dark mode toggle */
+  #theme-toggle { cursor: pointer; }
+</style>
+</head>
+<body class="dark bg-gray-900 text-gray-100 h-screen overflow-hidden flex">
+
+<!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+<!-- Exact replica of Sidebar.jsx: bg-white dark:bg-gray-800, border-r border-gray-200 dark:border-gray-700, w-64 -->
+<aside class="bg-gray-800 border-r border-gray-700 w-64 flex flex-col flex-shrink-0 h-screen overflow-hidden">
+
+  <!-- Header — "LIFE" logo, exact from Sidebar.jsx -->
+  <div class="p-4 border-b border-gray-700">
+    <div class="flex items-center justify-between">
+      <h1 class="text-xl font-bold text-blue-400">LIFE</h1>
+      <button id="theme-toggle" onclick="toggleTheme()" class="p-1.5 rounded-lg hover:bg-gray-700 text-gray-400 hover:text-white transition-colors text-sm" title="Toggle dark/light">🌙</button>
+    </div>
+  </div>
+
+  <!-- Nav — px-3 py-2.5 rounded-lg, exact classes from Sidebar.jsx -->
+  <nav class="flex-1 overflow-y-auto p-2 space-y-0.5">
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">⊞</span><span>Dashboard</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">✅</span><span>Tasks</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">💰</span><span>Expenses</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">📓</span><span>Notes</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">🔥</span><span>Habits</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">🍽️</span><span>Meals</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">⏰</span><span>Alarms</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">📔</span><span>Journal</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">🔔</span><span>Reminders</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">🌟</span><span>Bucket List</span>
+    </button>
+
+    <!-- Active: Sunday System — bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 -->
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-active text-left text-sm font-medium">
+      <span class="text-base">☀️</span>
+      <span>Sunday System</span>
+      <span class="ml-auto w-2 h-2 rounded-full bg-blue-400"></span>
+    </button>
+
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">🔗</span><span>Links</span>
+    </button>
+    <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg nav-item text-left text-sm">
+      <span class="text-base">⚙️</span><span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- User footer -->
+  <div class="p-3 border-t border-gray-700">
+    <div class="flex items-center gap-2 px-2 py-2">
+      <div class="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-xs font-bold text-white">D</div>
+      <span class="text-xs text-gray-400 truncate">deepanshu@gmail.com</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
+<main class="flex-1 flex flex-col overflow-hidden bg-gray-900">
+
+  <!-- ── Hero Header — same style as Dashboard: rgb(48,61,89) + glass-card ── -->
+  <div class="p-4 flex-shrink-0">
+    <div class="glass-card p-5 text-white" style="background:rgba(48,61,89,0.85);">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <h1 class="text-xl font-bold tracking-tight">Separation Sunday System™</h1>
+            <span class="text-xl">☀️</span>
+          </div>
+          <p class="text-sm text-white/70">Your weekly ritual for staying ahead — fill this out every Sunday morning.</p>
+        </div>
+
+        <!-- Week nav + metadata -->
+        <div class="flex items-center gap-3 flex-shrink-0">
+          <!-- Streak badge -->
+          <div class="bg-white/10 rounded-lg px-3 py-2 text-center border border-white/20">
+            <div class="text-lg font-bold text-orange-300">🔥 4</div>
+            <div class="text-[10px] text-white/60 uppercase tracking-wider">week streak</div>
+          </div>
+          <div class="bg-white/10 rounded-lg px-3 py-2 text-center border border-white/20">
+            <div class="text-lg font-bold text-red-300">⚠️ 2</div>
+            <div class="text-[10px] text-white/60 uppercase tracking-wider">missed</div>
+          </div>
+
+          <!-- Week picker -->
+          <div class="bg-white/10 rounded-lg border border-white/20 flex items-center">
+            <button class="px-3 py-2 hover:bg-white/10 rounded-l-lg text-white/70 hover:text-white transition-colors text-sm">‹</button>
+            <span class="px-3 py-2 text-sm font-semibold min-w-[100px] text-center">Jun 15, 2026</span>
+            <button class="px-3 py-2 hover:bg-white/10 rounded-r-lg text-white/30 cursor-not-allowed text-sm">›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metadata row inside hero -->
+      <div class="mt-4 flex items-center gap-4 pt-4 border-t border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-white/50 uppercase tracking-wider">Monthly Goal</span>
+          <input class="bg-white/10 border border-white/20 rounded-lg px-3 py-1.5 text-sm text-white placeholder-white/30 focus:border-white/40 w-44" value="Ship Sunday feature" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-white/50 uppercase tracking-wider">Magic Habits</span>
+          <input class="bg-white/10 border border-white/20 rounded-lg px-3 py-1.5 text-sm text-white placeholder-white/30 focus:border-white/40 w-36" value="Gym · Read · Code" />
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <span class="text-xs text-white/50 uppercase tracking-wider">Status</span>
+          <span class="bg-green-500/20 text-green-300 border border-green-400/30 rounded-lg px-3 py-1.5 text-xs font-semibold">✓ Completed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ BOARD ══════════════ -->
+  <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-4">
+
+    <!-- ── ROW LABEL 1 ── -->
+    <div class="flex items-center gap-3">
+      <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2 py-1 bg-gray-800 border border-gray-700 rounded-lg">🔍 Review / Preview</span>
+      <div class="flex-1 h-px bg-gray-700/50"></div>
+      <span class="text-xs text-gray-600">Look back · leap forward</span>
+    </div>
+
+    <!-- ROW 1: 3 review tiles — bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 -->
+    <div class="grid grid-cols-3 gap-4">
+
+      <!-- Wins -->
+      <div onclick="openModal('wins')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">💎</span>
+            <span class="text-sm font-semibold text-gray-100">Diamond / Wins</span>
+          </div>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">click to edit</span>
+        </div>
+        <ul class="space-y-2 mb-3">
+          <li class="flex items-start gap-2 text-sm text-gray-300">
+            <span class="text-yellow-400 mt-0.5 text-xs font-bold">◆</span>Shipped expense sync fix
+          </li>
+          <li class="flex items-start gap-2 text-sm text-gray-300">
+            <span class="text-yellow-400 mt-0.5 text-xs font-bold">◆</span>Hit gym 5/7 days
+          </li>
+          <li class="flex items-start gap-2 text-sm text-gray-500 italic">
+            <span class="text-gray-700 mt-0.5 text-xs">◆</span>Add a win...
+          </li>
+        </ul>
+        <div class="flex items-center gap-1.5 pt-3 border-t border-gray-700">
+          <div class="fill-pip bg-yellow-400"></div>
+          <div class="fill-pip bg-yellow-400"></div>
+          <div class="fill-pip bg-gray-700"></div>
+          <span class="text-[10px] text-gray-600 ml-1">2 / 3</span>
+        </div>
+      </div>
+
+      <!-- Lessons -->
+      <div onclick="openModal('lessons')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🪨</span>
+            <span class="text-sm font-semibold text-gray-100">Rocks / Lessons</span>
+          </div>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">click to edit</span>
+        </div>
+        <ul class="space-y-2 mb-3">
+          <li class="flex items-start gap-2 text-sm text-gray-300">
+            <span class="text-blue-400 mt-0.5 text-xs">●</span>Don't skip planning — cost 2hrs
+          </li>
+          <li class="flex items-start gap-2 text-sm text-gray-300">
+            <span class="text-blue-400 mt-0.5 text-xs">●</span>Deep work &gt; multitasking
+          </li>
+          <li class="flex items-start gap-2 text-sm text-gray-300">
+            <span class="text-blue-400 mt-0.5 text-xs">●</span>Sleep is non-negotiable
+          </li>
+        </ul>
+        <div class="flex items-center gap-1.5 pt-3 border-t border-gray-700">
+          <div class="fill-pip bg-blue-400"></div>
+          <div class="fill-pip bg-blue-400"></div>
+          <div class="fill-pip bg-blue-400"></div>
+          <span class="text-[10px] text-gray-600 ml-1">3 / 3</span>
+        </div>
+      </div>
+
+      <!-- Stars -->
+      <div onclick="openModal('stars')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">⭐</span>
+            <span class="text-sm font-semibold text-gray-100">Stars / Excited for...</span>
+          </div>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">click to edit</span>
+        </div>
+        <ul class="space-y-2 mb-3">
+          <li class="flex items-start gap-2 text-sm text-gray-300">
+            <span class="text-green-400 mt-0.5 text-xs">★</span>Sunday System launching!
+          </li>
+          <li class="flex items-start gap-2 text-sm text-gray-500 italic">
+            <span class="text-gray-700 mt-0.5 text-xs">★</span>Add something exciting...
+          </li>
+          <li class="flex items-start gap-2 text-sm text-gray-500 italic">
+            <span class="text-gray-700 mt-0.5 text-xs">★</span>Add something exciting...
+          </li>
+        </ul>
+        <div class="flex items-center gap-1.5 pt-3 border-t border-gray-700">
+          <div class="fill-pip bg-green-400"></div>
+          <div class="fill-pip bg-gray-700"></div>
+          <div class="fill-pip bg-gray-700"></div>
+          <span class="text-[10px] text-gray-600 ml-1">1 / 3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROW LABEL 2 ── -->
+    <div class="flex items-center gap-3">
+      <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2 py-1 bg-gray-800 border border-gray-700 rounded-lg">🎯 Win the Week — Focus</span>
+      <div class="flex-1 h-px bg-gray-700/50"></div>
+      <span class="text-xs text-gray-600">Balance across all life areas</span>
+    </div>
+
+    <!-- ROW 2: 4 focus tiles -->
+    <div class="grid grid-cols-4 gap-4">
+
+      <div onclick="openModal('work')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group min-h-[130px]">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">💼</span>
+            <span class="text-sm font-semibold text-gray-100">Work</span>
+          </div>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">edit</span>
+        </div>
+        <p class="text-sm text-gray-300 leading-relaxed">Ship Sunday System. Prep client pitch. Refactor auth flow.</p>
+      </div>
+
+      <div onclick="openModal('personal')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group min-h-[130px]">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🧘</span>
+            <span class="text-sm font-semibold text-gray-100">Personal</span>
+          </div>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">edit</span>
+        </div>
+        <p class="text-sm text-gray-300 leading-relaxed">Gym every day. Read 30 min. Sleep by 11pm.</p>
+      </div>
+
+      <div onclick="openModal('wealth')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group min-h-[130px]">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">💰</span>
+            <span class="text-sm font-semibold text-gray-100">Wealth</span>
+          </div>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">edit</span>
+        </div>
+        <p class="text-sm text-gray-500 italic text-sm">Click to add your wealth focus...</p>
+      </div>
+
+      <div onclick="openModal('relationships')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group min-h-[130px]">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">❤️</span>
+            <span class="text-sm font-semibold text-gray-100">Relationships</span>
+          </div>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">edit</span>
+        </div>
+        <p class="text-sm text-gray-300 leading-relaxed">Call parents Sunday. Coffee with Arjun Tuesday.</p>
+      </div>
+    </div>
+
+    <!-- ── ROW LABEL 3 ── -->
+    <div class="flex items-center gap-3">
+      <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2 py-1 bg-gray-800 border border-gray-700 rounded-lg">⚡ Commit to 3 — Daily Execution</span>
+      <div class="flex-1 h-px bg-gray-700/50"></div>
+      <span class="text-xs text-gray-600">Top 3 non-negotiables per day</span>
+    </div>
+
+    <!-- ROW 3: Mon–Thu + FYF -->
+    <div class="grid grid-cols-5 gap-4">
+
+      <!-- Monday -->
+      <div onclick="openModal('monday')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-semibold text-gray-100">Monday</span>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">edit</span>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2">
+            <div class="check-box done"><svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+            <span class="text-xs text-gray-500 line-through">Review PRs</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-300">Write feature spec</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-300">Client email</span>
+          </div>
+        </div>
+        <!-- day progress -->
+        <div class="mt-3 pt-3 border-t border-gray-700">
+          <div class="flex justify-between text-[10px] text-gray-600 mb-1"><span>Progress</span><span>1/3</span></div>
+          <div class="h-1.5 bg-gray-700 rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width:33%;background:#667eea"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tuesday -->
+      <div onclick="openModal('tuesday')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-semibold text-gray-100">Tuesday</span>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">edit</span>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-300">Build tile UI</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-300">Coffee w/ Arjun</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-500 italic">+ Add task...</span>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-gray-700">
+          <div class="flex justify-between text-[10px] text-gray-600 mb-1"><span>Progress</span><span>0/3</span></div>
+          <div class="h-1.5 bg-gray-700 rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width:0%;background:#667eea"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wednesday -->
+      <div onclick="openModal('wednesday')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-semibold text-gray-100">Wednesday</span>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">edit</span>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-500 italic">+ Add task...</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-500 italic">+ Add task...</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-500 italic">+ Add task...</span>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-gray-700">
+          <div class="flex justify-between text-[10px] text-gray-600 mb-1"><span>Progress</span><span>0/3</span></div>
+          <div class="h-1.5 bg-gray-700 rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- Thursday -->
+      <div onclick="openModal('thursday')" class="hover-lift bg-gray-800 border border-gray-700 rounded-lg shadow-md p-4 group">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-semibold text-gray-100">Thursday</span>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">edit</span>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-500 italic">+ Add task...</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-500 italic">+ Add task...</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="check-box"></div>
+            <span class="text-xs text-gray-500 italic">+ Add task...</span>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-gray-700">
+          <div class="flex justify-between text-[10px] text-gray-600 mb-1"><span>Progress</span><span>0/3</span></div>
+          <div class="h-1.5 bg-gray-700 rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- FYF Targets — slightly accent-bordered like a special card -->
+      <div onclick="openModal('fyf')" class="hover-lift bg-gray-800 rounded-lg shadow-md p-4 group" style="border:1px solid rgba(102,126,234,0.35);">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🎯</span>
+            <span class="text-sm font-semibold text-gray-100">FYF Targets</span>
+          </div>
+          <span class="text-[10px] text-gray-600 group-hover:text-blue-400 transition-colors">edit</span>
+        </div>
+        <p class="text-xs text-gray-500 italic leading-relaxed">Set your non-negotiable end-of-week outcomes here. Make them measurable.</p>
+        <div class="mt-3 pt-3 border-t border-gray-700/60">
+          <span class="text-[10px] px-2 py-1 rounded-md text-blue-400 font-medium" style="background:rgba(102,126,234,0.1)">Empty — click to fill</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ STREAK HISTORY — same card style ══════ -->
+    <div class="bg-gray-800 border border-gray-700 rounded-lg shadow-md p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🔥</span>
+          <span class="text-sm font-semibold text-gray-100">Sunday Ritual History</span>
+        </div>
+        <div class="flex items-center gap-4 text-xs text-gray-500">
+          <div class="flex items-center gap-1.5"><span class="dot bg-green-500"></span>Done</div>
+          <div class="flex items-center gap-1.5"><span class="dot bg-red-500"></span>Missed</div>
+          <div class="flex items-center gap-1.5"><span class="dot bg-gray-600"></span>Upcoming</div>
+        </div>
+      </div>
+
+      <!-- Dots row -->
+      <div class="flex flex-wrap gap-x-4 gap-y-3 items-end">
+        <!-- Past done -->
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer" title="Jan 5 — Completed"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Jan 5</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer" title="Jan 12 — Completed"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Jan 12</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer" title="Jan 19 — Completed"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Jan 19</span></div>
+        <!-- Missed -->
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer" title="Jan 26 — Missed"><span class="dot bg-red-500" style="box-shadow:0 0 0 2px rgba(239,68,68,0.25)"></span><span class="text-[9px] text-red-600">Jan 26</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Feb 2</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Feb 9</span></div>
+        <!-- Missed -->
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer" title="Feb 16 — Missed"><span class="dot bg-red-500" style="box-shadow:0 0 0 2px rgba(239,68,68,0.25)"></span><span class="text-[9px] text-red-600">Feb 16</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Feb 23</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Mar 2</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Mar 9</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Mar 16</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Mar 23</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Mar 30</span></div>
+        <span class="text-xs text-gray-700 self-center">• • •</span>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Jun 1</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer"><span class="dot bg-green-500"></span><span class="text-[9px] text-gray-600">Jun 8</span></div>
+        <!-- Current — highlighted with ring -->
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer">
+          <span class="dot bg-green-400" style="box-shadow:0 0 0 3px rgba(74,222,128,0.4)"></span>
+          <span class="text-[9px] text-green-400 font-semibold">Jun 15</span>
+        </div>
+        <!-- Upcoming — dimmed -->
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer opacity-30"><span class="dot bg-gray-600"></span><span class="text-[9px] text-gray-600">Jun 22</span></div>
+        <div class="flex flex-col items-center gap-1.5 cursor-pointer opacity-30"><span class="dot bg-gray-600"></span><span class="text-[9px] text-gray-600">Jun 29</span></div>
+      </div>
+
+      <!-- Stats — same inner bg pattern: bg-gray-50 dark:bg-gray-900 -->
+      <div class="mt-4 pt-4 border-t border-gray-700 grid grid-cols-4 gap-3">
+        <div class="text-center p-3 bg-gray-900 rounded-lg border border-gray-700/50">
+          <p class="text-2xl font-bold text-orange-400">4</p>
+          <p class="text-xs text-gray-500 mt-0.5">Current streak</p>
+        </div>
+        <div class="text-center p-3 bg-gray-900 rounded-lg border border-gray-700/50">
+          <p class="text-2xl font-bold text-green-400">13</p>
+          <p class="text-xs text-gray-500 mt-0.5">Total done</p>
+        </div>
+        <div class="text-center p-3 bg-gray-900 rounded-lg border border-gray-700/50">
+          <p class="text-2xl font-bold text-red-400">2</p>
+          <p class="text-xs text-gray-500 mt-0.5">Missed</p>
+        </div>
+        <div class="text-center p-3 bg-gray-900 rounded-lg border border-gray-700/50">
+          <p class="text-2xl font-bold" style="color:#667eea">87%</p>
+          <p class="text-xs text-gray-500 mt-0.5">Completion rate</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /board -->
+</main>
+
+<!-- ═══════════════════════════ MODAL ═══════════════════════════ -->
+<!-- bg-white dark:bg-gray-800, border border-gray-200 dark:border-gray-700 — exact app modal pattern -->
+<div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop" onclick="closeModal(event)">
+  <div class="bg-gray-800 border border-gray-700 rounded-xl w-full max-w-md mx-4 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-700">
+      <div class="flex items-center gap-3">
+        <span id="m-icon" class="text-2xl">💎</span>
+        <div>
+          <h2 id="m-title" class="text-sm font-semibold text-gray-100">Diamond / Wins</h2>
+          <p class="text-xs text-gray-500">Week of Jun 15, 2026</p>
+        </div>
+      </div>
+      <button onclick="closeModal()" class="text-gray-500 hover:text-gray-200 transition-colors p-1 rounded-lg hover:bg-gray-700 text-lg leading-none">✕</button>
+    </div>
+    <div id="m-body" class="px-5 py-4"></div>
+    <div class="flex items-center justify-end gap-3 px-5 py-4 border-t border-gray-700">
+      <button onclick="closeModal()" class="px-4 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">Cancel</button>
+      <button onclick="saveModal()" class="btn-brand">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── input / textarea classes matching app's dark input style ──
+const inp = 'w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-600 focus:border-blue-400';
+const ta  = inp + ' resize-none h-28';
+
+const configs = {
+  wins: {
+    icon:'💎', title:'Diamond / Wins',
+    body:`<p class="text-xs text-gray-500 mb-3">Your biggest wins this past week. Be specific.</p>
+    <div class="space-y-2">
+      <div class="flex items-center gap-2"><span class="text-yellow-400 text-xs font-bold">◆</span><input class="${inp}" value="Shipped expense sync fix"/></div>
+      <div class="flex items-center gap-2"><span class="text-yellow-400 text-xs font-bold">◆</span><input class="${inp}" value="Hit gym 5/7 days"/></div>
+      <div class="flex items-center gap-2"><span class="text-yellow-400 text-xs font-bold">◆</span><input class="${inp}" placeholder="Add a win..."/></div>
+    </div>`
+  },
+  lessons: {
+    icon:'🪨', title:'Rocks / Lessons',
+    body:`<p class="text-xs text-gray-500 mb-3">What did you learn? What went wrong?</p>
+    <div class="space-y-2">
+      <div class="flex items-center gap-2"><span class="text-blue-400 text-xs">●</span><input class="${inp}" value="Don't skip planning — cost 2hrs"/></div>
+      <div class="flex items-center gap-2"><span class="text-blue-400 text-xs">●</span><input class="${inp}" value="Deep work > multitasking"/></div>
+      <div class="flex items-center gap-2"><span class="text-blue-400 text-xs">●</span><input class="${inp}" value="Sleep is non-negotiable"/></div>
+    </div>`
+  },
+  stars: {
+    icon:'⭐', title:'Stars / Excited for...',
+    body:`<p class="text-xs text-gray-500 mb-3">What are you genuinely looking forward to?</p>
+    <div class="space-y-2">
+      <div class="flex items-center gap-2"><span class="text-green-400 text-xs">★</span><input class="${inp}" value="Sunday System launching!"/></div>
+      <div class="flex items-center gap-2"><span class="text-green-400 text-xs">★</span><input class="${inp}" placeholder="Add something to look forward to..."/></div>
+      <div class="flex items-center gap-2"><span class="text-green-400 text-xs">★</span><input class="${inp}" placeholder="Add something to look forward to..."/></div>
+    </div>`
+  },
+  work: {
+    icon:'💼', title:'Work Focus',
+    body:`<p class="text-xs text-gray-500 mb-3">Professional goals and priorities for the week.</p><textarea class="${ta}">Ship Sunday System feature. Prep client pitch. Refactor auth flow.</textarea>`
+  },
+  personal: {
+    icon:'🧘', title:'Personal Focus',
+    body:`<p class="text-xs text-gray-500 mb-3">Self-care, hobbies, and personal development.</p><textarea class="${ta}">Gym every day. Read 30 min. Sleep by 11pm.</textarea>`
+  },
+  wealth: {
+    icon:'💰', title:'Wealth Focus',
+    body:`<p class="text-xs text-gray-500 mb-3">Financial goals, investments, or budget intentions.</p><textarea class="${ta}" placeholder="e.g. Review monthly budget, add to SIP, track spending..."></textarea>`
+  },
+  relationships: {
+    icon:'❤️', title:'Relationships Focus',
+    body:`<p class="text-xs text-gray-500 mb-3">Intentional time for people who matter.</p><textarea class="${ta}">Call parents Sunday. Coffee with Arjun Tuesday.</textarea>`
+  },
+  monday: {
+    icon:'📅', title:'Monday — Top 3',
+    body:`<p class="text-xs text-gray-500 mb-3">3 non-negotiables. Tick them off as you go.</p>
+    <div class="space-y-2">
+      <div class="flex items-center gap-3">
+        <div class="check-box done flex-shrink-0"><svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+        <input class="${inp} line-through text-gray-500" value="Review PRs"/>
+      </div>
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" value="Write feature spec"/></div>
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" value="Client email"/></div>
+    </div>`
+  },
+  tuesday: {
+    icon:'📅', title:'Tuesday — Top 3',
+    body:`<p class="text-xs text-gray-500 mb-3">3 non-negotiables for Tuesday.</p>
+    <div class="space-y-2">
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" value="Build tile UI"/></div>
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" value="Coffee with Arjun"/></div>
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" placeholder="+ Add task..."/></div>
+    </div>`
+  },
+  wednesday: {
+    icon:'📅', title:'Wednesday — Top 3',
+    body:`<p class="text-xs text-gray-500 mb-3">3 non-negotiables for Wednesday.</p>
+    <div class="space-y-2">
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" placeholder="+ Add task..."/></div>
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" placeholder="+ Add task..."/></div>
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" placeholder="+ Add task..."/></div>
+    </div>`
+  },
+  thursday: {
+    icon:'📅', title:'Thursday — Top 3',
+    body:`<p class="text-xs text-gray-500 mb-3">3 non-negotiables for Thursday.</p>
+    <div class="space-y-2">
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" placeholder="+ Add task..."/></div>
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" placeholder="+ Add task..."/></div>
+      <div class="flex items-center gap-3"><div class="check-box flex-shrink-0"></div><input class="${inp}" placeholder="+ Add task..."/></div>
+    </div>`
+  },
+  fyf: {
+    icon:'🎯', title:'FYF Targets',
+    body:`<p class="text-xs text-gray-500 mb-3">What specific targets must you hit by end of week? Make them measurable.</p>
+    <textarea class="${ta}" placeholder="e.g. Ship Sunday System to prod&#10;Close 1 client deal&#10;Read 100 pages&#10;Spend ₹0 on delivery"></textarea>`
+  }
+};
+
+function openModal(type) {
+  const c = configs[type];
+  document.getElementById('m-icon').textContent = c.icon;
+  document.getElementById('m-title').textContent = c.title;
+  document.getElementById('m-body').innerHTML = c.body;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal'))
+    document.getElementById('modal').classList.add('hidden');
+}
+function saveModal() {
+  document.getElementById('modal').classList.add('hidden');
+}
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+// Light/dark toggle
+let dark = true;
+function toggleTheme() {
+  dark = !dark;
+  document.documentElement.classList.toggle('dark', dark);
+  document.body.className = dark
+    ? 'dark bg-gray-900 text-gray-100 h-screen overflow-hidden flex'
+    : 'bg-gray-100 text-gray-900 h-screen overflow-hidden flex';
+  document.getElementById('theme-toggle').textContent = dark ? '🌙' : '☀️';
+  // Update sidebar
+  const aside = document.querySelector('aside');
+  aside.className = dark
+    ? 'bg-gray-800 border-r border-gray-700 w-64 flex flex-col flex-shrink-0 h-screen overflow-hidden'
+    : 'bg-white border-r border-gray-200 w-64 flex flex-col flex-shrink-0 h-screen overflow-hidden';
+}
+</script>
+</body>
+</html>

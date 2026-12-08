@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import LandingNavbar from './LandingNavbar';
 import DashboardPreview from './DashboardPreview';
 
-export default function HeroSection({ onLogin }) {
+export default function HeroSection({ onLogin, onTryGuest }) {
   return (
     <div className="relative w-full min-h-screen bg-[#d9d9d9] rounded-2xl sm:rounded-3xl">
       {/* Video container - clips the video to rounded corners */}
@@ -40,11 +40,22 @@ export default function HeroSection({ onLogin }) {
             15+ productivity tools. Tasks, expenses, habits, journal — all in one beautiful app.
           </p>
 
-          <button onClick={onLogin}
-            className="mt-6 sm:mt-8 inline-flex items-center gap-3 bg-[#0b0f1a] text-white rounded-full pl-6 sm:pl-7 pr-2 py-2 sm:py-2.5 text-[14px] hover:bg-[#1a1f2e] transition">
-            Get Started Free
-            <span className="bg-white/15 rounded-full p-1.5"><ChevronRight size={16} /></span>
-          </button>
+          <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button onClick={onLogin}
+              className="inline-flex items-center gap-3 bg-[#0b0f1a] text-white rounded-full pl-6 sm:pl-7 pr-2 py-2 sm:py-2.5 text-[14px] hover:bg-[#1a1f2e] transition shadow-lg">
+              Get Started Free
+              <span className="bg-white/15 rounded-full p-1.5"><ChevronRight size={16} /></span>
+            </button>
+            {onTryGuest && (
+              <button
+                type="button"
+                onClick={onTryGuest}
+                className="inline-flex items-center gap-2 bg-white/85 backdrop-blur-md text-neutral-900 border border-black/10 rounded-full px-5 py-2.5 text-[14px] font-medium hover:bg-white transition shadow-sm"
+              >
+                Try Live Workspace
+              </button>
+            )}
+          </div>
 
           <DashboardPreview />
         </div>

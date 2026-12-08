@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
 import { fetchLinkPreview, normalizeUrl } from '@/services/linkPreviewService';
@@ -9,6 +10,7 @@ import {
 
 const LinkManager = () => {
   const { links, addLink, updateLink, deleteLink } = useAppStore();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [urlInput, setUrlInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -17,6 +19,17 @@ const LinkManager = () => {
   const [newCategory, setNewCategory] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    const sharedUrl = searchParams.get('url');
+    const sharedText = searchParams.get('text');
+    const extractedFromText = sharedText?.match(/https?:\/\/\S+/)?.[0];
+    const incoming = sharedUrl || extractedFromText;
+    if (incoming) {
+      setUrlInput(incoming);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const categories = ['all', 'pinned', 'work', 'personal', 'resources', 'social', 'news', 'entertainment'];
 

@@ -104,6 +104,20 @@ const GlobalVoiceButton = () => {
     }
   };
 
+  useEffect(() => {
+    const onOpenCapture = () => {
+      if (recognition.current) {
+        if (!isListening) {
+          try { recognition.current.start(); } catch {}
+        }
+      } else {
+        navigate('/');
+      }
+    };
+    window.addEventListener('life:open-voice-capture', onOpenCapture);
+    return () => window.removeEventListener('life:open-voice-capture', onOpenCapture);
+  }, [isListening, navigate]);
+
   if (!isSupported) return null;
 
   return (

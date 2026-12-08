@@ -289,6 +289,7 @@ const TaskManager = () => {
               onSelectTask={(id) => setSelectedTaskId(id)}
               onToggleTask={toggleTask}
               onAddTask={addTask}
+              onUpdateTask={updateTask}
             />
           ) : (
           <div className="space-y-4">

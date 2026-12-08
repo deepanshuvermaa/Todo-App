@@ -1,26 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import useAppStore from '@/store/useAppStore';
 import Sidebar from './components/Sidebar';
+import MobileBottomNav from './components/MobileBottomNav';
 import GlobalSearch from './components/GlobalSearch';
 import ErrorBoundary from './components/ErrorBoundary';
 import TaskManager from '@/features/tasks/TaskManager';
-import ExpenseManager from '@/features/expenses/ExpenseManager';
-import NotesManager from '@/features/notes/NotesManager';
-import HabitTracker from '@/features/habits/HabitTracker';
-import MealTracker from '@/features/meals/MealTracker';
-import AlarmManager from '@/features/alarms/AlarmManager';
-import SimpleMovieRecommendations from '@/features/movies/SimpleMovieRecommendations';
-import CallReminders from '@/features/reminders/CallReminders';
-import DailyJournal from '@/features/journal/DailyJournal';
-import BucketList from '@/features/bucket/BucketList';
 import Dashboard from '@/features/dashboard/Dashboard';
-import Settings from '@/features/settings/Settings';
-import VoiceCommands from '@/features/voice/VoiceCommands';
-import TextExtraction from '@/features/ocr/TextExtraction';
-import LinkManager from '@/features/links/LinkManager';
-import History from '@/features/history/History';
-import About from '@/features/about/About';
 import GlobalVoiceButton from './components/GlobalVoiceButton';
 import LivePushBanner from './components/LivePushBanner';
 import InteractiveOnboarding from './components/Onboarding/InteractiveOnboarding';
@@ -28,12 +14,28 @@ import LoadingScreen from './components/LoadingScreen';
 import { consumeAndRunPendingGoogleSync } from './services/googleConnectorsService';
 import { pushLiveNotification } from './services/notificationService';
 import AuthModal from '@/features/auth/AuthModal';
-import SundayRitual from '@/features/sundayRitual/SundayRitual';
-import AdminPanel from '@/features/admin/AdminPanel';
 import LandingPage from '@/pages/LandingPage';
 import useKeyboardShortcuts from '@/hooks/useKeyboardShortcuts';
 import { Search, Menu, Plus, Compass } from 'lucide-react';
 import './index.css';
+
+const ExpenseManager = lazy(() => import('@/features/expenses/ExpenseManager'));
+const NotesManager = lazy(() => import('@/features/notes/NotesManager'));
+const HabitTracker = lazy(() => import('@/features/habits/HabitTracker'));
+const MealTracker = lazy(() => import('@/features/meals/MealTracker'));
+const AlarmManager = lazy(() => import('@/features/alarms/AlarmManager'));
+const SimpleMovieRecommendations = lazy(() => import('@/features/movies/SimpleMovieRecommendations'));
+const CallReminders = lazy(() => import('@/features/reminders/CallReminders'));
+const DailyJournal = lazy(() => import('@/features/journal/DailyJournal'));
+const BucketList = lazy(() => import('@/features/bucket/BucketList'));
+const Settings = lazy(() => import('@/features/settings/Settings'));
+const VoiceCommands = lazy(() => import('@/features/voice/VoiceCommands'));
+const TextExtraction = lazy(() => import('@/features/ocr/TextExtraction'));
+const LinkManager = lazy(() => import('@/features/links/LinkManager'));
+const History = lazy(() => import('@/features/history/History'));
+const About = lazy(() => import('@/features/about/About'));
+const SundayRitual = lazy(() => import('@/features/sundayRitual/SundayRitual'));
+const AdminPanel = lazy(() => import('@/features/admin/AdminPanel'));
 
 const ROUTE_TITLES = {
   '/': 'Daily Overview',
@@ -60,6 +62,7 @@ const ROUTE_TITLES = {
 function AppContent() {
   const {
     initialize,
+    enterGuestMode,
     isLoading,
     darkMode,
     isAuthenticated
@@ -74,8 +77,13 @@ function AppContent() {
 
   useEffect(() => {
     const openTour = () => setShowOnboarding(true);
+    const openAuth = () => setShowAuthModal(true);
     window.addEventListener('life:open-onboarding', openTour);
-    return () => window.removeEventListener('life:open-onboarding', openTour);
+    window.addEventListener('life:open-auth', openAuth);
+    return () => {
+      window.removeEventListener('life:open-onboarding', openTour);
+      window.removeEventListener('life:open-auth', openAuth);
+    };
   }, []);
 
   useEffect(() => {
@@ -182,12 +190,19 @@ function AppContent() {
   if (!isAuthenticated) {
     return (
       <>
-        <LandingPage onLogin={() => setShowAuthModal(true)} />
+        <LandingPage
+          onLogin={() => setShowAuthModal(true)}
+          onTryGuest={() => enterGuestMode()}
+        />
         {showAuthModal && (
           <AuthModal
             onSuccess={() => {
               setShowAuthModal(false);
               initialize();
+            }}
+            onTryGuest={async () => {
+              await enterGuestMode();
+              setShowAuthModal(false);
             }}
             onClose={() => setShowAuthModal(false)}
           />
@@ -293,32 +308,50 @@ function AppContent() {
 
             {/* Fluid Architectural Canvas */}
             <main className="flex-1 overflow-y-auto bg-[#F5F4F0] dark:bg-[#09090B]" role="main">
-              <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
-                <Routes>
-                  <Route path="/" element={<Dashboard />} />
-                  <Route path="/tasks" element={<TaskManager />} />
-                  <Route path="/expenses" element={<ExpenseManager />} />
-                  <Route path="/notes" element={<NotesManager />} />
-                  <Route path="/habits" element={<HabitTracker />} />
-                  <Route path="/meals" element={<MealTracker />} />
-                  <Route path="/alarms" element={<AlarmManager />} />
-                  <Route path="/movies" element={<SimpleMovieRecommendations />} />
-                  <Route path="/journal" element={<DailyJournal />} />
-                  <Route path="/reminders" element={<CallReminders />} />
-                  <Route path="/bucket" element={<BucketList />} />
-                  <Route path="/voice" element={<VoiceCommands />} />
-                  <Route path="/ocr" element={<TextExtraction />} />
-                  <Route path="/links" element={<LinkManager />} />
-                  <Route path="/history" element={<History />} />
-                  <Route path="/sunday-ritual" element={<SundayRitual />} />
-                  <Route path="/admin" element={<AdminPanel />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/settings" element={<Settings />} />
-                </Routes>
+              <div className="w-full px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-8">
+                <Suspense
+                  fallback={
+                    <div className="py-20 text-center text-xs font-mono text-zinc-400">
+                      Loading workspace module...
+                    </div>
+                  }
+                >
+                  <Routes>
+                    <Route path="/" element={<Dashboard />} />
+                    <Route path="/tasks" element={<TaskManager />} />
+                    <Route path="/expenses" element={<ExpenseManager />} />
+                    <Route path="/notes" element={<NotesManager />} />
+                    <Route path="/habits" element={<HabitTracker />} />
+                    <Route path="/meals" element={<MealTracker />} />
+                    <Route path="/alarms" element={<AlarmManager />} />
+                    <Route path="/movies" element={<SimpleMovieRecommendations />} />
+                    <Route path="/journal" element={<DailyJournal />} />
+                    <Route path="/reminders" element={<CallReminders />} />
+                    <Route path="/bucket" element={<BucketList />} />
+                    <Route path="/voice" element={<VoiceCommands />} />
+                    <Route path="/ocr" element={<TextExtraction />} />
+                    <Route path="/links" element={<LinkManager />} />
+                    <Route path="/history" element={<History />} />
+                    <Route path="/sunday-ritual" element={<SundayRitual />} />
+                    <Route path="/admin" element={<AdminPanel />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/settings" element={<Settings />} />
+                  </Routes>
+                </Suspense>
               </div>
             </main>
           </div>
         </div>
+        <MobileBottomNav onOpenMenu={() => setSidebarOpen(true)} />
+        {showAuthModal && (
+          <AuthModal
+            onSuccess={() => {
+              setShowAuthModal(false);
+              initialize();
+            }}
+            onClose={() => setShowAuthModal(false)}
+          />
+        )}
       </div>
     </ErrorBoundary>
   );

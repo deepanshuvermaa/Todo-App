@@ -1,10 +1,20 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import useAppStore from '@/store/useAppStore';
 import { runOCR, parseReceiptData } from '@/services/ocrService';
 import {
   Upload, Camera, CheckSquare, FileText, DollarSign,
-  Copy, Check, Trash2, Loader2, ScanText, Languages
+  Copy, Check, Trash2, Loader2, ScanText, Languages, Receipt
 } from 'lucide-react';
+
+const RECEIPT_CATEGORIES = [
+  'Food & Dining',
+  'Shopping',
+  'Transport',
+  'Utilities',
+  'Entertainment',
+  'Health',
+  'Other'
+];
 
 const TextExtraction = () => {
   const { addTask, addNote, addExpense } = useAppStore();
@@ -18,6 +28,27 @@ const TextExtraction = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [feedback, setFeedback] = useState('');
   const [copied, setCopied] = useState(false);
+  const [receiptDraft, setReceiptDraft] = useState(null);
+
+  useEffect(() => {
+    if (!extractedText.trim()) {
+      setReceiptDraft(null);
+      return;
+    }
+    const parsed = parseReceiptData(extractedText);
+    const amountNum = parseFloat(parsed.amount);
+    if (amountNum > 0) {
+      setReceiptDraft({
+        description: parsed.description || 'Scanned receipt',
+        amount: String(parsed.amount),
+        category: RECEIPT_CATEGORIES.includes(parsed.category) ? parsed.category : 'Other',
+        date: parsed.date || new Date().toISOString().split('T')[0],
+        paymentMethod: parsed.paymentMethod || 'card'
+      });
+    } else {
+      setReceiptDraft(null);
+    }
+  }, [extractedText]);
 
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
@@ -106,12 +137,45 @@ const TextExtraction = () => {
     setExtractedText('');
   };
 
+  const saveConfirmedReceipt = async () => {
+    if (!receiptDraft) return;
+    const parsedAmount = parseFloat(receiptDraft.amount);
+    if (!parsedAmount || parsedAmount <= 0) {
+      notify('Enter a valid amount greater than 0 before saving');
+      return;
+    }
+
+    await addExpense({
+      amount: parsedAmount,
+      category: receiptDraft.category,
+      description: receiptDraft.description.trim() || 'Scanned receipt',
+      date: receiptDraft.date,
+      paymentMethod: receiptDraft.paymentMethod || 'card',
+      isRecurring: false,
+      tags: ['ocr-receipt']
+    });
+    notify(`Added ₹${parsedAmount.toFixed(2)} (${receiptDraft.category}) to Expenses`);
+    setExtractedText('');
+    setReceiptDraft(null);
+  };
+
   const sendToExpense = async () => {
     if (!extractedText.trim()) return;
+    if (receiptDraft) {
+      await saveConfirmedReceipt();
+      return;
+    }
     const parsed = parseReceiptData(extractedText);
     const parsedAmount = parseFloat(parsed.amount);
     if (!parsedAmount || parsedAmount <= 0) {
-      notify('No total amount detected in text — edit or enter amount manually on Expenses');
+      setReceiptDraft({
+        description: parsed.description || extractedText.split('\n')[0]?.slice(0, 60) || 'Receipt scan',
+        amount: '',
+        category: 'Other',
+        date: new Date().toISOString().split('T')[0],
+        paymentMethod: 'card'
+      });
+      notify('Enter the receipt total in the review card below to log it');
       return;
     }
 
@@ -287,6 +351,87 @@ const TextExtraction = () => {
               rows={9}
               className="input-field font-mono text-sm resize-y"
             />
+
+            {receiptDraft && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    <Receipt size={14} />
+                    <span>Detected Receipt · Review &amp; Confirm</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReceiptDraft(null)}
+                    className="text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                      Merchant / Description
+                    </label>
+                    <input
+                      type="text"
+                      value={receiptDraft.description}
+                      onChange={(e) => setReceiptDraft((r) => ({ ...r, description: e.target.value }))}
+                      className="input-field text-xs py-1.5"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                      Total Amount
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={receiptDraft.amount}
+                      onChange={(e) => setReceiptDraft((r) => ({ ...r, amount: e.target.value }))}
+                      placeholder="0.00"
+                      className="input-field text-xs py-1.5 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                      Category
+                    </label>
+                    <select
+                      value={receiptDraft.category}
+                      onChange={(e) => setReceiptDraft((r) => ({ ...r, category: e.target.value }))}
+                      className="input-field text-xs py-1.5"
+                    >
+                      {RECEIPT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                      Date
+                    </label>
+                    <input
+                      type="date"
+                      value={receiptDraft.date}
+                      onChange={(e) => setReceiptDraft((r) => ({ ...r, date: e.target.value }))}
+                      className="input-field text-xs py-1.5 font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={saveConfirmedReceipt}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
+                  >
+                    <Check size={13} />
+                    <span>Confirm &amp; Log Expense</span>
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button

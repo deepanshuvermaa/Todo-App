@@ -9,7 +9,7 @@ import {
   queuePendingGoogleSync
 } from '@/services/googleConnectorsService';
 
-export default function AuthModal({ onSuccess, onClose }) {
+export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -415,6 +415,19 @@ export default function AuthModal({ onSuccess, onClose }) {
             {loading ? 'Authenticating...' : mode === 'login' ? 'Continue with Email' : 'Create Account'}
           </button>
         </form>
+
+        {onTryGuest && (
+          <div className="mt-4 pt-3.5 border-t border-zinc-200/70 dark:border-white/[0.08] text-center">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={onTryGuest}
+              className="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition"
+            >
+              Continue without an account — try live workspace
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

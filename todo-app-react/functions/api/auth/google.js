@@ -1,8 +1,9 @@
 /**
  * Cloudflare Pages Function: /api/auth/google
  * GET  -> returns configured clientId (from Cloudflare env.GOOGLE_CLIENT_ID or env.VITE_GOOGLE_CLIENT_ID)
- * POST -> verifies Google ID token / OAuth access token and returns authenticated D1 user profile
+ * POST -> verifies Google ID token / OAuth access token and returns authenticated D1 user + signed session token
  */
+import { ensureAuthTables, signSessionToken } from './_crypto.js';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -75,18 +76,33 @@ export async function onRequestPost({ request, env }) {
 
     const cleanEmail = profile.email.trim().toLowerCase();
     const isAdmin = cleanEmail === 'deepanshuverma966@gmail.com';
+    const role = isAdmin ? 'super_admin' : 'member';
+    const name = profile.name || (isAdmin ? 'Deepanshu Verma' : cleanEmail.split('@')[0]);
+
+    if (env.todo_db) {
+      await ensureAuthTables(env.todo_db);
+      await env.todo_db
+        .prepare(
+          `INSERT INTO user_accounts (email, name, provider, role)
+           VALUES (?, ?, 'google', ?)
+           ON CONFLICT(email) DO UPDATE SET name = excluded.name`
+        )
+        .bind(cleanEmail, name, role)
+        .run();
+    }
 
     const user = {
       id: cleanEmail,
       email: cleanEmail,
-      name: profile.name || (isAdmin ? 'Deepanshu Verma' : cleanEmail.split('@')[0]),
+      name,
       avatar: profile.picture || null,
       googleSub: profile.sub || null,
       provider: 'google',
-      role: isAdmin ? 'super_admin' : 'member'
+      role
     };
 
-    return json({ user, error: null });
+    const token = env.todo_db ? await signSessionToken({ uid: cleanEmail, role }, env) : null;
+    return json({ user, token, error: null });
   } catch (err) {
     return json({ user: null, error: err.message || 'Google authentication error' }, 500);
   }
@@ -97,7 +113,7 @@ export async function onRequestOptions() {
     headers: {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type'
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
     }
   });
 }

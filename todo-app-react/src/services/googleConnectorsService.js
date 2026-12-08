@@ -11,16 +11,16 @@ export const GOOGLE_CONNECTORS = [
   {
     id: 'calendar',
     name: 'Google Calendar',
-    scope: 'https://www.googleapis.com/auth/calendar.readonly',
+    scope: 'https://www.googleapis.com/auth/calendar.events',
     target: 'Schedule Timeline & Month Grid',
-    description: 'Sync upcoming meetings and events directly onto your daily time-blocking grid.'
+    description: 'Sync upcoming meetings and two-way time blocks with your primary Google Calendar.'
   },
   {
     id: 'tasks',
     name: 'Google Tasks',
-    scope: 'https://www.googleapis.com/auth/tasks.readonly',
+    scope: 'https://www.googleapis.com/auth/tasks',
     target: 'Tasks & Focus Queue',
-    description: 'Import open to-dos and due dates from Google Tasks lists straight into LIFE.'
+    description: 'Two-way sync for open to-dos and due dates between Google Tasks and LIFE.'
   },
   {
     id: 'contacts',
@@ -336,4 +336,61 @@ export async function consumeAndRunPendingGoogleSync(store) {
   } catch {
     return null;
   }
+}
+
+export async function pushTaskToGoogleCalendar(task) {
+  const tokenObj = getStoredAccessToken();
+  if (!tokenObj?.accessToken) {
+    throw new Error('Connect Google Calendar in Settings first to sync events.');
+  }
+
+  const dateStr = task.date || getLocalDateStr();
+  const timeStr = (task.time && /^\d{2}:\d{2}$/.test(task.time)) ? task.time : '09:00';
+  const durationMins = Number(task.duration) > 0 ? Number(task.duration) : 30;
+  const startDt = new Date(`${dateStr}T${timeStr}:00`);
+  const endDt = new Date(startDt.getTime() + durationMins * 60 * 1000);
+
+  const eventPayload = {
+    summary: task.text || 'LIFE Focus Block',
+    description: task.tags?.length ? `Tags: ${task.tags.join(', ')}\nCreated in LIFE` : 'Created in LIFE',
+    start: { dateTime: startDt.toISOString() },
+    end: { dateTime: endDt.toISOString() }
+  };
+
+  const data = await fetchJson(
+    'https://www.googleapis.com/calendar/v3/calendars/primary/events',
+    tokenObj.accessToken,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(eventPayload)
+    }
+  );
+
+  return { eventId: data.id, htmlLink: data.htmlLink };
+}
+
+export async function pushTaskToGoogleTasks(task) {
+  const tokenObj = getStoredAccessToken();
+  if (!tokenObj?.accessToken) {
+    throw new Error('Connect Google Tasks in Settings first.');
+  }
+
+  const payload = {
+    title: task.text || 'LIFE Task',
+    status: task.completed ? 'completed' : 'needsAction',
+    ...(task.date ? { due: new Date(`${task.date}T12:00:00Z`).toISOString() } : {})
+  };
+
+  const data = await fetchJson(
+    'https://www.googleapis.com/tasks/v1/lists/@default/tasks',
+    tokenObj.accessToken,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }
+  );
+
+  return { taskId: data.id };
 }

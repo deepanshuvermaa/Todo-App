@@ -1,6 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { getLocalDateStr } from '@/utils/dateUtils';
-import { loadConnectorCache } from '@/services/googleConnectorsService';
+import {
+  loadConnectorCache,
+  loadConnectorState,
+  getStoredAccessToken,
+  pushTaskToGoogleCalendar
+} from '@/services/googleConnectorsService';
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,7 +14,9 @@ import {
   Square,
   Check,
   Calendar as CalendarIcon,
-  Clock
+  Clock,
+  GripVertical,
+  UploadCloud
 } from 'lucide-react';
 
 const MONTH_NAMES = [
@@ -18,6 +25,7 @@ const MONTH_NAMES = [
 ];
 
 const HOURS = Array.from({ length: 15 }, (_, idx) => idx + 7); // 7 AM - 9 PM
+const DURATION_OPTIONS = [30, 60, 90];
 
 const ScheduleTimelineView = ({
   tasks,
@@ -26,7 +34,8 @@ const ScheduleTimelineView = ({
   selectedTaskId,
   onSelectTask,
   onToggleTask,
-  onAddTask
+  onAddTask,
+  onUpdateTask
 }) => {
   const todayStr = getLocalDateStr();
   const activeDate = selectedDate || todayStr;
@@ -41,6 +50,13 @@ const ScheduleTimelineView = ({
   const [workingSeconds, setWorkingSeconds] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [googleEvents, setGoogleEvents] = useState(() => loadConnectorCache().calendarEvents || []);
+  const [dragTaskId, setDragTaskId] = useState(null);
+  const [dragOverHour, setDragOverHour] = useState(null);
+  const [gcalSyncMap, setGcalSyncMap] = useState({});
+
+  const canPushToGoogle = Boolean(
+    loadConnectorState().enabled?.includes('calendar') && getStoredAccessToken()?.accessToken
+  );
 
   useEffect(() => {
     const handler = (e) => {
@@ -318,13 +334,29 @@ const ScheduleTimelineView = ({
               {unscheduled.map((t) => (
                 <div
                   key={t.id}
+                  draggable={!t.isGoogleEvent && Boolean(onUpdateTask)}
+                  onDragStart={(e) => {
+                    if (t.isGoogleEvent) return;
+                    e.dataTransfer.setData('text/plain', String(t.id));
+                    e.dataTransfer.effectAllowed = 'move';
+                    setDragTaskId(t.id);
+                  }}
+                  onDragEnd={() => {
+                    setDragTaskId(null);
+                    setDragOverHour(null);
+                  }}
                   onClick={() => !t.isGoogleEvent && onSelectTask(t.id)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs cursor-pointer transition ${
-                    selectedTaskId === t.id
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs cursor-pointer transition ${
+                    dragTaskId === t.id
+                      ? 'opacity-50 border-indigo-400'
+                      : selectedTaskId === t.id
                       ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-200'
                       : 'border-gray-200/70 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#18181B] text-gray-900 dark:text-zinc-100'
                   }`}
                 >
+                  {!t.isGoogleEvent && onUpdateTask && (
+                    <GripVertical size={12} className="text-gray-400 dark:text-zinc-500 shrink-0 cursor-grab" />
+                  )}
                   {!t.isGoogleEvent ? (
                     <button
                       onClick={(e) => {
@@ -345,10 +377,16 @@ const ScheduleTimelineView = ({
                   <span className={`font-medium truncate ${t.completed ? 'line-through opacity-55' : ''}`}>
                     {t.text}
                   </span>
-                  {t.isGoogleEvent && (
+                  {t.isGoogleEvent ? (
                     <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">
                       Google
                     </span>
+                  ) : (
+                    onUpdateTask && (
+                      <span className="ml-auto text-[10px] text-gray-400 dark:text-zinc-500 hidden sm:inline shrink-0">
+                        Drag to slot
+                      </span>
+                    )
                   )}
                 </div>
               ))}
@@ -361,7 +399,7 @@ const ScheduleTimelineView = ({
         </div>
       </div>
 
-      {/* Right: Amie / Structured Vertical Time-Blocking Timeline + Sticky "I'm working on..." Bar */}
+      {/* Right: Structured Vertical Time-Blocking Timeline + Sticky "I'm working on..." Bar */}
       <div className="xl:col-span-7 bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200/90 dark:border-white/[0.1] rounded-2xl overflow-hidden shadow-xs flex flex-col">
         <div className="px-4 py-3 border-b border-gray-200/70 dark:border-white/[0.08] flex items-center justify-between bg-white/80 dark:bg-[#16161A]">
           <div className="flex items-center gap-2">
@@ -369,7 +407,7 @@ const ScheduleTimelineView = ({
             <span className="text-sm font-bold text-gray-900 dark:text-white">{selectedLabel}</span>
           </div>
           <span className="text-xs text-gray-500 dark:text-zinc-400">
-            Click any hour row to add a time block
+            Click or drop tasks onto any hour
           </span>
         </div>
 
@@ -380,6 +418,7 @@ const ScheduleTimelineView = ({
               hourNum === 12 ? '12:00 PM' : hourNum > 12 ? `${hourNum - 12}:00 PM` : `${hourNum}:00 AM`;
             const isCurrentHour = new Date().getHours() === hourNum && activeDate === todayStr;
             const hourItems = scheduled.filter((t) => t.time && t.time.startsWith(`${hourStr}:`));
+            const isDropTarget = dragOverHour === hourNum;
             const blockBg = [
               'bg-emerald-100/90 dark:bg-emerald-500/20 border-l-emerald-500 text-emerald-950 dark:text-emerald-100',
               'bg-amber-100/90 dark:bg-amber-500/20 border-l-amber-500 text-amber-950 dark:text-amber-100',
@@ -390,11 +429,37 @@ const ScheduleTimelineView = ({
             return (
               <div
                 key={hourNum}
+                onDragOver={(e) => {
+                  if (!onUpdateTask) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (dragOverHour !== hourNum) setDragOverHour(hourNum);
+                }}
+                onDragLeave={() => {
+                  if (dragOverHour === hourNum) setDragOverHour(null);
+                }}
+                onDrop={async (e) => {
+                  e.preventDefault();
+                  setDragOverHour(null);
+                  const droppedId = e.dataTransfer.getData('text/plain') || dragTaskId;
+                  setDragTaskId(null);
+                  if (!droppedId || !onUpdateTask) return;
+                  const targetTask = tasks.find((tk) => String(tk.id) === String(droppedId));
+                  await onUpdateTask(droppedId, {
+                    date: activeDate,
+                    time: `${hourStr}:00`,
+                    duration: targetTask?.duration || 30
+                  });
+                }}
                 onClick={() => {
                   setQuickHour(hourNum);
                   setQuickTitle('');
                 }}
-                className="relative flex min-h-[54px] px-4 hover:bg-black/[0.015] dark:hover:bg-white/[0.025] cursor-pointer group transition"
+                className={`relative flex min-h-[54px] px-4 cursor-pointer group transition ${
+                  isDropTarget
+                    ? 'bg-indigo-50/80 dark:bg-indigo-500/15 ring-2 ring-inset ring-indigo-500/60'
+                    : 'hover:bg-black/[0.015] dark:hover:bg-white/[0.025]'
+                }`}
               >
                 {isCurrentHour && (
                   <div className="absolute left-16 right-0 top-1/2 h-[1.5px] bg-fuchsia-500 z-10 pointer-events-none">
@@ -407,9 +472,23 @@ const ScheduleTimelineView = ({
                 </div>
 
                 <div className="flex-1 py-1.5 space-y-1.5">
-                  {hourItems.map((t, ti) => (
+                  {hourItems.map((t, ti) => {
+                    const gcalState = gcalSyncMap[t.id];
+                    return (
                     <div
                       key={t.id}
+                      draggable={!t.isGoogleEvent && Boolean(onUpdateTask)}
+                      onDragStart={(e) => {
+                        if (t.isGoogleEvent) return;
+                        e.stopPropagation();
+                        e.dataTransfer.setData('text/plain', String(t.id));
+                        e.dataTransfer.effectAllowed = 'move';
+                        setDragTaskId(t.id);
+                      }}
+                      onDragEnd={() => {
+                        setDragTaskId(null);
+                        setDragOverHour(null);
+                      }}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (!t.isGoogleEvent) onSelectTask(t.id);
@@ -420,27 +499,78 @@ const ScheduleTimelineView = ({
                           : blockBg[ti % blockBg.length]
                       } ${t.completed ? 'opacity-55 line-through' : ''}`}
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="text-xs font-semibold truncate">{t.text}</div>
-                        <div className="text-[10px] opacity-80 font-mono">
-                          {t.time} {t.duration ? `· ${t.duration}m` : ''} {t.isGoogleEvent ? '· Google Calendar' : ''}
+                        <div className="text-[10px] opacity-80 font-mono flex flex-wrap items-center gap-1.5 mt-0.5">
+                          <span>{t.time}</span>
+                          {t.duration && <span>· {t.duration}m</span>}
+                          {t.isGoogleEvent && <span>· Google Calendar</span>}
                         </div>
                       </div>
                       {!t.isGoogleEvent && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleTask(t.id);
-                          }}
-                          className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center ${
-                            t.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-current/40 bg-white/60 dark:bg-black/20'
-                          }`}
-                        >
-                          {t.completed && <Check size={10} strokeWidth={3} />}
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          {onUpdateTask && (
+                            <div className="hidden sm:flex items-center gap-0.5 rounded-md bg-black/5 dark:bg-white/10 p-0.5">
+                              {DURATION_OPTIONS.map((mins) => (
+                                <button
+                                  key={mins}
+                                  type="button"
+                                  onClick={() => onUpdateTask(t.id, { duration: mins })}
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition ${
+                                    Number(t.duration) === mins
+                                      ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white font-semibold shadow-2xs'
+                                      : 'text-current/70 hover:text-current'
+                                  }`}
+                                >
+                                  {mins}m
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          {canPushToGoogle && (
+                            <button
+                              type="button"
+                              disabled={gcalState === 'syncing' || gcalState === 'synced'}
+                              onClick={async () => {
+                                setGcalSyncMap((m) => ({ ...m, [t.id]: 'syncing' }));
+                                try {
+                                  await pushTaskToGoogleCalendar(t);
+                                  setGcalSyncMap((m) => ({ ...m, [t.id]: 'synced' }));
+                                } catch {
+                                  setGcalSyncMap((m) => ({ ...m, [t.id]: 'error' }));
+                                }
+                              }}
+                              title="Push block to Google Calendar"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/75 dark:bg-black/30 text-[10px] font-medium hover:bg-white transition"
+                            >
+                              <UploadCloud size={10} />
+                              <span>
+                                {gcalState === 'syncing'
+                                  ? 'Pushing'
+                                  : gcalState === 'synced'
+                                  ? 'Synced'
+                                  : gcalState === 'error'
+                                  ? 'Retry'
+                                  : 'GCal'}
+                              </span>
+                            </button>
+                          )}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleTask(t.id);
+                            }}
+                            className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center ${
+                              t.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-current/40 bg-white/60 dark:bg-black/20'
+                            }`}
+                          >
+                            {t.completed && <Check size={10} strokeWidth={3} />}
+                          </button>
+                        </div>
                       )}
                     </div>
-                  ))}
+                    );
+                  })}
 
                   {quickHour === hourNum ? (
                     <form

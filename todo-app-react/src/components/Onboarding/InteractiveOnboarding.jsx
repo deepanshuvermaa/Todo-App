@@ -135,6 +135,7 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
           updatedAt: new Date().toISOString()
         })
       );
+      window.dispatchEvent(new Event('life:prefs-updated'));
     } catch {}
 
     if (startTour) {
