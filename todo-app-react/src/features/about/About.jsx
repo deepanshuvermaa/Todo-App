@@ -76,7 +76,7 @@ const FEATURES = [
   {
     Icon: Link2,
     title: 'Saved Links & Share Target',
-    description: 'Organize bookmarks and share articles directly into Astryx from mobile.'
+    description: 'Organize bookmarks and share articles directly into LIFE from mobile.'
   },
   {
     Icon: Film,
@@ -90,7 +90,7 @@ const FEATURES = [
   },
   {
     Icon: Moon,
-    title: 'Astryx Carbon Dark Mode',
+    title: 'Carbon Dark Mode',
     description: 'Balanced light and pure carbon dark surfaces engineered for long daily sessions.'
   },
   {
@@ -121,11 +121,11 @@ const About = () => {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="text-center space-y-2 py-2">
         <div className="flex justify-center">
-          <Badge label="Astryx Personal OS · v2.0" variant="blue" />
+          <Badge label="LIFE Personal OS · v2.0" variant="blue" />
         </div>
-        <Heading level={1} weight="bold">About Astryx</Heading>
+        <Heading level={1} weight="bold">About LIFE</Heading>
         <Text type="body" color="secondary">
-          A calm personal operating system designed with Astryx UI to unify tasks, expenses, habits, notes, and daily focus.
+          A calm personal operating system engineered to unify tasks, expenses, habits, notes, and daily focus.
         </Text>
       </div>
 
@@ -180,9 +180,9 @@ const About = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card elevation="low" padding={5}>
           <div className="space-y-3">
-            <Heading level={3} weight="semibold">Why Astryx</Heading>
+            <Heading level={3} weight="semibold">Why LIFE</Heading>
             <Text type="supporting" color="secondary">
-              Instead of juggling disconnected to-do lists, spreadsheets, and note apps, Astryx brings your daily execution pipeline into one calm keyboard-friendly shell.
+              Instead of juggling disconnected to-do lists, spreadsheets, and note apps, LIFE brings your daily execution pipeline into one calm keyboard-friendly shell.
             </Text>
             <Text type="supporting" color="secondary">
               Every write saves immediately in IndexedDB for zero-latency responsiveness, with optional authenticated Cloudflare D1 edge sync and Google ecosystem connectors.

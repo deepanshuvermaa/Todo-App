@@ -254,7 +254,7 @@ const Dashboard = () => {
                     <DollarSign size={16} className="text-emerald-500" />
                     <div className="mt-2">
                       <div className="text-xs font-semibold">Receipt OCR &amp; Spend</div>
-                      <Text type="supporting" color="secondary">Rs. {data.monthlySpend.toLocaleString()} this month</Text>
+                      <Text type="supporting" color="secondary">₹{data.monthlySpend.toLocaleString()} this month</Text>
                     </div>
                   </div>
                 </Card>

@@ -109,7 +109,7 @@ const Settings = () => {
                 <div>
                   <div className="text-sm font-medium">Carbon Dark Theme</div>
                   <Text type="supporting" color="secondary">
-                    Switch between Astryx Neutral Light and Carbon Dark surfaces
+                    Switch between Neutral Light and Carbon Dark surfaces
                   </Text>
                 </div>
               </div>

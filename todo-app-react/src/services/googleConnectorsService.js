@@ -20,7 +20,7 @@ export const GOOGLE_CONNECTORS = [
     name: 'Google Tasks',
     scope: 'https://www.googleapis.com/auth/tasks',
     target: 'Tasks & Focus Queue',
-    description: 'Two-way sync for open to-dos and due dates between Google Tasks and Astryx.'
+    description: 'Two-way sync for open to-dos and due dates between Google Tasks and LIFE.'
   },
   {
     id: 'contacts',
@@ -351,8 +351,8 @@ export async function pushTaskToGoogleCalendar(task) {
   const endDt = new Date(startDt.getTime() + durationMins * 60 * 1000);
 
   const eventPayload = {
-    summary: task.text || 'Astryx Focus Block',
-    description: task.tags?.length ? `Tags: ${task.tags.join(', ')}\nCreated in Astryx` : 'Created in Astryx',
+    summary: task.text || 'LIFE Focus Block',
+    description: task.tags?.length ? `Tags: ${task.tags.join(', ')}\nCreated in LIFE` : 'Created in LIFE',
     start: { dateTime: startDt.toISOString() },
     end: { dateTime: endDt.toISOString() }
   };
@@ -377,7 +377,7 @@ export async function pushTaskToGoogleTasks(task) {
   }
 
   const payload = {
-    title: task.text || 'Astryx Task',
+    title: task.text || 'LIFE Task',
     status: task.completed ? 'completed' : 'needsAction',
     ...(task.date ? { due: new Date(`${task.date}T12:00:00Z`).toISOString() } : {})
   };

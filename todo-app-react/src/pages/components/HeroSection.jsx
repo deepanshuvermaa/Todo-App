@@ -65,13 +65,13 @@ export default function HeroSection({ onLogin, onTryGuest }) {
 
           {/* Center Hero Brand & Value Prop */}
           <div className="flex-1 flex flex-col items-center text-center max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-3 mb-5">
-              <BrandMark size={46} />
+            <div className="inline-flex items-center gap-3.5 mb-5">
+              <BrandMark size={48} />
               <span
                 className="font-black tracking-[-0.04em] text-[#225BFF] select-none leading-none"
                 style={{ fontSize: 'clamp(42px, 7vw, 68px)' }}
               >
-                ASTRYX
+                LIFE
               </span>
             </div>
 
@@ -86,7 +86,7 @@ export default function HeroSection({ onLogin, onTryGuest }) {
             </h1>
 
             <p className="mt-4 text-[#445564] text-sm sm:text-base max-w-xl leading-relaxed">
-              Tasks, time-blocking schedule, habits, expenses OCR, journal, and Google ecosystem sync — designed from the ground up with Astryx UI.
+              Tasks, time-blocking schedule, habits, expenses OCR, journal, and Google ecosystem sync — unified in one calm daily workspace.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -108,7 +108,7 @@ export default function HeroSection({ onLogin, onTryGuest }) {
 
             <div className="mt-5 flex items-center gap-2 text-xs text-[#445564]">
               <CheckCircle2 size={13} className="text-[#225BFF]" />
-              <span>Built on React 19+, Astryx Design System &amp; Cloudflare Edge Sync</span>
+              <span>Offline-first IndexedDB storage &amp; Cloudflare Edge Sync</span>
             </div>
           </div>
 

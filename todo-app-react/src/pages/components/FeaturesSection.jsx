@@ -48,7 +48,7 @@ export default function FeaturesSection({ onLogin, onTryGuest }) {
                 Move faster.
               </Heading>
               <Text type="body" color="secondary">
-                A personal operating system that adapts to your daily rhythm, powered by Astryx components for clarity, speed, and zero visual clutter.
+                A personal operating system that adapts to your daily rhythm — built for clarity, speed, and zero visual clutter.
               </Text>
             </div>
 
@@ -58,7 +58,7 @@ export default function FeaturesSection({ onLogin, onTryGuest }) {
                   Cohesive themes that stay crisp
                 </h3>
                 <p className="text-sm text-[#445564] mt-1">
-                  Built on @astryxdesign/theme-neutral with pure carbon dark mode and high-contrast typography.
+                  Balanced Neutral Light paired with pure carbon dark mode and high-contrast typography.
                 </p>
               </div>
               <Card elevation="low" padding={4}>
@@ -83,7 +83,7 @@ export default function FeaturesSection({ onLogin, onTryGuest }) {
             <div className="rounded-3xl bg-[#E6F0FF] p-6 space-y-5">
               <div>
                 <h3 className="text-lg font-semibold text-[#0A1317]">
-                  Native Astryx UI controls
+                  Responsive workspace controls
                 </h3>
                 <p className="text-sm text-[#445564] mt-1">
                   Accessible inputs, segmented tabs, switches, and focus dialogs across every workflow.
@@ -224,13 +224,13 @@ export default function FeaturesSection({ onLogin, onTryGuest }) {
       {/* Section 3: Bottom Astryx CTA Banner & Clean Footer */}
       <section id="pricing" className="max-w-7xl mx-auto px-4 sm:px-8 py-16">
         <div className="rounded-3xl bg-[#FAF6F0] border border-black/[0.06] px-6 py-14 sm:py-16 text-center space-y-5">
-          <div className="inline-flex items-center justify-center gap-2.5">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2.5">
             <span className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#0A1317]">
               Discover the full
             </span>
             <BrandMark size={30} />
             <span className="text-2xl sm:text-4xl font-black tracking-[-0.04em] text-[#225BFF]">
-              ASTRYX
+              LIFE
             </span>
             <span className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#0A1317]">
               workspace
@@ -250,8 +250,8 @@ export default function FeaturesSection({ onLogin, onTryGuest }) {
 
       <footer className="max-w-7xl mx-auto px-4 sm:px-8 py-8 border-t border-black/[0.07] flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
-          <BrandMark size={20} color="#445564" />
-          <span className="text-sm font-bold text-[#445564] tracking-tight">Astryx</span>
+          <BrandMark size={20} />
+          <span className="text-sm font-bold text-[#445564] tracking-tight">LIFE</span>
         </div>
         <div className="flex flex-wrap items-center gap-5 text-xs text-[#445564]">
           <a href="#features" className="hover:text-[#0A1317]">Workspace</a>
@@ -259,7 +259,7 @@ export default function FeaturesSection({ onLogin, onTryGuest }) {
           <a href="#pricing" className="hover:text-[#0A1317]">Pricing</a>
         </div>
         <div className="text-xs text-[#6E7F8D]">
-          &copy; 2026 Astryx Personal OS
+          &copy; 2026 LIFE Personal OS
         </div>
       </footer>
     </div>

@@ -10,7 +10,7 @@ export function subscribeLiveNotifications(fn) {
 export function emitLiveBanner(payload) {
   const notification = {
     id: `push-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    appLabel: payload.appLabel || 'Astryx',
+    appLabel: payload.appLabel || 'LIFE',
     category: payload.category || 'Workspace',
     title: payload.title || 'Notification',
     headline: payload.headline || payload.title || 'Update ready',

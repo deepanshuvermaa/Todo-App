@@ -32,7 +32,7 @@ export default function LandingNavbar({ onLogin, onTryGuest }) {
       >
         <BrandMark size={26} />
         <span className="font-bold text-[15px] tracking-tight text-[#0A1317]">
-          Astryx
+          LIFE
         </span>
       </button>
 

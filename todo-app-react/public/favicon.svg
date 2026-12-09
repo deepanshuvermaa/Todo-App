@@ -1,3 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
-  <path fill="#225bff" d="M26.88 0c8.483 0 15.36 6.877 15.36 15.36v13.92a4.8 4.8 0 0 0 4.8 4.8h1.92a4.8 4.8 0 0 0 4.8-4.8V15.36C53.76 6.877 60.637 0 69.12 0h21.12A5.76 5.76 0 0 1 96 5.76v21.12c0 8.483-6.877 15.36-15.36 15.36H66.72a4.8 4.8 0 0 0-4.8 4.8v1.92a4.8 4.8 0 0 0 4.8 4.8h13.92c8.483 0 15.36 6.877 15.36 15.36v21.12A5.76 5.76 0 0 1 90.24 96H69.12c-8.483 0-15.36-6.877-15.36-15.36V66.72a4.8 4.8 0 0 0-4.8-4.8h-1.92a4.8 4.8 0 0 0-4.8 4.8v13.92c0 8.483-6.877 15.36-15.36 15.36H5.76A5.76 5.76 0 0 1 0 90.24V69.12c0-8.483 6.877-15.36 15.36-15.36h13.92a4.8 4.8 0 0 0 4.8-4.8v-1.92a4.8 4.8 0 0 0-4.8-4.8H15.36C6.877 42.24 0 35.363 0 26.88V5.76A5.76 5.76 0 0 1 5.76 0z" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="life-pillar" x1="7" y1="6" x2="30" y2="41.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E40AF" />
+      <stop offset="100%" stop-color="#225BFF" />
+    </linearGradient>
+    <linearGradient id="life-arc" x1="22.5" y1="27.5" x2="42" y2="7.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#225BFF" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+    <linearGradient id="life-pulse" x1="33" y1="32" x2="42" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C" />
+      <stop offset="100%" stop-color="#F43F5E" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M7 10.5C7 8.01472 9.01472 6 11.5 6H14C15.3807 6 16.5 7.11929 16.5 8.5V26.5C16.5 29.5376 18.9624 32 22 32H27L31 41.5H18C11.9249 41.5 7 36.5751 7 30.5V10.5Z"
+    fill="url(#life-pillar)"
+  />
+  <path
+    d="M21.5 24.5C21.5 15.1 28.9 7.6 38.5 6.8C40.4 6.65 42 8.15 42 10.05V13.8C42 15.25 40.9 16.45 39.45 16.65C34.35 17.35 30.85 20.85 30.15 25.95C29.95 27.4 28.75 28.5 27.3 28.5H25.2C23.15 28.5 21.5 26.85 21.5 24.8V24.5Z"
+    fill="url(#life-arc)"
+  />
+  <circle cx="37.2" cy="36.8" r="4.7" fill="url(#life-pulse)" />
 </svg>

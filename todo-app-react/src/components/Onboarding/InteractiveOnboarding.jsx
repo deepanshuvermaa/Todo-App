@@ -196,7 +196,7 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
         >
           <BrandMark size={64} className="shadow-2xl" />
           <div className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-300">
-            Astryx OS
+            LIFE OS
           </div>
           <div className="flex items-center gap-2">
             {[0, 1, 2].map((d) => (
@@ -469,7 +469,7 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
                     Live Progress Notifications
                   </h2>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Preview how Astryx delivers real-time progress alerts and PWA audio.
+                    Preview how LIFE delivers real-time progress alerts and PWA audio.
                   </p>
                 </div>
 
@@ -498,7 +498,7 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
                     <LivePushCard
                       item={{
                         id: 'preview-1',
-                        appLabel: 'Astryx',
+                        appLabel: 'LIFE',
                         category: 'Tasks',
                         headline: 'Arriving at Inbox Zero in 2 tasks',
                         subtitle: '4 of 6 today completed · Scheduled check-in ' + hour + ':' + minute + ' ' + period,
@@ -512,7 +512,7 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
                     <LivePushCard
                       item={{
                         id: 'preview-2',
-                        appLabel: 'Astryx',
+                        appLabel: 'LIFE',
                         category: 'Focus Session',
                         headline: 'Deep Work Block · Step 3 of 4',
                         subtitle: '25:00 focus sprint ringing cleanly across PWA & speakers',

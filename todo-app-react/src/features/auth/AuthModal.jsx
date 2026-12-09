@@ -227,7 +227,7 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
               <div className="flex flex-col items-center text-center">
                 <BrandMark size={42} className="mb-3" />
                 <Heading level={3} weight="bold">
-                  {mode === 'login' ? 'Welcome back to Astryx' : 'Create your Astryx account'}
+                  {mode === 'login' ? 'Welcome back to LIFE' : 'Create your LIFE account'}
                 </Heading>
                 <div className="mt-1">
                   <Text type="supporting" color="secondary">

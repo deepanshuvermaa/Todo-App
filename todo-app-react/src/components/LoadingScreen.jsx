@@ -20,7 +20,7 @@ const LoadingScreen = () => {
         </motion.div>
         <VStack gap={1} hAlign="center">
           <Heading level={4} weight="semibold">
-            Astryx Workspace
+            LIFE Workspace
           </Heading>
           <div className="flex items-center gap-2">
             <Spinner size="sm" />

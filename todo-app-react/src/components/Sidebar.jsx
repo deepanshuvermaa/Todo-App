@@ -101,7 +101,7 @@ const Sidebar = ({ onClose }) => {
       { id: 'voice', label: 'Voice Commands', icon: Mic, path: '/voice', count: null },
       { id: 'ocr', label: 'Text Extract', icon: ScanText, path: '/ocr', count: null },
       { id: 'history', label: 'History', icon: HistoryIcon, path: '/history', count: null },
-      { id: 'about', label: 'About Astryx', icon: Info, path: '/about', count: null }
+      { id: 'about', label: 'About LIFE', icon: Info, path: '/about', count: null }
     ];
 
     const preferredIds = Array.isArray(focusAreas) && focusAreas.length > 0
@@ -206,7 +206,7 @@ const Sidebar = ({ onClose }) => {
             className="flex items-center gap-2 text-left"
           >
             <BrandMark size={22} />
-            <span className="font-bold text-[14px] tracking-tight">Astryx</span>
+            <span className="font-bold text-[14px] tracking-tight">LIFE</span>
           </button>
           <IconButton
             label="New Task"

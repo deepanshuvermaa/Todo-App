@@ -63,7 +63,7 @@ const ROUTE_TITLES = {
   '/ocr': 'Text Extract',
   '/history': 'Activity History',
   '/admin': 'Admin Console',
-  '/about': 'About Astryx',
+  '/about': 'About LIFE',
   '/settings': 'Settings'
 };
 
@@ -168,7 +168,7 @@ function AppContent() {
     );
   }
 
-  const pageTitle = ROUTE_TITLES[location.pathname] || 'Astryx Workspace';
+  const pageTitle = ROUTE_TITLES[location.pathname] || 'LIFE Workspace';
   const todayLabel = new Date().toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
@@ -205,7 +205,7 @@ function AppContent() {
             contentPadding={6}
             topNav={
               <TopNav
-                label="Astryx Workspace"
+                label="LIFE Workspace"
                 heading={
                   <TopNavHeading
                     heading={pageTitle}

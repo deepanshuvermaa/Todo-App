@@ -327,7 +327,7 @@ const ExpenseManager = () => {
                             {cat}
                           </span>
                           <span className="font-mono opacity-80">
-                            Rs. {amt.toLocaleString('en-IN', { maximumFractionDigits: 0 })} · {pct}%
+                            ₹{amt.toLocaleString('en-IN', { maximumFractionDigits: 0 })} · {pct}%
                           </span>
                         </div>
                         <ProgressBar label={cat} value={pct} max={100} variant="accent" isLabelHidden />

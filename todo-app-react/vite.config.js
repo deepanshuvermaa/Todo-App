@@ -16,9 +16,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'Astryx - Personal Operating System',
-        short_name: 'Astryx',
-        description: 'Calm personal operating system powered by Astryx UI: tasks, schedule timeline, notes, habits, expenses OCR & Google sync',
+        name: 'LIFE - Personal Operating System',
+        short_name: 'LIFE',
+        description: 'Calm personal operating system with tasks, schedule timeline, notes, habits, expenses OCR & Google sync',
         theme_color: '#225BFF',
         background_color: '#111112',
         display: 'standalone',
