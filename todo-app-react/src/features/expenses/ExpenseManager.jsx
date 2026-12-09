@@ -1,4 +1,11 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import useAppStore from '@/store/useAppStore';
 import ExpenseForm from './ExpenseForm';
 import ExpenseList from './ExpenseList';
@@ -126,34 +133,36 @@ const ExpenseManager = () => {
   }, [filterMode, selectedMonth]);
 
   return (
-    <div className="expense-manager max-w-[1440px] mx-auto space-y-6 pb-10">
+    <div className="expense-manager space-y-6 pb-10">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-            Financial Ledger
-          </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        <div className="space-y-1">
+          <Heading level={1} weight="bold">Financial Ledger</Heading>
+          <Text type="supporting" color="secondary">
             Receipt OCR, spending velocity, and category allocation
-          </p>
+          </Text>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button
+          <Button
+            label="Scan Receipt"
+            icon={<Camera size={16} />}
+            variant="secondary"
+            size="md"
             onClick={() => {
               setEditingExpense(null);
               setShowAddForm(true);
               setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
             }}
-            className="btn-secondary inline-flex items-center gap-1.5"
-          >
-            <Camera size={14} className="text-[#EA580C]" />
-            <span>Scan Receipt</span>
-          </button>
+          />
 
-          <button
+          <Button
+            label="Log Expense"
+            icon={<Plus size={16} />}
+            variant="primary"
+            size="md"
             onClick={() => {
               setShowAddForm(!showAddForm);
               setTimeout(() => {
@@ -162,206 +171,179 @@ const ExpenseManager = () => {
                 }
               }, 50);
             }}
-            className="btn-primary inline-flex items-center gap-1.5"
-          >
-            <Plus size={14} />
-            <span>Log Expense</span>
-          </button>
+          />
         </div>
       </div>
 
-      {/* Bespoke Split Financial Atelier (Zero 4-box grid) */}
+      {/* Bespoke Split Financial Atelier */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left: Editorial Spend Hero + Interactive Stacked Allocation Bar */}
-        <div className="lg:col-span-7 life-panel p-5 sm:p-6 flex flex-col justify-between gap-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-                Spend for {periodLabel}
-              </div>
-              <div className="mt-1 flex items-baseline gap-3 flex-wrap">
-                <span className="text-4xl sm:text-5xl font-semibold font-mono tracking-tight text-zinc-900 dark:text-white">
-                  ₹{stats.total.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
-                </span>
-                <span className="font-editorial italic text-xl text-zinc-500 dark:text-zinc-400">
-                  across {stats.count} {stats.count === 1 ? 'entry' : 'entries'}
-                </span>
-              </div>
-            </div>
+        <div className="lg:col-span-7">
+          <Card elevation="low" padding={5} height="100%">
+            <div className="flex flex-col justify-between gap-6 h-full">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <Text type="supporting" color="secondary" weight="semibold">
+                    Spend for {periodLabel}
+                  </Text>
+                  <div className="mt-1 flex items-baseline gap-3 flex-wrap">
+                    <span className="text-4xl sm:text-5xl font-semibold font-mono tracking-tight">
+                      ₹{stats.total.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                    </span>
+                    <span className="font-editorial italic text-xl opacity-70">
+                      across {stats.count} {stats.count === 1 ? 'entry' : 'entries'}
+                    </span>
+                  </div>
+                </div>
 
-            <div className="text-right font-mono text-xs space-y-1 text-zinc-500 dark:text-zinc-400">
-              <div>
-                Daily burn:{' '}
-                <span className="text-zinc-900 dark:text-zinc-100 font-semibold">
-                  ₹{stats.dailyAverage.toFixed(0)}
-                </span>
+                <div className="text-right font-mono text-xs space-y-1 opacity-75">
+                  <div>
+                    Daily burn: <span className="font-semibold">₹{stats.dailyAverage.toFixed(0)}</span>
+                  </div>
+                  <div>
+                    Peak: <span className="font-semibold">₹{stats.largestExpense.toFixed(0)}</span>
+                  </div>
+                </div>
               </div>
-              <div>
-                Peak:{' '}
-                <span className="text-zinc-900 dark:text-zinc-100 font-semibold">
-                  ₹{stats.largestExpense.toFixed(0)}
-                </span>
-              </div>
-            </div>
-          </div>
 
-          {/* Interactive Proportional Allocation Bar */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
-              <span>Proportional Allocation</span>
-              {selectedCategory !== 'all' && (
-                <button
-                  onClick={() => setSelectedCategory('all')}
-                  className="inline-flex items-center gap-1 text-[#EA580C] font-semibold hover:underline"
-                >
-                  <span>Filtered: {selectedCategory}</span>
-                  <X size={11} />
-                </button>
-              )}
-            </div>
-            <div className="h-3 w-full rounded-full bg-zinc-100 dark:bg-white/[0.06] overflow-hidden flex gap-0.5 p-0.5">
-              {stats.total > 0 ? (
-                stats.rankedCategories.map(([cat, amt]) => {
-                  const pct = (amt / stats.total) * 100;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      title={`${cat}: ₹${amt.toFixed(0)} (${Math.round(pct)}%)`}
-                      onClick={() => setSelectedCategory(selectedCategory === cat ? 'all' : cat)}
-                      className="h-full rounded-full transition-opacity hover:opacity-80"
-                      style={{
-                        width: `${Math.max(pct, 2)}%`,
-                        backgroundColor: ALLOCATION_COLORS[cat] || '#71717A'
-                      }}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs opacity-70">
+                  <span>Proportional Allocation</span>
+                  {selectedCategory !== 'all' && (
+                    <Button
+                      label={`Clear: ${selectedCategory}`}
+                      icon={<X size={16} />}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSelectedCategory('all')}
                     />
-                  );
-                })
-              ) : (
-                <div className="h-full w-full rounded-full bg-zinc-200/70 dark:bg-white/[0.04]" />
-              )}
-            </div>
-          </div>
-
-          {/* Slim Inline Controls */}
-          <div className="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] flex flex-wrap items-center gap-2.5">
-            <div className="bg-zinc-100 dark:bg-[#18181D] rounded-lg p-0.5 inline-flex">
-              <button
-                onClick={() => setFilterMode('month')}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  filterMode === 'month'
-                    ? 'bg-white dark:bg-[#121216] text-zinc-900 dark:text-white shadow-xs'
-                    : 'text-zinc-500 dark:text-zinc-400'
-                }`}
-              >
-                Month
-              </button>
-              <button
-                onClick={() => setFilterMode('range')}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  filterMode === 'range'
-                    ? 'bg-white dark:bg-[#121216] text-zinc-900 dark:text-white shadow-xs'
-                    : 'text-zinc-500 dark:text-zinc-400'
-                }`}
-              >
-                Range
-              </button>
-            </div>
-
-            {filterMode === 'month' ? (
-              <input
-                type="month"
-                value={selectedMonth === 'all' ? '' : selectedMonth}
-                onChange={(e) => setSelectedMonth(e.target.value || 'all')}
-                className="px-2.5 py-1 text-xs rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#16161B] text-zinc-900 dark:text-zinc-100"
-              />
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="date"
-                  value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="px-2 py-1 text-xs rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#16161B] text-zinc-900 dark:text-zinc-100"
-                />
-                <span className="text-xs text-zinc-400">to</span>
-                <input
-                  type="date"
-                  value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  className="px-2 py-1 text-xs rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#16161B] text-zinc-900 dark:text-zinc-100"
-                />
+                  )}
+                </div>
+                <div className="h-3 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden flex gap-0.5 p-0.5">
+                  {stats.total > 0 ? (
+                    stats.rankedCategories.map(([cat, amt]) => {
+                      const pct = (amt / stats.total) * 100;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          title={`${cat}: ₹${amt.toFixed(0)} (${Math.round(pct)}%)`}
+                          onClick={() => setSelectedCategory(selectedCategory === cat ? 'all' : cat)}
+                          className="h-full rounded-full transition-opacity hover:opacity-80"
+                          style={{
+                            width: `${Math.max(pct, 2)}%`,
+                            backgroundColor: ALLOCATION_COLORS[cat] || '#71717A'
+                          }}
+                        />
+                      );
+                    })
+                  ) : (
+                    <div className="h-full w-full rounded-full bg-black/[0.04] dark:bg-white/[0.04]" />
+                  )}
+                </div>
               </div>
-            )}
 
-            <div className="relative flex-1 min-w-[160px]">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
-              <input
-                type="text"
-                placeholder="Search merchant or item..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1 text-xs rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#16161B] text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-400"
-              />
+              <div className="pt-3 border-t border-black/[0.07] dark:border-white/[0.08] flex flex-wrap items-center gap-2.5">
+                <SegmentedControl
+                  label="Date filter mode"
+                  value={filterMode}
+                  size="sm"
+                  onChange={(val) => setFilterMode(val)}
+                >
+                  <SegmentedControlItem value="month" label="Month" />
+                  <SegmentedControlItem value="range" label="Range" />
+                </SegmentedControl>
+
+                {filterMode === 'month' ? (
+                  <input
+                    type="month"
+                    value={selectedMonth === 'all' ? '' : selectedMonth}
+                    onChange={(e) => setSelectedMonth(e.target.value || 'all')}
+                    className="px-2.5 py-1.5 text-xs rounded-xl border border-black/10 dark:border-white/[0.12] bg-transparent"
+                  />
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="date"
+                      value={dateFrom}
+                      onChange={(e) => setDateFrom(e.target.value)}
+                      className="px-2 py-1.5 text-xs rounded-xl border border-black/10 dark:border-white/[0.12] bg-transparent"
+                    />
+                    <span className="text-xs opacity-60">to</span>
+                    <input
+                      type="date"
+                      value={dateTo}
+                      onChange={(e) => setDateTo(e.target.value)}
+                      className="px-2 py-1.5 text-xs rounded-xl border border-black/10 dark:border-white/[0.12] bg-transparent"
+                    />
+                  </div>
+                )}
+
+                <div className="flex-1 min-w-[170px]">
+                  <TextInput
+                    label="Search merchant"
+                    isLabelHidden
+                    placeholder="Search merchant or item..."
+                    value={searchQuery}
+                    onChange={(val) => setSearchQuery(val)}
+                    startIcon={Search}
+                    size="sm"
+                    hasClear
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+          </Card>
         </div>
 
-        {/* Right: Category Breakdown Ledger */}
-        <div className="lg:col-span-5 life-panel p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-              Category Breakdown
-            </h2>
-            {selectedCategory !== 'all' && (
-              <button
-                onClick={() => setSelectedCategory('all')}
-                className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
-              >
-                Reset
-              </button>
-            )}
-          </div>
+        {/* Right: Category Breakdown */}
+        <div className="lg:col-span-5">
+          <Card elevation="low" padding={5} height="100%">
+            <div className="flex flex-col justify-between gap-4 h-full">
+              <div className="flex items-center justify-between">
+                <Heading level={5} color="secondary">Category Breakdown</Heading>
+                {selectedCategory !== 'all' && (
+                  <Button label="Reset" variant="ghost" size="sm" onClick={() => setSelectedCategory('all')} />
+                )}
+              </div>
 
-          {stats.rankedCategories.length > 0 ? (
-            <div className="space-y-3 flex-1">
-              {stats.rankedCategories.slice(0, 5).map(([cat, amt]) => {
-                const pct = stats.total > 0 ? Math.round((amt / stats.total) * 100) : 0;
-                const active = selectedCategory === cat;
-                const color = ALLOCATION_COLORS[cat] || '#71717A';
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(active ? 'all' : cat)}
-                    className={`w-full text-left group space-y-1.5 p-2 -mx-2 rounded-xl transition ${
-                      active ? 'bg-zinc-100 dark:bg-white/[0.06]' : 'hover:bg-zinc-50 dark:hover:bg-white/[0.03]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-2 font-medium text-zinc-800 dark:text-zinc-200">
-                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
-                        {cat}
-                      </span>
-                      <span className="font-mono text-zinc-600 dark:text-zinc-300">
-                        ₹{amt.toLocaleString('en-IN', { maximumFractionDigits: 0 })} · {pct}%
-                      </span>
-                    </div>
-                    <div className="h-1 bg-zinc-100 dark:bg-white/[0.06] rounded-full overflow-hidden">
-                      <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: color }} />
-                    </div>
-                  </button>
-                );
-              })}
+              {stats.rankedCategories.length > 0 ? (
+                <div className="space-y-3 flex-1">
+                  {stats.rankedCategories.slice(0, 5).map(([cat, amt]) => {
+                    const pct = stats.total > 0 ? Math.round((amt / stats.total) * 100) : 0;
+                    const active = selectedCategory === cat;
+                    const color = ALLOCATION_COLORS[cat] || '#71717A';
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setSelectedCategory(active ? 'all' : cat)}
+                        className={`w-full text-left group space-y-1.5 p-2 -mx-2 rounded-xl transition ${
+                          active ? 'bg-black/[0.05] dark:bg-white/[0.08]' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="inline-flex items-center gap-2 font-medium">
+                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
+                            {cat}
+                          </span>
+                          <span className="font-mono opacity-80">
+                            Rs. {amt.toLocaleString('en-IN', { maximumFractionDigits: 0 })} · {pct}%
+                          </span>
+                        </div>
+                        <ProgressBar label={cat} value={pct} max={100} variant="accent" isLabelHidden />
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <EmptyState
+                  title="No spend logged for this period"
+                  description='Scan a receipt or say "Spent 340 on coffee" on Home.'
+                  isCompact
+                />
+              )}
             </div>
-          ) : (
-            <div className="flex-1 flex flex-col items-center justify-center py-6 text-center">
-              <p className="font-editorial italic text-lg text-zinc-500 dark:text-zinc-400">
-                No spend logged for this period yet
-              </p>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
-                Scan a receipt or say &quot;Spent 340 on McDonald&apos;s&quot; on Home.
-              </p>
-            </div>
-          )}
+          </Card>
         </div>
       </div>
 

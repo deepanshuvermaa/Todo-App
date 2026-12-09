@@ -1,4 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { Card } from '@astryxdesign/core/Card';
+import { Selector } from '@astryxdesign/core/Selector';
+import { Button } from '@astryxdesign/core/Button';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { motion } from 'framer-motion';
 import {
   BarChart3,
@@ -324,105 +329,88 @@ const History = () => {
   const stats = getActivityStats();
 
   return (
-    <div className="history max-w-6xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2.5">
-          <BarChart3 className="w-7 h-7 text-indigo-500" />
-          <span>Activity History</span>
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400">
+    <div className="history space-y-6">
+      <div className="space-y-1">
+        <div className="flex items-center gap-2.5">
+          <BarChart3 className="w-6 h-6 text-[#225BFF]" />
+          <Heading level={1} weight="bold">Activity History</Heading>
+        </div>
+        <Text type="supporting" color="secondary">
           Track your productivity and see all your activities in one place.
-        </p>
+        </Text>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Stats Cards */}
-        <div className="lg:col-span-4 grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border">
-            <div className="text-2xl font-bold text-blue-600">{stats.total}</div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Total Activities</div>
-          </div>
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border">
-            <div className="text-2xl font-bold text-green-600">{stats.today}</div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Today</div>
-          </div>
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border">
-            <div className="text-2xl font-bold text-purple-600">{stats.week}</div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">This Week</div>
-          </div>
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border">
-            <div className="text-2xl font-bold text-orange-600">{stats.month}</div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">This Month</div>
-          </div>
+        <div className="lg:col-span-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Card elevation="low" padding={4}>
+            <div className="text-2xl font-bold font-mono text-[#225BFF]">{stats.total}</div>
+            <Text type="supporting" color="secondary">Total Activities</Text>
+          </Card>
+          <Card elevation="low" padding={4}>
+            <div className="text-2xl font-bold font-mono text-emerald-500">{stats.today}</div>
+            <Text type="supporting" color="secondary">Today</Text>
+          </Card>
+          <Card elevation="low" padding={4}>
+            <div className="text-2xl font-bold font-mono text-purple-500">{stats.week}</div>
+            <Text type="supporting" color="secondary">This Week</Text>
+          </Card>
+          <Card elevation="low" padding={4}>
+            <div className="text-2xl font-bold font-mono text-amber-500">{stats.month}</div>
+            <Text type="supporting" color="secondary">This Month</Text>
+          </Card>
         </div>
 
-        {/* Filters */}
-        <div className="lg:col-span-4 bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border mb-6">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-2">Filter by Type</label>
-              <select
-                value={selectedFilter}
-                onChange={(e) => setSelectedFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
-              >
-                {filters.map(filter => (
-                  <option key={filter.value} value={filter.value}>
-                    {filter.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-2">Timeframe</label>
-              <select
-                value={selectedTimeframe}
-                onChange={(e) => setSelectedTimeframe(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
-              >
-                {timeframes.map(timeframe => (
-                  <option key={timeframe.value} value={timeframe.value}>
-                    {timeframe.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex items-end">
-              <button
-                onClick={exportHistory}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 inline-flex items-center gap-2"
-              >
-                <Download className="w-4 h-4" />
-                <span>Export</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Activity Timeline */}
         <div className="lg:col-span-4">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border">
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-              <h2 className="text-xl font-semibold">Activity Timeline</h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+          <Card elevation="low" padding={5}>
+            <div className="flex flex-col md:flex-row gap-4 items-end">
+              <div className="flex-1 w-full">
+                <Selector
+                  label="Filter by Type"
+                  value={selectedFilter}
+                  onChange={(val) => setSelectedFilter(val || 'all')}
+                  options={filters}
+                />
+              </div>
+              <div className="flex-1 w-full">
+                <Selector
+                  label="Timeframe"
+                  value={selectedTimeframe}
+                  onChange={(val) => setSelectedTimeframe(val || 'all')}
+                  options={timeframes}
+                />
+              </div>
+              <Button
+                label="Export JSON"
+                icon={<Download size={16} />}
+                variant="primary"
+                onClick={exportHistory}
+              />
+            </div>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-4">
+          <Card elevation="low" padding={0}>
+            <div className="p-5 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <Heading level={4} weight="semibold">Activity Timeline</Heading>
+              <Text type="supporting" color="secondary">
                 Showing {filteredData.length} activities
-                {lastSyncTime && (
-                  <span className="ml-2">• Last sync: {new Date(lastSyncTime).toLocaleString()}</span>
-                )}
-              </p>
+                {lastSyncTime ? ` · Last sync: ${new Date(lastSyncTime).toLocaleString()}` : ''}
+              </Text>
             </div>
 
-            <div className="p-6">
+            <div className="p-5">
               {filteredData.length === 0 ? (
-                <div className="text-center py-8">
-                  <BarChart3 className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                  <h3 className="text-lg font-semibold mb-2">No activities found</h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    {selectedFilter !== 'all' || selectedTimeframe !== 'all'
+                <EmptyState
+                  title="No activities found"
+                  description={
+                    selectedFilter !== 'all' || selectedTimeframe !== 'all'
                       ? 'Try adjusting your filters to see more activities.'
-                      : 'Start using the app to see your activity history here!'}
-                  </p>
-                </div>
+                      : 'Start using the app to see your activity history here.'
+                  }
+                  icon={<BarChart3 size={16} />}
+                  isCompact
+                />
               ) : (
                 <div className="space-y-4 max-h-96 overflow-y-auto">
                   {filteredData.map((item, index) => {
@@ -459,7 +447,7 @@ const History = () => {
                 </div>
               )}
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </div>

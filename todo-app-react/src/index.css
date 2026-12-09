@@ -1,13 +1,19 @@
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+@import "@astryxdesign/theme-neutral/fonts.css";
 @import './styles/fonts.css';
 @import './styles/design-tokens.css';
 @import './styles/premium-effects.css';
 @import './styles/ultra-hd.css';
 
-@tailwind base;
+@layer tw-preflight {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
+@layer tw-preflight {
   * {
     @apply box-border;
   }
@@ -32,56 +38,67 @@
   }
 }
 
-/* Voice / Screenshot / OCR Action Buttons */
-.voice-button,
-.screenshot-button,
-.ocr-button,
-.link-embed-button {
-  @apply inline-flex items-center justify-center p-2 rounded-lg transition-all duration-150;
-  @apply text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100;
-  @apply dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08];
-  @apply focus:outline-none;
+/* Astryx Aurora Hero Gradient Helper */
+.astryx-hero-aurora {
+  background-color: #FAF6F0;
+  background-image:
+    radial-gradient(circle 340px at 8% 82%, rgba(254, 215, 170, 0.55), transparent 72%),
+    radial-gradient(circle 380px at 52% 90%, rgba(199, 210, 254, 0.55), transparent 74%),
+    radial-gradient(circle 360px at 90% 78%, rgba(251, 207, 232, 0.55), transparent 72%);
 }
 
-.voice-button.listening {
-  @apply text-orange-600 bg-orange-50 animate-pulse dark:text-orange-400 dark:bg-orange-500/15;
-}
+@layer components {
+  /* Voice / Screenshot / OCR Action Buttons */
+  .voice-button,
+  .screenshot-button,
+  .ocr-button,
+  .link-embed-button {
+    @apply inline-flex items-center justify-center p-2 rounded-lg transition-all duration-150;
+    @apply text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100;
+    @apply dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08];
+    @apply focus:outline-none;
+  }
 
-.voice-button:disabled,
-.screenshot-button:disabled,
-.ocr-button:disabled,
-.link-embed-button:disabled {
-  @apply text-zinc-300 cursor-not-allowed dark:text-zinc-600;
-}
+  .voice-button.listening {
+    @apply text-[#225BFF] bg-blue-50 animate-pulse dark:text-blue-400 dark:bg-blue-500/15;
+  }
 
-/* Monochrome Architectural Form Controls & Actions */
-.btn-primary {
-  @apply bg-[#141413] hover:bg-black text-white font-semibold text-[13px] px-3.5 py-2 rounded-xl transition-all shadow-sm;
-  @apply dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B];
-}
+  .voice-button:disabled,
+  .screenshot-button:disabled,
+  .ocr-button:disabled,
+  .link-embed-button:disabled {
+    @apply text-zinc-300 cursor-not-allowed dark:text-zinc-600;
+  }
 
-.btn-secondary {
-  @apply bg-white hover:bg-[#FAF9F5] text-zinc-800 border border-zinc-200/90 font-medium text-[13px] px-3.5 py-2 rounded-xl transition-all;
-  @apply dark:bg-[#18181D] dark:hover:bg-[#212128] dark:border-white/[0.1] dark:text-zinc-200;
-}
+  /* Astryx Surface Helpers & Token-Backed Legacy Controls */
+  .btn-primary {
+    @apply bg-[#111112] hover:bg-black text-white font-semibold text-[13px] px-4 py-2 rounded-full transition-all shadow-sm;
+    @apply dark:bg-white dark:hover:bg-zinc-100 dark:text-[#111112];
+  }
 
-.btn-danger {
-  @apply bg-rose-600 hover:bg-rose-500 text-white font-medium text-[13px] px-3.5 py-2 rounded-xl transition-colors;
-}
+  .btn-secondary {
+    @apply bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 font-medium text-[13px] px-4 py-2 rounded-full transition-all;
+    @apply dark:bg-[#1F1F22] dark:hover:bg-[#2A2A2E] dark:border-white/[0.12] dark:text-zinc-200;
+  }
 
-.input-field,
-.form-input,
-.form-textarea,
-.form-select {
-  @apply w-full px-3.5 py-2 text-sm border border-zinc-200/90 rounded-xl bg-white text-zinc-900;
-  @apply dark:border-white/[0.1] dark:bg-[#16161B] dark:text-zinc-100;
-  @apply focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-white/15 focus:border-zinc-400 dark:focus:border-white/30;
-  @apply placeholder:text-zinc-400 dark:placeholder:text-zinc-500;
-}
+  .btn-danger {
+    @apply bg-rose-600 hover:bg-rose-500 text-white font-medium text-[13px] px-4 py-2 rounded-full transition-colors;
+  }
 
-.card {
-  @apply bg-white border border-zinc-200/80 rounded-2xl shadow-sm;
-  @apply dark:bg-[#121216] dark:border-white/[0.08];
+  .input-field,
+  .form-input,
+  .form-textarea,
+  .form-select {
+    @apply w-full px-3.5 py-2 text-sm border border-zinc-200/90 rounded-xl bg-white text-zinc-900;
+    @apply dark:border-white/[0.12] dark:bg-[#1F1F22] dark:text-zinc-100;
+    @apply focus:outline-none focus:ring-2 focus:ring-[#225BFF]/20 focus:border-[#225BFF];
+    @apply placeholder:text-zinc-400 dark:placeholder:text-zinc-500;
+  }
+
+  .card {
+    @apply bg-white border border-zinc-200/80 rounded-2xl shadow-sm;
+    @apply dark:bg-[#1F1F22] dark:border-white/[0.08];
+  }
 }
 
 .line-clamp-2 {
@@ -98,45 +115,27 @@
   overflow: hidden;
 }
 
-/* Crisp Carbon Obsidian Dark Mode Contrast Normalization */
-.dark .dark\:bg-gray-800 {
-  background-color: #131317;
-}
-.dark .dark\:bg-gray-900 {
-  background-color: #0D0D10;
-}
-.dark .dark\:border-gray-700,
-.dark .dark\:border-gray-800 {
-  border-color: rgba(255, 255, 255, 0.09);
-}
-.dark .text-gray-500:not([class*="dark:text-"]),
-.dark .dark\:text-gray-400 {
-  color: #B4B4BC;
-}
-.dark .dark\:text-gray-500 {
-  color: #9E9EA9;
-}
-.dark .text-gray-600:not([class*="dark:text-"]) {
-  color: #D4D4D8;
-}
-.dark .text-gray-700:not([class*="dark:text-"]) {
-  color: #E4E4E7;
-}
-.dark .text-gray-800:not([class*="dark:text-"]),
-.dark .text-gray-900:not([class*="dark:text-"]) {
-  color: #FAFAFA;
-}
-.dark input::placeholder,
-.dark textarea::placeholder {
-  color: #8B8B96;
+/* Smooth focus states */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  @apply outline-2 outline-offset-2 outline-[#225BFF];
 }
 
-@layer utilities {
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+/* Toast animations */
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
   }
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
+}
+
+.animate-slide-in-up {
+  animation: slideInUp 0.2s ease-out;
 }

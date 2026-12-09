@@ -1,16 +1,17 @@
 import React from 'react';
+import { Theme } from '@astryxdesign/core/theme';
+import { themes, defaultThemeSlug } from '@/astryx-themes';
 import '@/styles/fonts.css';
 import HeroSection from './components/HeroSection';
 import FeaturesSection from './components/FeaturesSection';
 
 export default function LandingPage({ onLogin, onTryGuest }) {
   return (
-    <div
-      className="min-h-screen w-full bg-[#ededed] text-neutral-900 p-3 sm:p-4"
-      style={{ fontFamily: "'Inter', sans-serif" }}
-    >
-      <HeroSection onLogin={onLogin} onTryGuest={onTryGuest} />
-      <FeaturesSection />
-    </div>
+    <Theme theme={themes[defaultThemeSlug]} mode="light">
+      <div className="min-h-screen w-full bg-white text-[#0A1317]">
+        <HeroSection onLogin={onLogin} onTryGuest={onTryGuest} />
+        <FeaturesSection onLogin={onLogin} onTryGuest={onTryGuest} />
+      </div>
+    </Theme>
   );
 }

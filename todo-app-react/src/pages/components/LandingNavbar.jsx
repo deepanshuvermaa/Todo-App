@@ -1,15 +1,10 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import BrandMark from '@/components/BrandMark';
 
-const LogoSVG = () => (
-  <div className="flex items-center gap-2 pl-1">
-    <BrandMark size={28} />
-    <span className="font-semibold text-[13px] tracking-tight text-zinc-900">LIFE</span>
-  </div>
-);
-
-export default function LandingNavbar({ onLogin }) {
+export default function LandingNavbar({ onLogin, onTryGuest }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const scrollTo = (id) => {
@@ -22,66 +17,94 @@ export default function LandingNavbar({ onLogin }) {
   };
 
   const navItems = [
-    { id: 'home', label: 'Home', active: true },
-    { id: 'features', label: 'Features' },
-    { id: 'about', label: 'About' },
-    { id: 'pricing', label: 'Pricing', accent: true },
+    { id: 'home', label: 'Overview' },
+    { id: 'features', label: 'Workspace' },
+    { id: 'about', label: 'Architecture' },
+    { id: 'pricing', label: 'Pricing' }
   ];
 
   return (
-    <div className="flex justify-center pt-4 sm:pt-6 px-3 sm:px-4 relative z-10">
-      <div className="bg-white rounded-full shadow-sm border border-neutral-200 pl-2 pr-2 py-2 w-full max-w-[760px] relative flex items-center">
-        <LogoSVG />
+    <header className="w-full h-20 px-4 sm:px-8 flex items-center justify-between max-w-7xl mx-auto relative z-20">
+      <button
+        type="button"
+        onClick={() => scrollTo('home')}
+        className="flex items-center gap-2.5 text-left"
+      >
+        <BrandMark size={26} />
+        <span className="font-bold text-[15px] tracking-tight text-[#0A1317]">
+          Astryx
+        </span>
+      </button>
 
-        <div className="hidden md:flex gap-6 text-[14px] items-center ml-6">
-          {navItems.map(item => (
-            <span key={item.id}
-              onClick={() => scrollTo(item.id)}
-              className={`cursor-pointer transition flex items-center gap-1.5 ${
-                item.active ? 'font-medium text-black' :
-                item.accent ? 'text-[#ef4d23]' :
-                'text-neutral-600 hover:text-black'
-              }`}
-            >
-              {item.active && <span className="w-1.5 h-1.5 rounded-full bg-black inline-block" />}
-              {item.label}
-              {item.accent && <ChevronDown size={14} />}
-            </span>
-          ))}
-        </div>
-
-        <div className="ml-auto flex items-center gap-2">
-          <button onClick={onLogin}
-            className="bg-[#ef4d23] text-white rounded-full pl-4 sm:pl-5 pr-1.5 py-1.5 text-[13px] font-medium flex items-center gap-2 hover:bg-[#d9431d] transition">
-            <span className="hidden sm:inline">Get Started</span>
-            <span className="sm:hidden">Start</span>
-            <span className="bg-white/20 rounded-full p-1"><ChevronRight size={14} /></span>
+      <nav className="hidden md:flex items-center gap-7 text-[14px] font-medium text-[#445564]">
+        {navItems.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => scrollTo(item.id)}
+            className="hover:text-[#0A1317] transition-colors"
+          >
+            {item.label}
           </button>
-          <button className="md:hidden p-1.5 text-neutral-600 hover:text-black" onClick={() => setMobileOpen(!mobileOpen)}>
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
+        ))}
+      </nav>
 
-        {mobileOpen && (
-          <div className="absolute top-full left-2 right-2 mt-2 bg-white rounded-2xl shadow-lg border border-neutral-200 p-3 z-20 md:hidden">
-            <div className="flex flex-col gap-1">
-              {navItems.map(item => (
-                <button key={item.id} onClick={() => scrollTo(item.id)}
-                  className={`px-3 py-2.5 text-sm text-left rounded-lg transition ${
-                    item.active ? 'font-medium bg-neutral-50' :
-                    item.accent ? 'text-[#ef4d23] hover:bg-neutral-50' :
-                    'text-neutral-600 hover:bg-neutral-50'
-                  }`}
-                >{item.label}</button>
-              ))}
-              <button onClick={onLogin}
-                className="mt-1 bg-[#ef4d23] text-white rounded-lg py-2.5 text-sm font-medium hover:bg-[#d9431d] transition">
-                Get Started
-              </button>
-            </div>
+      <div className="flex items-center gap-2">
+        {onTryGuest && (
+          <div className="hidden sm:block">
+            <Button
+              label="Live Demo"
+              variant="secondary"
+              size="sm"
+              onClick={onTryGuest}
+            />
           </div>
         )}
+        <Button
+          label="Get started"
+          variant="primary"
+          size="sm"
+          onClick={onLogin}
+        />
+        <div className="md:hidden">
+          <IconButton
+            label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            icon={mobileOpen ? <X size={16} /> : <Menu size={16} />}
+            variant="ghost"
+            size="sm"
+            onClick={() => setMobileOpen((prev) => !prev)}
+          />
+        </div>
       </div>
-    </div>
+
+      {mobileOpen && (
+        <div className="absolute top-full left-4 right-4 mt-1 bg-white rounded-2xl shadow-lg border border-black/10 p-3 z-30 md:hidden">
+          <div className="flex flex-col gap-1">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollTo(item.id)}
+                className="px-3 py-2.5 text-sm font-medium text-left text-[#0A1317] hover:bg-neutral-100 rounded-xl transition"
+              >
+                {item.label}
+              </button>
+            ))}
+            {onTryGuest && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onTryGuest();
+                }}
+                className="px-3 py-2.5 text-sm font-medium text-left text-[#225BFF] hover:bg-blue-50 rounded-xl transition"
+              >
+                Try Live Workspace
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

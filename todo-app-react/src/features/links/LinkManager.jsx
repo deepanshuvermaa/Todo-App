@@ -1,11 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { Selector } from '@astryxdesign/core/Selector';
+import { Banner } from '@astryxdesign/core/Banner';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { motion } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
 import { fetchLinkPreview, normalizeUrl } from '@/services/linkPreviewService';
 import {
   Link2, Star, Trash2, ExternalLink, Copy, Check,
-  Globe, Search, Plus, Loader2
+  Globe, Search, Plus
 } from 'lucide-react';
 
 const LinkManager = () => {
@@ -107,72 +114,75 @@ const LinkManager = () => {
   });
 
   return (
-    <div className="link-manager max-w-[1440px] mx-auto space-y-6 pb-10">
+    <div className="link-manager space-y-6 pb-10">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-            Web Library
-          </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Curated visual bookmarks with automatic edge previews ·{' '}
-            <span className="font-mono text-zinc-700 dark:text-zinc-200">{links.length} saved</span>
-          </p>
+        <div className="space-y-1">
+          <Heading level={1} weight="bold">Web Library</Heading>
+          <Text type="supporting" color="secondary">
+            Curated visual bookmarks with automatic edge previews · <span className="font-mono">{links.length} saved</span>
+          </Text>
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="text"
+        <div className="w-full sm:w-64">
+          <TextInput
+            label="Filter library"
+            isLabelHidden
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(val) => setSearchTerm(val)}
             placeholder="Filter library..."
-            className="w-full pl-8 pr-3 py-1.5 text-sm border border-zinc-200/90 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#121216] text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400"
+            startIcon={Search}
+            size="sm"
+            hasClear
           />
         </div>
       </div>
 
-      {/* Spotlight URL Bar (Arc / Raindrop style) */}
-      <form onSubmit={handleAddLink} className="life-panel p-2.5 sm:p-3 space-y-2">
-        <div className="flex flex-col sm:flex-row gap-2">
-          <div className="flex-1 flex items-center gap-2 px-3 rounded-xl bg-[#FAF9F5] dark:bg-[#16161B] border border-zinc-200/80 dark:border-white/[0.08] focus-within:border-zinc-400 dark:focus-within:border-white/25">
-            <Link2 size={15} className="text-zinc-400 shrink-0" />
-            <input
-              type="text"
-              value={urlInput}
-              onChange={(e) => {
-                setUrlInput(e.target.value);
-                if (errorMsg) setErrorMsg('');
-              }}
-              placeholder="Paste any URL — automatically captures preview card, title & favicon..."
-              className="flex-1 py-2.5 bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none min-w-0"
+      {/* Spotlight URL Bar */}
+      <Card elevation="low" padding={3}>
+        <form onSubmit={handleAddLink} className="space-y-2">
+          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <div className="flex-1 min-w-0">
+              <TextInput
+                label="Bookmark URL"
+                isLabelHidden
+                value={urlInput}
+                onChange={(val) => {
+                  setUrlInput(val);
+                  if (errorMsg) setErrorMsg('');
+                }}
+                placeholder="Paste any URL — automatically captures preview card, title & favicon..."
+                startIcon={Link2}
+                hasClear
+              />
+            </div>
+
+            <div className="sm:w-36 shrink-0">
+              <Selector
+                label="Category"
+                isLabelHidden
+                value={newCategory || 'personal'}
+                onChange={(val) => setNewCategory(val === 'personal' ? '' : (val || ''))}
+                options={categories.slice(2).map((cat) => ({
+                  value: cat,
+                  label: cat.charAt(0).toUpperCase() + cat.slice(1)
+                }))}
+              />
+            </div>
+
+            <Button
+              type="submit"
+              label={isProcessing ? 'Fetching...' : 'Save URL'}
+              icon={<Plus size={16} />}
+              variant="primary"
+              isLoading={isProcessing}
+              isDisabled={isProcessing || !urlInput.trim()}
+              onClick={handleAddLink}
             />
           </div>
-
-          <select
-            value={newCategory}
-            onChange={(e) => setNewCategory(e.target.value)}
-            className="px-3.5 py-2 text-xs font-medium border border-zinc-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#16161B] text-zinc-800 dark:text-zinc-200 sm:w-36"
-          >
-            <option value="">Personal</option>
-            {categories.slice(2).map((cat) => (
-              <option key={cat} value={cat}>
-                {cat.charAt(0).toUpperCase() + cat.slice(1)}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="submit"
-            disabled={isProcessing || !urlInput.trim()}
-            className="btn-primary inline-flex items-center justify-center gap-2 shrink-0 disabled:opacity-50"
-          >
-            {isProcessing ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
-            <span>{isProcessing ? 'Fetching Preview...' : 'Save URL'}</span>
-          </button>
-        </div>
-        {errorMsg && <p className="text-xs text-rose-500 px-2 font-medium">{errorMsg}</p>}
-      </form>
+          {errorMsg && <Banner status="error" container="card" title={errorMsg} />}
+        </form>
+      </Card>
 
       {/* Collection Pill Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
@@ -186,33 +196,26 @@ const LinkManager = () => {
               : links.filter((l) => l.category === cat).length;
 
           return (
-            <button
+            <Button
               key={cat}
+              label={`${cat === 'all' ? 'All Spaces' : cat.charAt(0).toUpperCase() + cat.slice(1)}${count > 0 ? ` (${count})` : ''}`}
+              variant={active ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize shrink-0 transition inline-flex items-center gap-1.5 ${
-                active
-                  ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B]'
-                  : 'bg-white dark:bg-[#121216] border border-zinc-200/80 dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:border-zinc-300'
-              }`}
-            >
-              <span>{cat === 'all' ? 'All Spaces' : cat}</span>
-              {count > 0 && <span className="font-mono text-[10px] opacity-70">{count}</span>}
-            </button>
+            />
           );
         })}
       </div>
 
-      {/* Curated Visual Bookmark Grid (Zero Sidebar Stats Boxes) */}
+      {/* Curated Visual Bookmark Grid */}
       {filteredLinks.length === 0 ? (
-        <div className="life-panel p-14 text-center space-y-2">
-          <Link2 size={28} className="mx-auto text-zinc-400" />
-          <h3 className="font-editorial italic text-2xl text-zinc-900 dark:text-white">
-            Your reading space is empty
-          </h3>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Paste any article, repository, or inspiration link above to build a visual library.
-          </p>
-        </div>
+        <Card elevation="low" padding={6}>
+          <EmptyState
+            title="Your reading space is empty"
+            description="Paste any article, repository, or inspiration link above to build a visual library."
+            icon={<Link2 size={24} />}
+          />
+        </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filteredLinks.map((link) => {

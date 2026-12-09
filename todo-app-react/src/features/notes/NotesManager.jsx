@@ -1,4 +1,13 @@
 import React, { useState, useMemo } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { TabList, Tab } from '@astryxdesign/core/TabList';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { Selector } from '@astryxdesign/core/Selector';
+import { Card } from '@astryxdesign/core/Card';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import useAppStore from '@/store/useAppStore';
 import NoteEditor from './NoteEditor';
 import NoteCard from './NoteCard';
@@ -198,189 +207,161 @@ const NotesManager = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="bg-white dark:bg-[#121215] border-b border-gray-200/80 dark:border-white/[0.08] p-4 space-y-3">
+        <div
+          className="border-b border-black/[0.08] dark:border-white/[0.08] p-4 space-y-3"
+          style={{ backgroundColor: 'var(--color-background-surface)' }}
+        >
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div className="flex items-center gap-3">
-              <button
-                onClick={() => setShowSidebar(true)}
-                className="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06]"
-                aria-label="Open folders"
-              >
-                <Menu size={18} />
-              </button>
-              <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                  {viewTitle}
-                  {selectedTag && <span className="text-indigo-500 text-sm font-medium">#{selectedTag}</span>}
-                </h2>
-                <div className="flex items-center gap-4 mt-1.5 -mb-1 text-xs font-medium">
-                  {[
-                    { id: 'all', label: 'Documents', count: activeNotes.length },
-                    { id: 'pinned', label: 'Pinned', count: pinnedNotes.length },
-                    { id: 'archive', label: 'Archive', count: archivedNotes.length },
-                    { id: 'trash', label: 'Trash', count: trashedNotes.length }
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveView(tab.id)}
-                      className={`pb-1.5 border-b-2 transition inline-flex items-center gap-1.5 ${
-                        activeView === tab.id
-                          ? 'border-gray-900 dark:border-white text-gray-900 dark:text-white font-semibold'
-                          : 'border-transparent text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
-                      }`}
-                    >
-                      <span>{tab.label}</span>
-                      {tab.count > 0 && <span className="font-mono text-[10px] opacity-70">{tab.count}</span>}
-                    </button>
-                  ))}
+              <div className="md:hidden">
+                <IconButton
+                  label="Open folders"
+                  icon={<Menu size={16} />}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowSidebar(true)}
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Heading level={3} weight="bold">{viewTitle}</Heading>
+                  {selectedTag && (
+                    <Text type="supporting" color="accent">#{selectedTag}</Text>
+                  )}
                 </div>
+                <TabList value={activeView} onChange={(val) => setActiveView(val)} size="sm">
+                  <Tab value="all" label={`Documents (${activeNotes.length})`} />
+                  <Tab value="pinned" label={`Pinned (${pinnedNotes.length})`} />
+                  <Tab value="archive" label={`Archive (${archivedNotes.length})`} />
+                  <Tab value="trash" label={`Trash (${trashedNotes.length})`} />
+                </TabList>
               </div>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              <div className="inline-flex bg-gray-100 dark:bg-[#1A1A1D] rounded-xl p-1">
-                <button
-                  onClick={() => setViewMode('grid')}
-                  className={`p-1.5 rounded-lg transition ${viewMode === 'grid' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'}`}
-                  title="Grid view"
-                >
-                  <LayoutGrid size={15} />
-                </button>
-                <button
-                  onClick={() => setViewMode('list')}
-                  className={`p-1.5 rounded-lg transition ${viewMode === 'list' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'}`}
-                  title="List view"
-                >
-                  <List size={15} />
-                </button>
+              <SegmentedControl
+                label="Layout mode"
+                value={viewMode}
+                size="sm"
+                onChange={(val) => setViewMode(val)}
+              >
+                <SegmentedControlItem value="grid" label="Grid" icon={<LayoutGrid size={16} />} />
+                <SegmentedControlItem value="list" label="List" icon={<List size={16} />} />
+              </SegmentedControl>
+
+              <div className="w-40">
+                <Selector
+                  label="Sort notes"
+                  isLabelHidden
+                  value={sortBy}
+                  onChange={(val) => setSortBy(val || 'updated')}
+                  size="sm"
+                  options={[
+                    { value: 'updated', label: 'Last Modified' },
+                    { value: 'created', label: 'Date Created' },
+                    { value: 'title', label: 'Title' }
+                  ]}
+                />
               </div>
 
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="px-3 py-1.5 bg-gray-100 dark:bg-[#1A1A1D] border border-gray-200/70 dark:border-white/[0.08] rounded-xl text-xs font-medium text-gray-700 dark:text-gray-200"
-              >
-                <option value="updated">Last Modified</option>
-                <option value="created">Date Created</option>
-                <option value="title">Title</option>
-              </select>
-
-              <button
+              <Button
+                label="New Note"
+                icon={<Plus size={16} />}
+                variant="primary"
+                size="sm"
                 onClick={handleCreateNote}
-                className="btn-primary inline-flex items-center gap-1.5"
-              >
-                <Plus size={15} />
-                <span>New Note</span>
-              </button>
+              />
             </div>
           </div>
 
-          <div className="relative">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search notes, code blocks, tags..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
-            />
-          </div>
+          <TextInput
+            label="Search notes"
+            isLabelHidden
+            placeholder="Search notes, code blocks, tags..."
+            value={searchQuery}
+            onChange={(val) => setSearchQuery(val)}
+            startIcon={Search}
+            size="sm"
+            hasClear
+          />
 
-          {/* Craft-Inspired Horizontal Action & Template Chips */}
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
-            {[
-              {
-                label: 'Blank Document',
-                Icon: FileText,
-                onClick: handleCreateNote
-              },
-              {
-                label: 'Meeting Notes',
-                Icon: Calendar,
-                onClick: () => {
-                  setSelectedNote({
-                    title: 'Meeting Notes',
-                    folder: 'Work',
-                    content: '## Agenda\n- [ ] Key decisions\n- [ ] Action items\n\n## Summary\n',
-                    tags: ['meeting']
-                  });
-                  setShowEditor(true);
-                }
-              },
-              {
-                label: 'Code Architecture',
-                Icon: Code2,
-                onClick: () => {
-                  setSelectedNote({
-                    title: 'System Design',
-                    folder: 'Ideas',
-                    content: '## Overview\n\n```ts\n// Core flow\n```\n',
-                    tags: ['architecture']
-                  });
-                  setShowEditor(true);
-                }
-              },
-              {
-                label: 'All Folders',
-                Icon: FolderOpen,
-                onClick: () => {
-                  setSelectedFolder('all');
-                  setActiveView('all');
-                }
-              }
-            ].map(({ label, Icon, onClick }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={onClick}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/80 dark:border-white/[0.1] text-xs font-medium text-gray-700 dark:text-zinc-200 hover:border-indigo-400 shrink-0 transition"
-              >
-                <Icon size={13} className="text-indigo-500" />
-                <span>{label}</span>
-              </button>
-            ))}
+            <Button label="Blank Document" icon={<FileText size={16} />} variant="secondary" size="sm" onClick={handleCreateNote} />
+            <Button
+              label="Meeting Notes"
+              icon={<Calendar size={16} />}
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setSelectedNote({
+                  title: 'Meeting Notes',
+                  folder: 'Work',
+                  content: '## Agenda\n- [ ] Key decisions\n- [ ] Action items\n\n## Summary\n',
+                  tags: ['meeting']
+                });
+                setShowEditor(true);
+              }}
+            />
+            <Button
+              label="Code Architecture"
+              icon={<Code2 size={16} />}
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setSelectedNote({
+                  title: 'System Design',
+                  folder: 'Ideas',
+                  content: '## Overview\n\n```ts\n// Core flow\n```\n',
+                  tags: ['architecture']
+                });
+                setShowEditor(true);
+              }}
+            />
+            <Button
+              label="All Folders"
+              icon={<FolderOpen size={16} />}
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSelectedFolder('all');
+                setActiveView('all');
+              }}
+            />
           </div>
         </div>
 
         {/* Notes Feed */}
-        <div className="flex-1 overflow-y-auto p-4 bg-[#F6F7F9] dark:bg-[#08080A]">
+        <div className="flex-1 overflow-y-auto p-4">
           {filteredNotes.length === 0 ? (
-            <div className="text-center py-16 space-y-2">
-              <FileText size={32} className="mx-auto text-gray-400" />
-              <p className="text-base font-medium text-gray-700 dark:text-gray-300">
-                {activeView === 'trash' ? 'Trash is empty' : 'No notes found'}
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {activeView === 'trash' ? 'Deleted notes appear here.' : 'Click New Note to start writing.'}
-              </p>
-            </div>
+            <EmptyState
+              title={activeView === 'trash' ? 'Trash is empty' : 'No notes found'}
+              description={activeView === 'trash' ? 'Deleted notes appear here.' : 'Click New Note to start writing.'}
+              icon={<FileText size={24} />}
+              actions={
+                activeView !== 'trash' ? (
+                  <Button label="New Note" icon={<Plus size={16} />} variant="primary" size="sm" onClick={handleCreateNote} />
+                ) : null
+              }
+            />
           ) : activeView === 'trash' ? (
             <div className="space-y-3">
               {filteredNotes.map((note) => (
-                <div key={note.id} className="life-panel p-4 flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-base text-gray-900 dark:text-white truncate">
-                      {note.title || 'Untitled Note'}
-                    </h3>
-                    <p className="text-sm text-gray-500 truncate">{getNoteSearchText(note)}</p>
+                <Card key={note.id} elevation="low" padding={4}>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <Heading level={5} weight="semibold">
+                        {note.title || 'Untitled Note'}
+                      </Heading>
+                      <Text type="supporting" color="secondary" maxLines={1}>
+                        {getNoteSearchText(note)}
+                      </Text>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button label="Restore" icon={<RotateCcw size={16} />} variant="primary" size="sm" onClick={() => restoreFromTrash(note.id)} />
+                      <Button label="Delete Forever" icon={<Trash2 size={16} />} variant="destructive" size="sm" onClick={() => permanentlyDelete(note.id)} />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      onClick={() => restoreFromTrash(note.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold"
-                    >
-                      <RotateCcw size={13} />
-                      <span>Restore</span>
-                    </button>
-                    <button
-                      onClick={() => permanentlyDelete(note.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold"
-                    >
-                      <Trash2 size={13} />
-                      <span>Delete Forever</span>
-                    </button>
-                  </div>
-                </div>
+                </Card>
               ))}
             </div>
           ) : (

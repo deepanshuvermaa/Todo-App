@@ -1,4 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { Heading, Text } from '@astryxdesign/core/Text';
 import useAppStore from '@/store/useAppStore';
 import {
   GOOGLE_CONNECTORS,
@@ -157,134 +163,106 @@ const GoogleConnectorsHub = ({ compact = false }) => {
   const list = compact ? GOOGLE_CONNECTORS.slice(0, 4) : GOOGLE_CONNECTORS;
 
   return (
-    <div className="life-panel p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <Link2 size={15} className="text-[#EA580C]" />
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
-              Connected Google Apps
-            </h3>
-            {connectorState.enabled.length > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                {connectorState.enabled.length} Linked
-              </span>
-            )}
+    <Card elevation="low" padding={5}>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <Link2 size={15} className="text-[#225BFF]" />
+              <Heading level={4} weight="semibold">Connected Google Apps</Heading>
+              {connectorState.enabled.length > 0 && (
+                <Badge label={`${connectorState.enabled.length} Linked`} variant="green" />
+              )}
+            </div>
+            <Text type="supporting" color="secondary">
+              Select everything you want linked and authorize once — Calendar, Tasks, Contacts &amp; Drive auto-sync immediately.
+            </Text>
           </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Select everything you want linked and authorize with Google once — Calendar, Tasks, Contacts & Drive auto-sync immediately.
-          </p>
+
+          <Button
+            label={
+              syncingId === 'batch'
+                ? 'Connecting...'
+                : `Connect & Sync Selected (${selectedIds.length})`
+            }
+            icon={<RefreshCw size={16} />}
+            variant="primary"
+            size="sm"
+            isLoading={syncingId === 'batch'}
+            isDisabled={syncingId === 'batch' || selectedIds.length === 0}
+            onClick={() => handleConnectSelected(selectedIds)}
+          />
         </div>
 
-        <button
-          type="button"
-          onClick={() => handleConnectSelected(selectedIds)}
-          disabled={syncingId === 'batch' || selectedIds.length === 0}
-          className="btn-primary inline-flex items-center gap-1.5 text-xs disabled:opacity-50"
-        >
-          <RefreshCw size={12} className={syncingId === 'batch' ? 'animate-spin' : ''} />
-          <span>
-            {syncingId === 'batch'
-              ? 'Connecting...'
-              : `Connect & Sync Selected (${selectedIds.length})`}
-          </span>
-        </button>
-      </div>
+        {statusMsg && <Banner status="success" container="card" title={statusMsg} />}
+        {errorMsg && <Banner status="error" container="card" title={errorMsg} />}
 
-      {statusMsg && (
-        <div className="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
-          <CheckCircle2 size={14} />
-          <span>{statusMsg}</span>
-        </div>
-      )}
+        <div className={`grid grid-cols-1 ${compact ? 'sm:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'} gap-3`}>
+          {list.map((c) => {
+            const Icon = ICON_MAP[c.id] || Link2;
+            const isLinked = connectorState.enabled.includes(c.id);
+            const isChecked = selectedIds.includes(c.id);
+            const lastSync = connectorState.lastSynced?.[c.id];
+            const isBusy = syncingId === c.id;
 
-      {errorMsg && (
-        <div className="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-xs text-rose-700 dark:text-rose-300">
-          {errorMsg}
-        </div>
-      )}
-
-      <div className={`grid grid-cols-1 ${compact ? 'sm:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'} gap-3`}>
-        {list.map((c) => {
-          const Icon = ICON_MAP[c.id] || Link2;
-          const isLinked = connectorState.enabled.includes(c.id);
-          const isChecked = selectedIds.includes(c.id);
-          const lastSync = connectorState.lastSynced?.[c.id];
-          const isBusy = syncingId === c.id;
-
-          return (
-            <div
-              key={c.id}
-              onClick={() => togglePick(c.id)}
-              className={`flex flex-col justify-between p-3.5 rounded-xl border gap-3 cursor-pointer transition ${
-                isChecked
-                  ? 'bg-[#FAF9F5] dark:bg-[#18181D] border-zinc-300 dark:border-white/[0.16]'
-                  : 'bg-white/50 dark:bg-[#121216] border-zinc-200/70 dark:border-white/[0.06] opacity-75'
-              }`}
-            >
-              <div className="space-y-1.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#121216] border border-zinc-200/80 dark:border-white/[0.1] flex items-center justify-center text-zinc-700 dark:text-zinc-200">
-                      <Icon size={15} />
-                    </div>
-                    <div>
-                      <div className="text-[13px] font-semibold text-zinc-900 dark:text-white leading-tight">
-                        {c.name}
+            return (
+              <Card key={c.id} elevation={isChecked ? 'low' : 'none'} padding={4}>
+                <div
+                  onClick={() => togglePick(c.id)}
+                  className="flex flex-col justify-between gap-3 cursor-pointer h-full"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-[#E6F0FF] dark:bg-blue-500/15 text-[#225BFF] flex items-center justify-center shrink-0">
+                          <Icon size={15} />
+                        </div>
+                        <div>
+                          <div className="text-[13px] font-semibold leading-tight">{c.name}</div>
+                          <Text type="supporting" color="secondary">{c.target}</Text>
+                        </div>
                       </div>
-                      <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
-                        {c.target}
+                      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                        {isLinked && <Badge label="Linked" variant="green" />}
+                        <CheckboxInput
+                          label={c.name}
+                          isLabelHidden
+                          value={isChecked}
+                          size="sm"
+                          onChange={() => togglePick(c.id)}
+                        />
                       </div>
                     </div>
+
+                    <Text type="supporting" color="secondary">{c.description}</Text>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    {isLinked && (
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
-                        Linked
-                      </span>
-                    )}
-                    <span
-                      className={`w-4 h-4 rounded border flex items-center justify-center transition ${
-                        isChecked
-                          ? 'bg-[#141413] dark:bg-white border-[#141413] dark:border-white text-white dark:text-[#09090B]'
-                          : 'border-zinc-300 dark:border-zinc-600'
-                      }`}
-                    >
-                      {isChecked && <Check size={11} strokeWidth={3} />}
+
+                  <div className="flex items-center justify-between pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+                    <span className="text-[10.5px] font-mono opacity-60 truncate max-w-[140px]">
+                      {lastSync
+                        ? `Synced ${new Date(lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                        : isChecked
+                        ? 'Selected for sync'
+                        : 'Not selected'}
                     </span>
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <Button
+                        label={isBusy ? 'Syncing...' : isLinked ? 'Sync' : 'Connect'}
+                        variant={isLinked ? 'secondary' : 'primary'}
+                        size="sm"
+                        isLoading={isBusy}
+                        isDisabled={isBusy}
+                        onClick={() => handleSingleConnect(c)}
+                      />
+                    </div>
                   </div>
                 </div>
-
-                <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                  {c.description}
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-zinc-200/60 dark:border-white/[0.06]">
-                <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate max-w-[140px]">
-                  {lastSync ? `Synced ${new Date(lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Included in batch'}
-                </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSingleConnect(c);
-                  }}
-                  disabled={isBusy}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
-                    isLinked
-                      ? 'bg-white dark:bg-[#121216] border border-zinc-200 dark:border-white/[0.14] text-zinc-800 dark:text-zinc-100 hover:border-zinc-400'
-                      : 'bg-[#141413] hover:bg-black text-white dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B]'
-                  }`}
-                >
-                  {isBusy ? 'Syncing...' : isLinked ? 'Sync' : 'Connect'}
-                </button>
-              </div>
-            </div>
-          );
-        })}
+              </Card>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </Card>
   );
 };
 

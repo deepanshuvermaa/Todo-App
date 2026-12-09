@@ -1,4 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { Button } from '@astryxdesign/core/Button';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Card } from '@astryxdesign/core/Card';
+import { Banner } from '@astryxdesign/core/Banner';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import useAppStore from '@/store/useAppStore';
 import HabitCard from './HabitCard';
 import HabitForm from './HabitForm';
@@ -6,7 +12,7 @@ import HabitCalendar from './HabitCalendar';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { getLocalDateStr } from '@/utils/dateUtils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Clock, Flame, Check, Plus } from 'lucide-react';
+import { Flame, Check, Plus } from 'lucide-react';
 
 const HabitTracker = () => {
   const { habits, habitHistory, addHabit, updateHabit, deleteHabit, toggleHabitDay } = useAppStore();
@@ -152,130 +158,124 @@ const HabitTracker = () => {
   const ringOffset = ringC - (todayPct / 100) * ringC;
 
   return (
-    <div className="habit-tracker max-w-[1440px] mx-auto space-y-6 pb-10">
+    <div className="habit-tracker space-y-6 pb-10">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
 
       {/* Editorial Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-            Daily Rituals
-          </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        <div className="space-y-1">
+          <Heading level={1} weight="bold">Daily Rituals</Heading>
+          <Text type="supporting" color="secondary">
             Identity-first consistency and multi-month habit tracking
-          </p>
+          </Text>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex bg-white dark:bg-[#121216] border border-zinc-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
-            {['grid', 'list', 'calendar'].map((mode) => (
-              <button
-                key={mode}
-                onClick={() => setViewMode(mode)}
-                className={`px-3 py-1.5 rounded-lg text-[12.5px] font-semibold capitalize transition ${
-                  viewMode === mode
-                    ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B] shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="View mode"
+            value={viewMode}
+            size="sm"
+            onChange={(val) => setViewMode(val)}
+          >
+            <SegmentedControlItem value="grid" label="Grid" />
+            <SegmentedControlItem value="list" label="List" />
+            <SegmentedControlItem value="calendar" label="Calendar" />
+          </SegmentedControl>
 
-          <button
+          <Button
+            label="New Ritual"
+            icon={<Plus size={16} />}
+            variant="primary"
+            size="md"
             onClick={() => {
               setEditingHabit(null);
               setShowForm(true);
             }}
-            className="btn-primary inline-flex items-center gap-1.5"
-          >
-            <Plus size={15} />
-            <span>New Ritual</span>
-          </button>
+          />
         </div>
       </div>
 
-      {/* Bespoke Atoms Ritual Horizon Strip (Zero 5-Box Grid) */}
-      <div className="life-panel p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <div className="relative w-16 h-16 flex items-center justify-center shrink-0">
-            <svg className="w-16 h-16 -rotate-90">
-              <circle
-                cx="32"
-                cy="32"
-                r={ringR}
-                stroke="currentColor"
-                strokeWidth="4"
-                className="text-zinc-200 dark:text-zinc-800"
-                fill="transparent"
-              />
-              <circle
-                cx="32"
-                cy="32"
-                r={ringR}
-                stroke="currentColor"
-                strokeWidth="4"
-                className="text-[#EA580C] transition-all duration-500"
-                fill="transparent"
-                strokeDasharray={ringC}
-                strokeDashoffset={ringOffset}
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="absolute text-xs font-mono font-bold text-zinc-900 dark:text-white">
-              {todayPct}%
-            </span>
+      {/* Bespoke Atoms Ritual Horizon Strip */}
+      <Card elevation="low" padding={5}>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <div className="relative w-16 h-16 flex items-center justify-center shrink-0">
+              <svg className="w-16 h-16 -rotate-90">
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringR}
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  className="text-zinc-200 dark:text-zinc-800"
+                  fill="transparent"
+                />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringR}
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  className="text-[#225BFF] transition-all duration-500"
+                  fill="transparent"
+                  strokeDasharray={ringC}
+                  strokeDashoffset={ringOffset}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="absolute text-xs font-mono font-bold">
+                {todayPct}%
+              </span>
+            </div>
+
+            <div>
+              <div className="font-editorial italic text-xl sm:text-2xl leading-snug">
+                {overallStats.perfectToday
+                  ? 'Every ritual locked for today.'
+                  : overallStats.totalHabits === 0
+                  ? 'Design your first daily identity ritual.'
+                  : `${overallStats.activeToday} of ${overallStats.totalHabits} rituals completed today.`}
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-mono opacity-75">
+                <span className="inline-flex items-center gap-1 text-[#225BFF] font-semibold">
+                  <Flame size={13} />
+                  {overallStats.totalStreakDays}d combined streak
+                </span>
+                <span>·</span>
+                <span>{overallStats.avgCompletionRate}% 30d average</span>
+              </div>
+            </div>
           </div>
 
-          <div>
-            <div className="font-editorial italic text-xl sm:text-2xl text-zinc-900 dark:text-white leading-snug">
-              {overallStats.perfectToday
-                ? 'Every ritual locked for today.'
-                : overallStats.totalHabits === 0
-                ? 'Design your first daily identity ritual.'
-                : `${overallStats.activeToday} of ${overallStats.totalHabits} rituals completed today.`}
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400 font-mono">
-              <span className="inline-flex items-center gap-1 text-[#EA580C] font-semibold">
-                <Flame size={13} />
-                {overallStats.totalStreakDays}d combined streak
-              </span>
-              <span>·</span>
-              <span>{overallStats.avgCompletionRate}% 30d average</span>
-            </div>
-          </div>
-        </div>
-
-        {/* 7-Day Continuity Bubbles */}
-        <div className="flex items-center gap-2 self-start lg:self-auto">
-          {overallStats.weekStrip.map((day) => (
-            <div
-              key={day.dateStr}
-              className={`w-10 py-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition ${
-                day.isToday
-                  ? 'border-zinc-900 dark:border-white bg-zinc-50 dark:bg-white/[0.06]'
-                  : 'border-zinc-200/70 dark:border-white/[0.06] bg-transparent'
-              }`}
-            >
-              <span className="text-[10px] font-semibold uppercase text-zinc-400 dark:text-zinc-500">
-                {day.letter}
-              </span>
-              <span
-                className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold ${
-                  day.allDone
-                    ? 'bg-[#EA580C] text-white'
-                    : day.doneCount > 0
-                    ? 'bg-orange-500/20 text-[#EA580C]'
-                    : 'text-zinc-500 dark:text-zinc-400'
+          <div className="flex items-center gap-2 self-start lg:self-auto">
+            {overallStats.weekStrip.map((day) => (
+              <div
+                key={day.dateStr}
+                className={`w-10 py-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition ${
+                  day.isToday
+                    ? 'border-[#225BFF] bg-blue-500/10'
+                    : 'border-black/[0.08] dark:border-white/[0.08]'
                 }`}
               >
-                {day.allDone ? <Check size={11} strokeWidth={3} /> : day.dayNum}
-              </span>
-            </div>
-          ))}
+                <span className="text-[10px] font-semibold uppercase opacity-60">
+                  {day.letter}
+                </span>
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold ${
+                    day.allDone
+                      ? 'bg-[#225BFF] text-white'
+                      : day.doneCount > 0
+                      ? 'bg-blue-500/20 text-[#225BFF]'
+                      : 'opacity-70'
+                  }`}
+                >
+                  {day.allDone ? <Check size={11} strokeWidth={3} /> : day.dayNum}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </Card>
 
       {/* Add/Edit Form */}
       <AnimatePresence>
@@ -336,32 +336,29 @@ const HabitTracker = () => {
                 </motion.div>
               ))
             ) : (
-              <div className="col-span-full text-center py-12 text-gray-400">
-                <svg className="w-16 h-16 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                </svg>
-                <p className="text-lg">No habits yet</p>
-                <p className="text-sm mt-2">Create your first habit to start tracking</p>
+              <div className="col-span-full">
+                <Card elevation="low" padding={6}>
+                  <EmptyState
+                    title="No habits yet"
+                    description="Create your first ritual to start tracking streaks and consistency."
+                    actions={
+                      <Button label="New Ritual" icon={<Plus size={16} />} variant="primary" size="sm" onClick={() => setShowForm(true)} />
+                    }
+                  />
+                </Card>
               </div>
             )}
           </AnimatePresence>
         </div>
       )}
 
-      {/* Motivational Quote */}
       {overallStats.perfectToday && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-6 p-4 bg-green-100 dark:bg-green-900/20 rounded-lg text-center"
-        >
-          <p className="text-green-800 dark:text-green-200 font-semibold">
-            Perfect Day! All habits completed.
-          </p>
-          <p className="text-sm text-green-600 dark:text-green-300 mt-1">
-            Keep up the amazing work!
-          </p>
-        </motion.div>
+        <Banner
+          status="success"
+          container="card"
+          title="Perfect Day! All habits completed."
+          description="Keep up the consistency."
+        />
       )}
 
       {/* Editorial Habit Detail Sheet (Image 1 Right Pattern) */}

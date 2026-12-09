@@ -1,5 +1,11 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Text } from '@astryxdesign/core/Text';
 import useAppStore from '@/store/useAppStore';
 import { planSmartIntents, executeSmartIntents } from '@/utils/smartIntentRouter';
 import { pushLiveNotification } from '@/services/notificationService';
@@ -9,7 +15,6 @@ import {
   MicOff,
   Sparkles,
   CornerDownLeft,
-  CheckCircle2,
   ArrowRight,
   RotateCcw
 } from 'lucide-react';
@@ -21,16 +26,16 @@ const EXAMPLE_PROMPTS = [
   'Call Rohan tomorrow at 11am'
 ];
 
-const BADGE_TONES = {
-  task: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30',
-  reminder: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
-  expense: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
-  meal: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30',
-  note: 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-white/[0.08] dark:text-zinc-200 dark:border-white/[0.14]',
-  link: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
-  habit_toggle: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30',
-  habit_create: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30',
-  movie: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30'
+const BADGE_VARIANTS = {
+  task: 'blue',
+  reminder: 'yellow',
+  expense: 'green',
+  meal: 'orange',
+  note: 'neutral',
+  link: 'cyan',
+  habit_toggle: 'purple',
+  habit_create: 'purple',
+  movie: 'pink'
 };
 
 const OmniCaptureBar = () => {
@@ -60,7 +65,7 @@ const OmniCaptureBar = () => {
   );
 
   const runCapture = async (textOverride) => {
-    const raw = (textOverride ?? input).trim();
+    const raw = (typeof textOverride === 'string' ? textOverride : input).trim();
     if (!raw || submitting) return;
     setSubmitting(true);
     setVoiceError('');
@@ -162,136 +167,120 @@ const OmniCaptureBar = () => {
   };
 
   return (
-    <div className="life-panel p-4 sm:p-5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-          <Sparkles size={13} className="text-[#EA580C]" />
-          <span>Universal Voice & Smart Router</span>
+    <Card elevation="low" padding={4}>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold">
+            <Sparkles size={14} className="text-[#225BFF]" />
+            <span>Universal Voice &amp; Smart Router</span>
+          </div>
+          <Text type="supporting" color="secondary">
+            tasks · reminders · expenses · meals · notes
+          </Text>
         </div>
-        <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
-          tasks · reminders · expenses · meals · notes
-        </span>
-      </div>
 
-      {/* Main Input + Mic Row */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          runCapture();
-        }}
-        className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 transition ${
-          listening
-            ? 'border-[#EA580C] bg-orange-50/40 dark:bg-orange-500/10 ring-2 ring-orange-500/20'
-            : 'border-zinc-200/90 dark:border-white/[0.1] bg-[#FAF9F5] dark:bg-[#16161B] focus-within:border-zinc-400 dark:focus-within:border-white/25'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={toggleMic}
-          title={listening ? 'Stop listening' : 'Speak naturally'}
-          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition ${
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            runCapture();
+          }}
+          className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 transition ${
             listening
-              ? 'bg-[#EA580C] text-white animate-pulse shadow-sm'
-              : 'bg-[#141413] hover:bg-black text-white dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B]'
+              ? 'border-[#225BFF] bg-blue-500/10 ring-2 ring-[#225BFF]/20'
+              : 'border-black/10 dark:border-white/[0.12] focus-within:border-[#225BFF]'
           }`}
         >
-          {listening ? <MicOff size={15} /> : <Mic size={15} />}
-        </button>
+          <IconButton
+            label={listening ? 'Stop listening' : 'Speak naturally'}
+            icon={listening ? <MicOff size={16} /> : <Mic size={16} />}
+            variant={listening ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={toggleMic}
+          />
 
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={
-            listening
-              ? 'Listening... speak naturally (e.g. "Finish client deck by 4pm today")'
-              : 'Speak or type anything — "Spent 340 on McDonald\'s" or "Finish deck by 4pm today"'
-          }
-          className="flex-1 bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none min-w-0 px-1"
-        />
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={
+              listening
+                ? 'Listening... speak naturally (e.g. "Finish client deck by 4pm today")'
+                : 'Speak or type anything — "Spent 340 on McDonald\'s" or "Finish deck by 4pm today"'
+            }
+            className="flex-1 bg-transparent text-sm focus:outline-none min-w-0 px-1 placeholder:text-zinc-400"
+          />
 
-        {input.trim() && (
-          <button
-            type="submit"
-            onMouseDown={(e) => e.preventDefault()}
-            disabled={submitting}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141413] hover:bg-black text-white dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B] text-xs font-semibold transition shrink-0"
-          >
-            <span>{submitting ? 'Routing...' : 'Auto-Sort'}</span>
-            <CornerDownLeft size={12} />
-          </button>
+          {input.trim() && (
+            <Button
+              type="submit"
+              label={submitting ? 'Routing...' : 'Auto-Sort'}
+              icon={<CornerDownLeft size={16} />}
+              variant="primary"
+              size="sm"
+              isDisabled={submitting}
+              isLoading={submitting}
+              onClick={() => runCapture()}
+            />
+          )}
+        </form>
+
+        {plannedActions.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <Text type="supporting" color="secondary">Will route to:</Text>
+            {plannedActions.map((act, idx) => (
+              <Badge
+                key={idx}
+                label={`${act.label} · ${act.summary}`}
+                variant={BADGE_VARIANTS[act.type] || 'neutral'}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Text type="supporting" color="secondary">Examples:</Text>
+            {EXAMPLE_PROMPTS.map((ex) => (
+              <Button
+                key={ex}
+                label={ex}
+                variant="ghost"
+                size="sm"
+                onClick={() => setInput(ex)}
+              />
+            ))}
+          </div>
         )}
-      </form>
 
-      {/* Live Preview Route Chips OR Subtle Prompt Chips */}
-      {plannedActions.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Will route to:</span>
-          {plannedActions.map((act, idx) => (
-            <span
-              key={idx}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[11px] font-semibold ${
-                BADGE_TONES[act.type] || BADGE_TONES.note
-              }`}
-            >
-              <span>{act.label}</span>
-              <span className="opacity-75 font-normal truncate max-w-[160px]">· {act.summary}</span>
-            </span>
-          ))}
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mr-1">Examples:</span>
-          {EXAMPLE_PROMPTS.map((ex) => (
-            <button
-              key={ex}
-              type="button"
-              onClick={() => setInput(ex)}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-100/90 dark:bg-white/[0.05] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/80 dark:hover:bg-white/[0.1] border border-transparent hover:border-zinc-200 dark:hover:border-white/10 transition truncate max-w-[260px]"
-            >
-              {ex}
-            </button>
-          ))}
-        </div>
-      )}
+        {lastResult && (
+          <Banner
+            status="success"
+            container="card"
+            title={`Sorted into ${lastResult.saved.map((s) => s.label).join(' + ')}`}
+            endContent={
+              <div className="flex items-center gap-2">
+                {lastResult.saved[0]?.targetPath && (
+                  <Button
+                    label="Open"
+                    icon={<ArrowRight size={16} />}
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => navigate(lastResult.saved[0].targetPath)}
+                  />
+                )}
+                <Button
+                  label="Undo"
+                  icon={<RotateCcw size={16} />}
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleUndo}
+                />
+              </div>
+            }
+          />
+        )}
 
-      {/* Confirmation Banner */}
-      {lastResult && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-xs">
-          <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200 font-medium">
-            <CheckCircle2 size={14} className="shrink-0" />
-            <span>
-              Sorted into{' '}
-              <strong>{lastResult.saved.map((s) => s.label).join(' + ')}</strong>
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            {lastResult.saved[0]?.targetPath && (
-              <button
-                type="button"
-                onClick={() => navigate(lastResult.saved[0].targetPath)}
-                className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-semibold hover:underline"
-              >
-                <span>Open</span>
-                <ArrowRight size={12} />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleUndo}
-              className="inline-flex items-center gap-1 text-gray-600 dark:text-zinc-300 hover:text-gray-900 dark:hover:text-white"
-            >
-              <RotateCcw size={12} />
-              <span>Undo</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {voiceError && (
-        <p className="text-xs text-rose-600 dark:text-rose-400">{voiceError}</p>
-      )}
-    </div>
+        {voiceError && <Banner status="error" container="card" title={voiceError} />}
+      </div>
+    </Card>
   );
 };
 

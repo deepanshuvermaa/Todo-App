@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Button } from '@astryxdesign/core/Button';
+import { Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -282,59 +286,33 @@ const AlarmManager = () => {
       {renderActiveAlarms()}
 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Focus Timer & Alarms
-          </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <div className="space-y-1">
+          <Heading level={1} weight="bold">Focus Timer &amp; Alarms</Heading>
+          <Text type="supporting" color="secondary">
             Stay on schedule with Pomodoro sessions, countdown timers, and recurring alarms
-          </p>
+          </Text>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
-            <button
-              onClick={() => setViewMode('list')}
-              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
-                viewMode === 'list'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
-              }`}
-            >
-              Alarms
-            </button>
-            <button
-              onClick={() => setViewMode('digital')}
-              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
-                viewMode === 'digital'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
-              }`}
-            >
-              Timer
-            </button>
-            <button
-              onClick={() => setViewMode('pomodoro')}
-              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
-                viewMode === 'pomodoro'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
-              }`}
-            >
-              Focus
-            </button>
-          </div>
+          <SegmentedControl
+            label="Alarm mode"
+            value={viewMode}
+            size="sm"
+            onChange={(val) => setViewMode(val)}
+          >
+            <SegmentedControlItem value="list" label="Alarms" />
+            <SegmentedControlItem value="digital" label="Timer" />
+            <SegmentedControlItem value="pomodoro" label="Focus" />
+          </SegmentedControl>
 
           {viewMode === 'list' && (
-            <button
+            <Button
+              label="Add Alarm"
+              icon={<Plus size={16} />}
+              variant="primary"
+              size="md"
               onClick={() => setShowForm(true)}
-              className="btn-primary flex items-center gap-2"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Add Alarm</span>
-            </button>
+            />
           )}
         </div>
       </div>

@@ -1,4 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { Card } from '@astryxdesign/core/Card';
+import { Selector } from '@astryxdesign/core/Selector';
+import { Button } from '@astryxdesign/core/Button';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { motion } from 'framer-motion';
 import SmartMovieService from '@/services/SmartMovieService';
 import { Film, Star, Heart, Search, RefreshCw } from 'lucide-react';
@@ -150,78 +155,61 @@ const SimpleMovieRecommendations = () => {
   };
 
   return (
-    <div className="movie-recommendations max-w-[1440px] mx-auto space-y-6">
+    <div className="movie-recommendations space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Movie Recommendations</h1>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+      <div className="space-y-1">
+        <Heading level={1} weight="bold">Movie Recommendations</Heading>
+        <Text type="supporting" color="secondary">
           {hasSearched ? message : "Select your preferences and we'll curate movies for you"}
-        </p>
+        </Text>
       </div>
 
       {/* Filter Section */}
-      <div className="p-6 life-panel">
-        <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-4">Select Preferences</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Genre</label>
-            <select
-              value={filters.genre}
-              onChange={(e) => handleGenreSelect(e.target.value)}
-              className="input-field"
-            >
-              {genres.map(genre => (
-                <option key={genre.value} value={genre.value}>{genre.label}</option>
-              ))}
-            </select>
+      <Card elevation="low" padding={5}>
+        <div className="space-y-4">
+          <Heading level={4} weight="semibold">Select Preferences</Heading>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Selector
+              label="Genre"
+              value={filters.genre || null}
+              onChange={(val) => handleGenreSelect(val || '')}
+              placeholder="Select Genre"
+              options={genres.filter((g) => g.value)}
+            />
+            <Selector
+              label="Year Range"
+              value={filters.year || null}
+              onChange={(val) => handleYearSelect(val || '')}
+              placeholder="Select Year Range"
+              options={years.filter((y) => y.value)}
+            />
+            <Selector
+              label="Language"
+              value={filters.language || null}
+              onChange={(val) => handleLanguageSelect(val || '')}
+              placeholder="Select Language"
+              options={languages.filter((l) => l.value)}
+            />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Year Range</label>
-            <select
-              value={filters.year}
-              onChange={(e) => handleYearSelect(e.target.value)}
-              className="input-field"
-            >
-              {years.map(year => (
-                <option key={year.value} value={year.value}>{year.label}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Language</label>
-            <select
-              value={filters.language}
-              onChange={(e) => handleLanguageSelect(e.target.value)}
-              className="input-field"
-            >
-              {languages.map(lang => (
-                <option key={lang.value} value={lang.value}>{lang.label}</option>
-              ))}
-            </select>
+          <div className="pt-1">
+            <Button
+              label={loading ? 'Curating...' : 'Find Movies'}
+              icon={<Search size={16} />}
+              variant="primary"
+              isLoading={loading}
+              isDisabled={loading}
+              onClick={searchMovies}
+            />
           </div>
         </div>
-
-        <div className="mt-5 flex justify-start">
-          <button
-            onClick={searchMovies}
-            disabled={loading}
-            className="btn-primary px-6 py-2.5 inline-flex items-center gap-2 disabled:opacity-50"
-          >
-            <Search size={16} />
-            <span>{loading ? 'Curating...' : 'Find Movies'}</span>
-          </button>
-        </div>
-      </div>
+      </Card>
 
       {/* Loading State */}
       {loading && (
-        <div className="flex flex-col items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-2 border-indigo-600 border-t-transparent" />
-          <p className="mt-4 text-sm font-medium text-gray-600 dark:text-gray-400">
-            Curating recommendations...
-          </p>
+        <div className="flex flex-col items-center justify-center py-12 gap-3">
+          <Spinner size="lg" />
+          <Text type="supporting" color="secondary">Curating recommendations...</Text>
         </div>
       )}
 

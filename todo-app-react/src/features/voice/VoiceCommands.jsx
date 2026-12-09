@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import useAppStore from '@/store/useAppStore';
 import { executeVoiceCommand } from '@/utils/voiceCommandRouter';
 import { Mic, Square, Send, Trash2, Volume2, VolumeX } from 'lucide-react';
@@ -135,151 +141,160 @@ const VoiceCommands = () => {
   return (
     <div className="voice-commands max-w-[1440px] mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Voice Commands
-          </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <div className="space-y-1">
+          <Heading level={1} weight="bold">Voice Commands</Heading>
+          <Text type="supporting" color="secondary">
             Instant speech-to-action router for navigation, tasks, expenses, notes, and theme control
-          </p>
+          </Text>
         </div>
 
-        <button
+        <Button
+          label={speakResponses ? 'Voice Feedback On' : 'Voice Feedback Off'}
+          icon={speakResponses ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          variant="secondary"
+          size="md"
           onClick={() => setSpeakResponses(!speakResponses)}
-          className="btn-secondary inline-flex items-center gap-2 self-start sm:self-auto"
-        >
-          {speakResponses ? <Volume2 size={16} className="text-indigo-500" /> : <VolumeX size={16} />}
-          <span>{speakResponses ? 'Voice Feedback On' : 'Voice Feedback Off'}</span>
-        </button>
+        />
       </div>
 
       {!isSupported && (
-        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-sm text-rose-700 dark:text-rose-300">
-          Browser SpeechRecognition is unavailable here. You can still run any command using the text box below.
-        </div>
+        <Banner
+          status="warning"
+          container="card"
+          title="Browser SpeechRecognition is unavailable here. You can still run any command using the text box below."
+        />
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 space-y-6">
-          <div className="life-panel p-6 text-center space-y-4">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white text-left">Live Voice Capture</h2>
-
-            <div className="py-4 flex flex-col items-center gap-3">
-              <button
-                onClick={toggleListening}
-                disabled={!isSupported}
-                className={`w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-md disabled:opacity-40 ${
-                  isListening
-                    ? 'bg-rose-600 text-white animate-pulse scale-105'
-                    : 'bg-indigo-600 hover:bg-indigo-500 text-white'
-                }`}
-              >
-                {isListening ? <Square size={26} className="fill-white" /> : <Mic size={28} />}
-              </button>
-              <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">
-                {isListening ? 'Listening (auto-executes cleanly)...' : 'Click microphone and speak'}
-              </p>
-            </div>
-
-            {transcript && (
-              <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/20 text-left">
-                <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Heard</p>
-                <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{transcript}</p>
+          <Card elevation="low" padding={5}>
+            <div className="text-center space-y-4">
+              <div className="text-left">
+                <Heading level={4} weight="semibold">Live Voice Capture</Heading>
               </div>
-            )}
 
-            {result && (
-              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 text-left">
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Executed</p>
-                <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{result}</p>
+              <div className="py-4 flex flex-col items-center gap-3">
+                <button
+                  type="button"
+                  onClick={toggleListening}
+                  disabled={!isSupported}
+                  className={`w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-md disabled:opacity-40 ${
+                    isListening
+                      ? 'bg-rose-600 text-white animate-pulse scale-105'
+                      : 'bg-[#225BFF] hover:bg-[#1B4AE0] text-white'
+                  }`}
+                >
+                  {isListening ? <Square size={26} className="fill-white" /> : <Mic size={28} />}
+                </button>
+                <Text type="supporting" color="secondary">
+                  {isListening ? 'Listening (auto-executes cleanly)...' : 'Click microphone and speak'}
+                </Text>
               </div>
-            )}
-          </div>
 
-          <div className="life-panel p-6 space-y-3">
-            <h3 className="text-base font-semibold text-gray-900 dark:text-white">Test or Type Command</h3>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={command}
-                onChange={(e) => setCommand(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && command.trim()) {
-                    runCommand(command);
-                    setCommand('');
-                  }
-                }}
-                placeholder="e.g. open expenses, add task call Sam..."
-                className="input-field flex-1"
-              />
-              <button
-                onClick={() => {
-                  if (command.trim()) {
-                    runCommand(command);
-                    setCommand('');
-                  }
-                }}
-                className="btn-primary inline-flex items-center gap-1.5"
-              >
-                <Send size={15} />
-                <span>Run</span>
-              </button>
+              {transcript && (
+                <div className="text-left">
+                  <Banner status="info" container="card" title="Heard" description={transcript} />
+                </div>
+              )}
+
+              {result && (
+                <div className="text-left">
+                  <Banner status="success" container="card" title="Executed" description={result} />
+                </div>
+              )}
             </div>
-          </div>
+          </Card>
+
+          <Card elevation="low" padding={5}>
+            <div className="space-y-3">
+              <Heading level={4} weight="semibold">Test or Type Command</Heading>
+              <div className="flex gap-2 items-center">
+                <div className="flex-1">
+                  <TextInput
+                    label="Voice command text"
+                    isLabelHidden
+                    value={command}
+                    onChange={(val) => setCommand(val)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && command.trim()) {
+                        runCommand(command);
+                        setCommand('');
+                      }
+                    }}
+                    placeholder="e.g. open expenses, add task call Sam..."
+                  />
+                </div>
+                <Button
+                  label="Run"
+                  icon={<Send size={16} />}
+                  variant="primary"
+                  onClick={() => {
+                    if (command.trim()) {
+                      runCommand(command);
+                      setCommand('');
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </Card>
         </div>
 
         <div className="lg:col-span-6 space-y-6">
-          <div className="life-panel p-6 space-y-3">
-            <h3 className="text-base font-semibold text-gray-900 dark:text-white">Supported Commands</h3>
-            <div className="space-y-2.5">
-              {commands.map((cmd, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => runCommand(cmd.text)}
-                  className="w-full text-left p-3 rounded-xl bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/70 dark:border-white/[0.06] hover:border-indigo-400 transition block"
-                >
-                  <p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                    "{cmd.text}"
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{cmd.description}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="life-panel p-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-gray-900 dark:text-white">History</h3>
-              {history.length > 0 && (
-                <button
-                  onClick={() => setHistory([])}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 hover:underline"
-                >
-                  <Trash2 size={13} />
-                  <span>Clear</span>
-                </button>
-              )}
-            </div>
-
-            {history.length === 0 ? (
-              <p className="text-sm text-gray-400 py-4 text-center">No commands executed yet</p>
-            ) : (
-              <div className="space-y-2 max-h-60 overflow-y-auto">
-                {history.map((item) => (
-                  <div key={item.id} className="p-3 rounded-xl bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/60 dark:border-white/[0.06]">
-                    <div className="flex justify-between items-center text-xs text-gray-500 mb-1">
-                      <span>{item.timestamp}</span>
-                      <span className="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold">
-                        {item.action}
-                      </span>
-                    </div>
-                    <p className="text-sm font-medium text-gray-900 dark:text-white">{item.command}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{item.response}</p>
-                  </div>
+          <Card elevation="low" padding={5}>
+            <div className="space-y-3">
+              <Heading level={4} weight="semibold">Supported Commands</Heading>
+              <div className="space-y-2.5">
+                {commands.map((cmd, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => runCommand(cmd.text)}
+                    className="w-full text-left p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.08] hover:border-[#225BFF] transition block"
+                  >
+                    <p className="font-mono text-xs font-semibold text-[#225BFF]">
+                      &ldquo;{cmd.text}&rdquo;
+                    </p>
+                    <Text type="supporting" color="secondary">{cmd.description}</Text>
+                  </button>
                 ))}
               </div>
-            )}
-          </div>
+            </div>
+          </Card>
+
+          <Card elevation="low" padding={5}>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Heading level={4} weight="semibold">History</Heading>
+                {history.length > 0 && (
+                  <Button
+                    label="Clear"
+                    icon={<Trash2 size={16} />}
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => setHistory([])}
+                  />
+                )}
+              </div>
+
+              {history.length === 0 ? (
+                <Text type="supporting" color="secondary">No commands executed yet</Text>
+              ) : (
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {history.map((item) => (
+                    <Card key={item.id} elevation="none" padding={3}>
+                      <div className="flex justify-between items-center text-xs mb-1">
+                        <Text type="supporting" color="secondary">{item.timestamp}</Text>
+                        <Badge label={item.action} variant="blue" />
+                      </div>
+                      <p className="text-sm font-medium">{item.command}</p>
+                      <Text type="supporting" color="secondary">{item.response}</Text>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          </Card>
         </div>
       </div>
     </div>

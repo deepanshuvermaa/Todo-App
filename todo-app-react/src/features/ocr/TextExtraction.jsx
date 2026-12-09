@@ -1,4 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
+import { Selector } from '@astryxdesign/core/Selector';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { TextArea } from '@astryxdesign/core/TextArea';
+import { Banner } from '@astryxdesign/core/Banner';
 import useAppStore from '@/store/useAppStore';
 import { runOCR, parseReceiptData } from '@/services/ocrService';
 import {
@@ -200,39 +207,35 @@ const TextExtraction = () => {
   };
 
   return (
-    <div className="text-extraction max-w-[1440px] mx-auto space-y-6">
+    <div className="text-extraction space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Text Extract (OCR)
-          </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <div className="space-y-1">
+          <Heading level={1} weight="bold">Text Extract (OCR)</Heading>
+          <Text type="supporting" color="secondary">
             Extract text from receipts, screenshots, notes, or photos and route into Tasks, Notes, or Expenses
-          </p>
+          </Text>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Languages size={15} className="text-gray-400" />
-          <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            disabled={isProcessing}
-            className="px-3 py-1.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#121215] text-gray-800 dark:text-gray-200"
-          >
-            {Object.entries(languages).map(([code, name]) => (
-              <option key={code} value={code}>
-                {name}
-              </option>
-            ))}
-          </select>
+        <div className="flex items-center gap-2 shrink-0">
+          <Languages size={15} className="opacity-60" />
+          <div className="w-36">
+            <Selector
+              label="OCR Language"
+              isLabelHidden
+              value={language}
+              isDisabled={isProcessing}
+              onChange={(val) => setLanguage(val || 'eng')}
+              size="sm"
+              options={Object.entries(languages).map(([code, name]) => ({
+                value: code,
+                label: name
+              }))}
+            />
+          </div>
         </div>
       </div>
 
-      {feedback && (
-        <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-sm font-medium text-indigo-700 dark:text-indigo-300">
-          {feedback}
-        </div>
-      )}
+      {feedback && <Banner status="info" container="card" title={feedback} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Capture & Preview */}
@@ -344,122 +347,101 @@ const TextExtraction = () => {
               )}
             </div>
 
-            <textarea
+            <TextArea
+              label="Extracted text"
+              isLabelHidden
               value={extractedText}
-              onChange={(e) => setExtractedText(e.target.value)}
+              onChange={(val) => setExtractedText(val)}
               placeholder="Upload or capture an image to extract text here..."
               rows={9}
-              className="input-field font-mono text-sm resize-y"
             />
 
             {receiptDraft && (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                    <Receipt size={14} />
-                    <span>Detected Receipt · Review &amp; Confirm</span>
+              <Card elevation="low" padding={4}>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      <Receipt size={14} />
+                      <span>Detected Receipt · Review &amp; Confirm</span>
+                    </div>
+                    <Button
+                      label="Dismiss"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setReceiptDraft(null)}
+                    />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setReceiptDraft(null)}
-                    className="text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
-                  >
-                    Dismiss
-                  </button>
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Merchant / Description
-                    </label>
-                    <input
-                      type="text"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <TextInput
+                      label="Merchant / Description"
+                      size="sm"
                       value={receiptDraft.description}
-                      onChange={(e) => setReceiptDraft((r) => ({ ...r, description: e.target.value }))}
-                      className="input-field text-xs py-1.5"
+                      onChange={(val) => setReceiptDraft((r) => ({ ...r, description: val }))}
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Total Amount
-                    </label>
-                    <input
-                      type="number"
-                      step="0.01"
+                    <TextInput
+                      label="Total Amount"
+                      size="sm"
+                      type="text"
                       value={receiptDraft.amount}
-                      onChange={(e) => setReceiptDraft((r) => ({ ...r, amount: e.target.value }))}
+                      onChange={(val) => setReceiptDraft((r) => ({ ...r, amount: val }))}
                       placeholder="0.00"
-                      className="input-field text-xs py-1.5 font-mono"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Category
-                    </label>
-                    <select
+                    <Selector
+                      label="Category"
+                      size="sm"
                       value={receiptDraft.category}
-                      onChange={(e) => setReceiptDraft((r) => ({ ...r, category: e.target.value }))}
-                      className="input-field text-xs py-1.5"
-                    >
-                      {RECEIPT_CATEGORIES.map((cat) => (
-                        <option key={cat} value={cat}>{cat}</option>
-                      ))}
-                    </select>
+                      onChange={(val) => setReceiptDraft((r) => ({ ...r, category: val || 'Other' }))}
+                      options={RECEIPT_CATEGORIES.map((cat) => ({ value: cat, label: cat }))}
+                    />
+                    <div>
+                      <label className="block text-[11px] font-medium opacity-75 mb-1">
+                        Date
+                      </label>
+                      <input
+                        type="date"
+                        value={receiptDraft.date}
+                        onChange={(e) => setReceiptDraft((r) => ({ ...r, date: e.target.value }))}
+                        className="input-field text-xs py-1.5 font-mono"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Date
-                    </label>
-                    <input
-                      type="date"
-                      value={receiptDraft.date}
-                      onChange={(e) => setReceiptDraft((r) => ({ ...r, date: e.target.value }))}
-                      className="input-field text-xs py-1.5 font-mono"
+
+                  <div className="flex justify-end">
+                    <Button
+                      label="Confirm & Log Expense"
+                      icon={<Check size={16} />}
+                      variant="primary"
+                      size="sm"
+                      onClick={saveConfirmedReceipt}
                     />
                   </div>
                 </div>
-
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={saveConfirmedReceipt}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
-                  >
-                    <Check size={13} />
-                    <span>Confirm &amp; Log Expense</span>
-                  </button>
-                </div>
-              </div>
+              </Card>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <button
+              <Button
+                label="Create Tasks"
+                icon={<CheckSquare size={16} />}
+                variant="primary"
+                isDisabled={!extractedText.trim()}
                 onClick={saveAsTasks}
-                disabled={!extractedText.trim()}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition disabled:opacity-40"
-              >
-                <CheckSquare size={15} />
-                <span>Create Tasks</span>
-              </button>
-
-              <button
+              />
+              <Button
+                label="Save as Note"
+                icon={<FileText size={16} />}
+                variant="secondary"
+                isDisabled={!extractedText.trim()}
                 onClick={saveAsNote}
-                disabled={!extractedText.trim()}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold transition disabled:opacity-40"
-              >
-                <FileText size={15} />
-                <span>Save as Note</span>
-              </button>
-
-              <button
+              />
+              <Button
+                label="Sort to Expense"
+                icon={<DollarSign size={16} />}
+                variant="secondary"
+                isDisabled={!extractedText.trim()}
                 onClick={sendToExpense}
-                disabled={!extractedText.trim()}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition disabled:opacity-40"
-              >
-                <DollarSign size={15} />
-                <span>Sort to Expense</span>
-              </button>
+              />
             </div>
           </div>
 

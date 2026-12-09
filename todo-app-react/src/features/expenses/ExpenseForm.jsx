@@ -229,8 +229,8 @@ const ExpenseForm = ({ expense, categories, onSubmit, onBatchSubmit, onCancel })
           <label className="block text-sm font-medium mb-1.5 text-gray-700 dark:text-gray-300">
             Amount <span className="text-rose-500">*</span>
           </label>
-          <div className="relative">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 pointer-events-none">
+          <div className="flex items-center w-full rounded-xl border border-zinc-200/90 dark:border-white/[0.12] bg-white dark:bg-[#1F1F22] focus-within:ring-2 focus-within:ring-[#225BFF]/20 focus-within:border-[#225BFF] overflow-hidden">
+            <span className="pl-3.5 pr-2 text-sm font-medium text-zinc-500 dark:text-zinc-400 select-none shrink-0">
               ₹
             </span>
             <input
@@ -238,7 +238,7 @@ const ExpenseForm = ({ expense, categories, onSubmit, onBatchSubmit, onCancel })
               step="0.01"
               value={formData.amount}
               onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-              className="input-field pl-8"
+              className="flex-1 min-w-0 bg-transparent py-2 pr-3.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none"
               placeholder="0.00"
               required
             />

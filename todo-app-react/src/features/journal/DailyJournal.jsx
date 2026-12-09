@@ -1,11 +1,19 @@
 import React, { useState, useMemo } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { Card } from '@astryxdesign/core/Card';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Button } from '@astryxdesign/core/Button';
+import { Badge } from '@astryxdesign/core/Badge';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import useAppStore from '@/store/useAppStore';
 import JournalEntry from './JournalEntry';
 import JournalCalendar from './JournalCalendar';
 import JournalStats from './JournalStats';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Smile, SmilePlus, Meh, Frown, AlertCircle } from 'lucide-react';
+import { Smile, SmilePlus, Meh, Frown, AlertCircle, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 
 const DailyJournal = () => {
   const { journalEntries, addJournalEntry, updateJournalEntry, deleteJournalEntry } = useAppStore();
@@ -162,81 +170,70 @@ const DailyJournal = () => {
   };
 
   return (
-    <div className="daily-journal max-w-[1440px] mx-auto space-y-6">
+    <div className="daily-journal space-y-6">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-      {/* Editorial Header */}
+
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Daily Journal
-          </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <div className="space-y-1">
+          <Heading level={1} weight="bold">Daily Journal</Heading>
+          <Text type="supporting" color="secondary">
             {stats.currentStreak} day streak · {stats.totalEntries} total entries
-          </p>
+          </Text>
         </div>
 
-        <div className="inline-flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs self-start">
-          {['write', 'calendar', 'insights'].map((mode) => (
-            <button
-              key={mode}
-              onClick={() => setViewMode(mode)}
-              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold capitalize transition ${
-                viewMode === mode
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
-              }`}
-            >
-              {mode}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Journal view"
+          value={viewMode}
+          size="sm"
+          onChange={(val) => setViewMode(val)}
+        >
+          <SegmentedControlItem value="write" label="Write" />
+          <SegmentedControlItem value="calendar" label="Calendar" />
+          <SegmentedControlItem value="insights" label="Insights" />
+        </SegmentedControl>
       </div>
 
       <div className="space-y-4">
-
-        {/* Search Bar (for calendar/insights view) */}
         {viewMode !== 'write' && (
-          <div className="mb-4">
-            <input
-              type="text"
-              placeholder="Search entries..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="input-field"
-            />
-          </div>
+          <TextInput
+            label="Search entries"
+            isLabelHidden
+            placeholder="Search entries..."
+            value={searchTerm}
+            onChange={(val) => setSearchTerm(val)}
+            startIcon={Search}
+            hasClear
+          />
         )}
 
-        {/* Date Navigation (for write view) */}
         {viewMode === 'write' && (
-          <div className="flex items-center justify-between mb-4 bg-white dark:bg-gray-800 p-4 rounded-lg">
-            <button
-              onClick={() => handleDateChange(-1)}
-              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            
-            <div className="text-center">
-              <h3 className="text-lg font-semibold">{formatDate(selectedDate)}</h3>
-              <p className="text-sm text-gray-500">{selectedDate}</p>
-            </div>
+          <Card elevation="low" padding={4}>
+            <div className="flex items-center justify-between">
+              <IconButton
+                label="Previous day"
+                icon={<ChevronLeft size={16} />}
+                variant="secondary"
+                size="sm"
+                onClick={() => handleDateChange(-1)}
+              />
 
-            <button
-              onClick={() => handleDateChange(1)}
-              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
-              disabled={selectedDate >= new Date().toISOString().split('T')[0]}
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
+              <div className="text-center">
+                <Heading level={4} weight="semibold">{formatDate(selectedDate)}</Heading>
+                <Text type="supporting" color="secondary">{selectedDate}</Text>
+              </div>
+
+              <IconButton
+                label="Next day"
+                icon={<ChevronRight size={16} />}
+                variant="secondary"
+                size="sm"
+                isDisabled={selectedDate >= new Date().toISOString().split('T')[0]}
+                onClick={() => handleDateChange(1)}
+              />
+            </div>
+          </Card>
         )}
 
-        {/* Stats Overview */}
         <JournalStats stats={stats} />
       </div>
 

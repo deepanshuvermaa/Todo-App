@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { Button } from '@astryxdesign/core/Button';
 import { motion, AnimatePresence } from 'framer-motion';
 import VoiceButton from '@/shared/components/VoiceButton';
 import NaturalLanguageParser from './NaturalLanguageParser';
@@ -60,44 +62,42 @@ const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tom
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit} className="relative">
-        <div className={`flex items-center gap-2.5 bg-white dark:bg-[#121216] border border-zinc-200/90 dark:border-white/[0.1] rounded-2xl shadow-xs focus-within:border-zinc-400 dark:focus-within:border-white/30 transition-all duration-150 ${compact ? 'px-3 py-1.5' : 'px-3.5 py-2'}`}>
-          <div className="text-zinc-400 dark:text-zinc-500 shrink-0 pl-1">
-            <Plus size={18} strokeWidth={2.2} />
-          </div>
+        <Card elevation="low" padding={compact ? 2 : 3}>
+          <div className="flex items-center gap-2.5">
+            <div className="opacity-50 shrink-0 pl-1">
+              <Plus size={18} strokeWidth={2.2} />
+            </div>
 
-          <input
-            ref={inputRef}
-            type="text"
-            value={taskText}
-            onChange={(e) => setTaskText(e.target.value)}
-            placeholder={placeholder}
-            className="flex-1 min-w-0 bg-transparent py-2 text-[14.5px] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none"
-            disabled={isAdding}
-          />
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <VoiceButton
-              onResult={handleVoiceResult}
-              className="p-2 text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-xl transition"
-              title="Voice Input"
+            <input
+              ref={inputRef}
+              type="text"
+              value={taskText}
+              onChange={(e) => setTaskText(e.target.value)}
+              placeholder={placeholder}
+              className="flex-1 min-w-0 bg-transparent py-1.5 text-[14.5px] placeholder-zinc-400 focus:outline-none"
+              disabled={isAdding}
             />
 
-            <button
-              type="submit"
-              disabled={!taskText.trim() || isAdding}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12.5px] font-semibold transition-all duration-150 ${
-                taskText.trim() && !isAdding
-                  ? 'bg-[#141413] hover:bg-black text-white dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B] shadow-xs'
-                  : 'bg-zinc-100 dark:bg-white/[0.05] text-zinc-400 dark:text-zinc-600 cursor-not-allowed'
-              }`}
-              title="Press Enter to Add"
-              aria-label="Add task"
-            >
-              <span className="hidden sm:inline">{isAdding ? 'Adding...' : 'Add'}</span>
-              <CornerDownLeft size={14} />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <VoiceButton
+                onResult={handleVoiceResult}
+                className="p-2 text-zinc-400 hover:text-[#225BFF] rounded-xl transition"
+                title="Voice Input"
+              />
+
+              <Button
+                type="submit"
+                label={isAdding ? 'Adding...' : 'Add'}
+                icon={<CornerDownLeft size={16} />}
+                variant="primary"
+                size="sm"
+                isDisabled={!taskText.trim() || isAdding}
+                isLoading={isAdding}
+                onClick={handleSubmit}
+              />
+            </div>
           </div>
-        </div>
+        </Card>
 
         {/* Live NLP Token Feedback */}
         <AnimatePresence>

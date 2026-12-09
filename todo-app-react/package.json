@@ -10,7 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@astryxdesign/cli": "^0.7.21",
+    "@astryxdesign/core": "^0.7.21",
+    "@astryxdesign/theme-neutral": "^0.7.21",
     "@headlessui/react": "^2.2.8",
+    "@stylexjs/stylex": "^0.19.2",
     "@supabase/supabase-js": "^2.103.0",
     "axios": "^1.12.2",
     "dexie": "^4.4.2",

@@ -1,49 +1,51 @@
 /**
- * LIFE Design Tokens & Surface System
- * Craft Studio Warm Paper (Light) + Linear Carbon Precision (Dark)
+ * Astryx LIFE Design Tokens & Surface System
+ * Synced with @astryxdesign/theme-neutral + Signature Astryx Electric Blue (#225BFF)
  */
 
 :root {
-  --life-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --life-font: var(--font-family-body, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
   --life-serif: "Instrument Serif", Georgia, serif;
-  --life-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --life-mono: var(--font-family-code, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
 
-  /* Craft Studio Warm Paper (Light Mode) */
-  --life-canvas: #F5F4F0;
-  --life-chrome: #FAF9F5;
-  --life-surface-1: #FFFFFF;
-  --life-surface-2: #EFECE6;
-  --life-surface-hover: #E7E4DC;
-  --life-border: rgba(24, 24, 27, 0.08);
-  --life-border-strong: rgba(24, 24, 27, 0.14);
-  --life-border-focus: rgba(24, 24, 27, 0.45);
-  --life-text-primary: #141413;
-  --life-text-secondary: #52524E;
-  --life-text-muted: #787770;
-  --life-accent: #141413;
-  --life-signal: #EA580C;
-  --life-accent-subtle: rgba(20, 20, 19, 0.06);
+  /* Astryx Neutral Light Surfaces */
+  --color-brand: #225BFF;
+  --life-canvas: var(--color-background-body, #F1F4F7);
+  --life-chrome: #FFFFFF;
+  --life-surface-1: var(--color-background-surface, #FFFFFF);
+  --life-surface-2: #EEF2F7;
+  --life-surface-hover: #E6ECF4;
+  --life-border: rgba(10, 19, 23, 0.08);
+  --life-border-strong: rgba(10, 19, 23, 0.15);
+  --life-border-focus: #225BFF;
+  --life-text-primary: var(--color-text-primary, #0A1317);
+  --life-text-secondary: var(--color-text-secondary, #445564);
+  --life-text-muted: #6E7F8D;
+  --life-accent: #111112;
+  --life-signal: #225BFF;
+  --life-accent-subtle: rgba(34, 91, 255, 0.09);
   --life-success: #10B981;
-  --life-shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04);
-  --life-shadow-md: 0 6px 20px rgba(20, 20, 19, 0.06);
+  --life-shadow-sm: 0 1px 2px rgba(10, 19, 23, 0.05);
+  --life-shadow-md: 0 8px 24px rgba(10, 19, 23, 0.07);
 }
 
 .dark {
-  /* Linear Pure Carbon (Zero Blue Cast) */
-  --life-canvas: #09090B;
-  --life-chrome: #09090B;
-  --life-surface-1: #121216;
-  --life-surface-2: #18181D;
-  --life-surface-hover: #212128;
-  --life-border: rgba(255, 255, 255, 0.08);
-  --life-border-strong: rgba(255, 255, 255, 0.15);
-  --life-border-focus: rgba(255, 255, 255, 0.35);
-  --life-text-primary: #FAFAFA;
-  --life-text-secondary: #D4D4D8;
-  --life-text-muted: #A1A1AA;
+  /* Astryx Carbon Dark Surfaces */
+  --color-brand: #3E7BFF;
+  --life-canvas: var(--color-background-body, #111112);
+  --life-chrome: #161618;
+  --life-surface-1: var(--color-background-surface, #1F1F22);
+  --life-surface-2: #27272B;
+  --life-surface-hover: #303036;
+  --life-border: rgba(255, 255, 255, 0.09);
+  --life-border-strong: rgba(255, 255, 255, 0.16);
+  --life-border-focus: #3E7BFF;
+  --life-text-primary: var(--color-text-primary, #DFE2E5);
+  --life-text-secondary: var(--color-text-secondary, #B0B5BB);
+  --life-text-muted: #7C828B;
   --life-accent: #FAFAFA;
-  --life-signal: #EA580C;
-  --life-accent-subtle: rgba(255, 255, 255, 0.07);
+  --life-signal: #3E7BFF;
+  --life-accent-subtle: rgba(62, 123, 255, 0.14);
   --life-success: #10B981;
   --life-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.45);
   --life-shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 12px 32px rgba(0, 0, 0, 0.55);
@@ -70,18 +72,18 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile Architectural Surfaces */
+/* Astryx Surface Containers */
 .life-panel {
   background-color: var(--life-surface-1);
   border: 1px solid var(--life-border);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--life-shadow-sm);
 }
 
 .life-panel-muted {
   background-color: var(--life-surface-2);
   border: 1px solid var(--life-border);
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 /* Subtle Scrollbar */

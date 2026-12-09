@@ -1,4 +1,11 @@
 import React, { useState, useMemo } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Card } from '@astryxdesign/core/Card';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import useAppStore from '@/store/useAppStore';
 import MealForm from './MealForm';
 import MealCard from './MealCard';
@@ -138,73 +145,59 @@ const MealTracker = () => {
   };
 
   return (
-    <div className="meal-tracker max-w-[1440px] mx-auto space-y-6 pb-10">
+    <div className="meal-tracker space-y-6 pb-10">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
 
-      {/* Clean Meal Plan Header (Image 5) */}
+      {/* Clean Meal Plan Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Meal plan
-          </h1>
-          <div className="mt-1 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-            <button onClick={() => shiftWeek(-7)} className="p-0.5 hover:text-gray-900 dark:hover:text-white">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="font-medium">{weekSpanLabel}</span>
-            <button onClick={() => shiftWeek(7)} className="p-0.5 hover:text-gray-900 dark:hover:text-white">
-              <ChevronRight className="w-4 h-4" />
-            </button>
+        <div className="space-y-1">
+          <Heading level={1} weight="bold">Meal Plan</Heading>
+          <div className="flex items-center gap-1.5">
+            <IconButton label="Previous week" icon={<ChevronLeft size={16} />} variant="ghost" size="sm" onClick={() => shiftWeek(-7)} />
+            <Text type="supporting" weight="medium">{weekSpanLabel}</Text>
+            <IconButton label="Next week" icon={<ChevronRight size={16} />} variant="ghost" size="sm" onClick={() => shiftWeek(7)} />
           </div>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="inline-flex bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl p-1 shadow-xs">
-            {[
-              { id: 'today', label: 'Day' },
-              { id: 'week', label: 'Week' },
-              { id: 'calendar', label: 'Calendar' }
-            ].map((mode) => (
-              <button
-                key={mode.id}
-                onClick={() => setViewMode(mode.id)}
-                className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ${
-                  viewMode === mode.id
-                    ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-xs'
-                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
-                }`}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Meal view mode"
+            value={viewMode}
+            size="sm"
+            onChange={(val) => setViewMode(val)}
+          >
+            <SegmentedControlItem value="today" label="Day" />
+            <SegmentedControlItem value="week" label="Week" />
+            <SegmentedControlItem value="calendar" label="Calendar" />
+          </SegmentedControl>
 
-          <button
+          <Button
+            label="Log Meal"
+            icon={<Plus size={16} />}
+            variant="primary"
+            size="md"
             onClick={() => {
               setEditingMeal(null);
               setDefaultMealType('lunch');
               setShowForm(true);
             }}
-            className="btn-primary inline-flex items-center gap-1.5"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Log Meal</span>
-          </button>
+          />
         </div>
       </div>
 
       {/* 7-Day Horizontal Strip + Compact Macro Bar */}
       {viewMode !== 'calendar' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-7 gap-2 bg-[#EFEFF1] dark:bg-[#151518] p-1.5 rounded-2xl border border-gray-200/60 dark:border-white/[0.06]">
+          <div className="grid grid-cols-7 gap-2 p-1.5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08]" style={{ backgroundColor: 'var(--color-background-surface)' }}>
             {weekDays.map((day) => (
               <button
                 key={day.dateStr}
+                type="button"
                 onClick={() => setSelectedDate(day.dateStr)}
                 className={`py-2.5 rounded-xl flex flex-col items-center justify-center transition ${
                   day.isSelected
-                    ? 'bg-white dark:bg-[#222226] shadow-sm text-gray-900 dark:text-white'
-                    : 'text-gray-500 dark:text-gray-400 hover:bg-white/60 dark:hover:bg-white/[0.05]'
+                    ? 'bg-[#225BFF] text-white shadow-sm'
+                    : 'opacity-75 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <span className="text-[11px] font-medium uppercase">{day.letter}</span>
@@ -213,41 +206,36 @@ const MealTracker = () => {
             ))}
           </div>
 
-          {/* Slim Macro Strip */}
-          <div className="bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 shadow-xs">
-            {[
-              { label: 'Calories', val: `${dailyStats.totalCalories}`, target: `${dailyStats.calorieGoal} kcal`, pct: (dailyStats.totalCalories / dailyStats.calorieGoal) * 100, bar: 'bg-indigo-600' },
-              { label: 'Protein', val: `${dailyStats.totalProtein}g`, target: `${dailyStats.proteinGoal}g`, pct: (dailyStats.totalProtein / dailyStats.proteinGoal) * 100, bar: 'bg-emerald-500' },
-              { label: 'Carbs', val: `${dailyStats.totalCarbs}g`, target: `${dailyStats.carbGoal}g`, pct: (dailyStats.totalCarbs / dailyStats.carbGoal) * 100, bar: 'bg-amber-500' },
-              { label: 'Fat', val: `${dailyStats.totalFat}g`, target: `${dailyStats.fatGoal}g`, pct: (dailyStats.totalFat / dailyStats.fatGoal) * 100, bar: 'bg-rose-500' }
-            ].map((m) => (
-              <div key={m.label}>
-                <div className="flex items-baseline justify-between text-xs mb-1.5">
-                  <span className="font-medium text-gray-500 dark:text-gray-400">{m.label}</span>
-                  <span className="font-mono font-semibold text-gray-900 dark:text-white">
-                    {m.val} <span className="text-gray-400 font-normal">/ {m.target}</span>
-                  </span>
+          <Card elevation="low" padding={4}>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {[
+                { label: 'Calories', val: `${dailyStats.totalCalories}`, target: `${dailyStats.calorieGoal} kcal`, pct: (dailyStats.totalCalories / dailyStats.calorieGoal) * 100, variant: 'accent' },
+                { label: 'Protein', val: `${dailyStats.totalProtein}g`, target: `${dailyStats.proteinGoal}g`, pct: (dailyStats.totalProtein / dailyStats.proteinGoal) * 100, variant: 'success' },
+                { label: 'Carbs', val: `${dailyStats.totalCarbs}g`, target: `${dailyStats.carbGoal}g`, pct: (dailyStats.totalCarbs / dailyStats.carbGoal) * 100, variant: 'warning' },
+                { label: 'Fat', val: `${dailyStats.totalFat}g`, target: `${dailyStats.fatGoal}g`, pct: (dailyStats.totalFat / dailyStats.fatGoal) * 100, variant: 'error' }
+              ].map((m) => (
+                <div key={m.label} className="space-y-1.5">
+                  <div className="flex items-baseline justify-between text-xs">
+                    <Text type="supporting" color="secondary">{m.label}</Text>
+                    <span className="font-mono font-semibold">
+                      {m.val} <span className="opacity-55 font-normal">/ {m.target}</span>
+                    </span>
+                  </div>
+                  <ProgressBar label={m.label} value={Math.min(100, Math.round(m.pct))} max={100} variant={m.variant} isLabelHidden />
                 </div>
-                <div className="h-1.5 bg-gray-100 dark:bg-white/[0.07] rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${m.bar}`}
-                    style={{ width: `${Math.min(100, Math.round(m.pct))}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </Card>
 
-          <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search meals or ingredients..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500"
-            />
-          </div>
+          <TextInput
+            label="Search meals"
+            isLabelHidden
+            placeholder="Search meals or ingredients..."
+            value={searchTerm}
+            onChange={(val) => setSearchTerm(val)}
+            startIcon={Search}
+            hasClear
+          />
         </div>
       )}
 

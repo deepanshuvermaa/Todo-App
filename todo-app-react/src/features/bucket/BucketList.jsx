@@ -1,4 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { Selector } from '@astryxdesign/core/Selector';
 import useAppStore from '@/store/useAppStore';
 import BucketListForm from './BucketListForm';
 import BucketListCard from './BucketListCard';
@@ -153,102 +159,95 @@ const BucketList = () => {
 
       {/* Editorial Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-            Life Horizons
-          </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        <div className="space-y-1">
+          <Heading level={1} weight="bold">Life Horizons</Heading>
+          <Text type="supporting" color="secondary">
             Long-term milestones, travel chapters, and visual aspirations
-          </p>
+          </Text>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="bg-white dark:bg-[#121216] border border-zinc-200/80 dark:border-white/[0.08] rounded-xl p-1 inline-flex shadow-xs">
-            <button
-              onClick={() => setActiveTab('list')}
-              className={`px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition ${
-                activeTab === 'list'
-                  ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B] shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
-              }`}
-            >
-              Horizons
-            </button>
-            <button
-              onClick={() => setActiveTab('vision')}
-              className={`px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition ${
-                activeTab === 'vision'
-                  ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B] shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
-              }`}
-            >
-              Vision Board
-            </button>
-          </div>
+          <SegmentedControl
+            label="Horizon view"
+            value={activeTab}
+            size="sm"
+            onChange={(val) => setActiveTab(val)}
+          >
+            <SegmentedControlItem value="list" label="Horizons" />
+            <SegmentedControlItem value="vision" label="Vision Board" />
+          </SegmentedControl>
 
           {activeTab === 'list' && (
-            <button
+            <Button
+              label="New Horizon"
+              icon={<Plus size={16} />}
+              variant="primary"
+              size="md"
               onClick={() => {
                 setEditingItem(null);
                 setShowForm(true);
               }}
-              className="btn-primary inline-flex items-center gap-1.5"
-            >
-              <Plus size={15} />
-              <span>New Horizon</span>
-            </button>
+            />
           )}
         </div>
       </div>
 
-      {/* Bespoke Horizon Progress Strip + Pill Filters (Zero 4-Box Grid) */}
+      {/* Bespoke Horizon Progress Strip + Pill Filters */}
       {activeTab === 'list' && (
         <div className="space-y-4">
-          <div className="life-panel p-5 sm:p-6 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div>
-                <div className="font-editorial italic text-2xl sm:text-3xl text-zinc-900 dark:text-white leading-snug">
-                  {stats.total === 0
-                    ? 'Chart the chapters you refuse to leave unwritten.'
-                    : `${stats.completed} of ${stats.total} horizons realized`}
+          <Card elevation="low" padding={5}>
+            <div className="space-y-4">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                  <div className="font-editorial italic text-2xl sm:text-3xl leading-snug">
+                    {stats.total === 0
+                      ? 'Chart the chapters you refuse to leave unwritten.'
+                      : `${stats.completed} of ${stats.total} horizons realized`}
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-mono opacity-75">
+                    <span>{stats.inProgress} in motion</span>
+                    <span>·</span>
+                    <span>{stats.avgProgress}% cumulative progress</span>
+                    {stats.upcomingDeadlines > 0 && (
+                      <>
+                        <span>·</span>
+                        <span className="text-[#225BFF] font-semibold">
+                          {stats.upcomingDeadlines} target within 30d
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-500 dark:text-zinc-400">
-                  <span>{stats.inProgress} in motion</span>
-                  <span>·</span>
-                  <span>{stats.avgProgress}% cumulative progress</span>
-                  {stats.upcomingDeadlines > 0 && (
-                    <>
-                      <span>·</span>
-                      <span className="text-[#EA580C] font-semibold">
-                        {stats.upcomingDeadlines} target within 30d
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
 
-              <div className="flex items-center gap-2">
-                <div className="relative w-48 sm:w-56">
-                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-                  <input
-                    type="text"
-                    placeholder="Search horizons..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-[#FAF9F5] dark:bg-[#16161B] text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400"
-                  />
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="w-48 sm:w-56">
+                    <TextInput
+                      label="Search horizons"
+                      isLabelHidden
+                      placeholder="Search horizons..."
+                      value={searchTerm}
+                      onChange={(val) => setSearchTerm(val)}
+                      startIcon={Search}
+                      size="sm"
+                      hasClear
+                    />
+                  </div>
+                  <div className="w-36">
+                    <Selector
+                      label="Sort horizons"
+                      isLabelHidden
+                      value={sortBy}
+                      onChange={(val) => setSortBy(val || 'priority')}
+                      size="sm"
+                      options={[
+                        { value: 'priority', label: 'Priority' },
+                        { value: 'deadline', label: 'Target Date' },
+                        { value: 'progress', label: 'Progress' }
+                      ]}
+                    />
+                  </div>
                 </div>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#16161B] text-zinc-800 dark:text-zinc-200"
-                >
-                  <option value="priority">Priority</option>
-                  <option value="deadline">Target Date</option>
-                  <option value="progress">Progress</option>
-                </select>
               </div>
-            </div>
 
             <div className="h-1.5 w-full bg-zinc-100 dark:bg-white/[0.06] rounded-full overflow-hidden">
               <div
@@ -285,28 +284,20 @@ const BucketList = () => {
                 ))}
               </div>
 
-              <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#18181D] p-0.5 rounded-lg text-[11px] font-medium">
-                {[
-                  { id: 'all', label: 'All' },
-                  { id: 'in-progress', label: 'In Motion' },
-                  { id: 'not-started', label: 'Planned' },
-                  { id: 'completed', label: 'Realized' }
-                ].map((s) => (
-                  <button
-                    key={s.id}
-                    onClick={() => setFilterStatus(s.id)}
-                    className={`px-2 py-1 rounded-md transition ${
-                      filterStatus === s.id
-                        ? 'bg-white dark:bg-[#121216] text-zinc-900 dark:text-white shadow-xs'
-                        : 'text-zinc-500 dark:text-zinc-400'
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                label="Status filter"
+                value={filterStatus}
+                size="sm"
+                onChange={(val) => setFilterStatus(val)}
+              >
+                <SegmentedControlItem value="all" label="All" />
+                <SegmentedControlItem value="in-progress" label="In Motion" />
+                <SegmentedControlItem value="not-started" label="Planned" />
+                <SegmentedControlItem value="completed" label="Realized" />
+              </SegmentedControl>
             </div>
-          </div>
+            </div>
+          </Card>
         </div>
       )}
 

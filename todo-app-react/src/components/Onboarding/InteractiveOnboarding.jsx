@@ -124,6 +124,17 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
     return () => window.removeEventListener('resize', measureTourTarget);
   }, [measureTourTarget]);
 
+  useEffect(() => {
+    if (!visible) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        finishAll(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [visible]);
+
   const finishAll = (startTour = false) => {
     try {
       localStorage.setItem(STORAGE_KEY, '1');
@@ -185,7 +196,7 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
         >
           <BrandMark size={64} className="shadow-2xl" />
           <div className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-300">
-            LIFE OS
+            Astryx OS
           </div>
           <div className="flex items-center gap-2">
             {[0, 1, 2].map((d) => (
@@ -281,13 +292,17 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
     );
   }
 
-  // Phase 1: 3-Step Interactive Setup Sheet (Images 3, 4, 6)
+  // Phase 1: 3-Step Interactive Setup Sheet
   return (
     <div className="fixed inset-0 z-[75] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 18, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="w-full max-w-lg bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200 dark:border-white/[0.1] rounded-3xl shadow-2xl overflow-hidden"
+        style={{
+          backgroundColor: 'var(--color-background-surface, #FFFFFF)',
+          color: 'var(--color-text-primary, #0A1317)'
+        }}
+        className="w-full max-w-lg border border-black/10 dark:border-white/[0.12] rounded-3xl shadow-2xl overflow-hidden"
       >
         {/* Top Stepper Header (Image 6 Headway / Atoms style) */}
         <div className="px-6 pt-5 pb-3 flex items-center justify-between">
@@ -343,23 +358,24 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
                     return (
                       <button
                         key={id}
+                        type="button"
                         onClick={() => toggleFocus(id)}
                         className={`p-3.5 rounded-2xl border text-left transition ${
                           active
-                            ? 'bg-white dark:bg-[#1E1E22] border-indigo-500 ring-1 ring-indigo-500/40 shadow-xs'
-                            : 'bg-white/60 dark:bg-[#161619] border-gray-200/80 dark:border-white/[0.06] hover:border-gray-300'
+                            ? 'bg-blue-50/70 dark:bg-blue-500/10 border-[#225BFF] ring-1 ring-[#225BFF]/30 shadow-xs'
+                            : 'bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <Icon className={`w-4 h-4 ${active ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-400'}`} />
+                          <Icon className={`w-4 h-4 ${active ? 'text-[#225BFF] dark:text-blue-400' : 'text-zinc-500 dark:text-zinc-400'}`} />
                           {active && (
-                            <span className="w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                            <span className="w-4 h-4 rounded-full bg-[#225BFF] text-white flex items-center justify-center">
                               <Check className="w-2.5 h-2.5" strokeWidth={3} />
                             </span>
                           )}
                         </div>
-                        <div className="text-sm font-semibold text-gray-900 dark:text-white">{label}</div>
-                        <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{desc}</div>
+                        <div className="text-sm font-semibold text-zinc-900 dark:text-white">{label}</div>
+                        <div className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">{desc}</div>
                       </button>
                     );
                   })}
@@ -453,7 +469,7 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
                     Live Progress Notifications
                   </h2>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Preview how LIFE delivers real-time progress alerts and PWA audio.
+                    Preview how Astryx delivers real-time progress alerts and PWA audio.
                   </p>
                 </div>
 
@@ -482,7 +498,7 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
                     <LivePushCard
                       item={{
                         id: 'preview-1',
-                        appLabel: 'LIFE',
+                        appLabel: 'Astryx',
                         category: 'Tasks',
                         headline: 'Arriving at Inbox Zero in 2 tasks',
                         subtitle: '4 of 6 today completed · Scheduled check-in ' + hour + ':' + minute + ' ' + period,
@@ -496,7 +512,7 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
                     <LivePushCard
                       item={{
                         id: 'preview-2',
-                        appLabel: 'LIFE',
+                        appLabel: 'Astryx',
                         category: 'Focus Session',
                         headline: 'Deep Work Block · Step 3 of 4',
                         subtitle: '25:00 focus sprint ringing cleanly across PWA & speakers',
@@ -533,7 +549,10 @@ const InteractiveOnboarding = ({ forceOpen = false, onClose }) => {
         </div>
 
         {/* Bottom Navigation */}
-        <div className="px-6 py-4 bg-white/80 dark:bg-[#0E0E10] border-t border-gray-200/70 dark:border-white/[0.08] flex items-center justify-between gap-3">
+        <div
+          style={{ backgroundColor: 'var(--color-background-body, #F1F4F7)' }}
+          className="px-6 py-4 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-3"
+        >
           {step > 1 ? (
             <button
               onClick={() => setStep((s) => s - 1)}

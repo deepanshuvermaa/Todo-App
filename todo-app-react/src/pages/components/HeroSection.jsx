@@ -1,65 +1,155 @@
-import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Switch } from '@astryxdesign/core/Switch';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Text } from '@astryxdesign/core/Text';
+import { Mic, ArrowUpRight, CheckCircle2, Calendar } from 'lucide-react';
 import LandingNavbar from './LandingNavbar';
-import DashboardPreview from './DashboardPreview';
+import BrandMark from '@/components/BrandMark';
 
 export default function HeroSection({ onLogin, onTryGuest }) {
+  const [focusToggle, setFocusToggle] = useState(true);
+  const [priorityTaskDone, setPriorityTaskDone] = useState(true);
+
   return (
-    <div className="relative w-full min-h-screen bg-[#d9d9d9] rounded-2xl sm:rounded-3xl">
-      {/* Video container - clips the video to rounded corners */}
-      <div className="absolute inset-0 overflow-hidden rounded-2xl sm:rounded-3xl">
-        <video
-          className="absolute inset-0 w-full h-full object-cover"
-          autoPlay loop muted playsInline preload="auto"
-          poster="https://images.unsplash.com/photo-1557683316-973673baf926?w=1600&q=60"
-        >
-          <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260424_064411_9e9d7f84-9277-41f4-ab10-59172d89e6be.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-white/10" />
-      </div>
+    <section className="relative w-full overflow-hidden astryx-hero-aurora border-b border-black/[0.06]">
+      <LandingNavbar onLogin={onLogin} onTryGuest={onTryGuest} />
 
-      {/* Content - NOT clipped */}
-      <div className="relative z-10 pb-12 sm:pb-16">
-        <LandingNavbar onLogin={onLogin} />
-
-        <div className="flex flex-col items-center px-4 pt-10 sm:pt-16 text-center">
-          <div className="inline-flex items-center gap-2 bg-white rounded-full px-4 py-1.5 shadow-sm text-[13px]">
-            <span className="w-2 h-2 rounded-full bg-[#ef4d23]" />
-            Life Productivity Suite
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-10 pb-20 sm:pt-14 sm:pb-28">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-10">
+          {/* Left Floating Preview Card (Astryx UI Primitives) */}
+          <div className="hidden xl:block w-[270px] shrink-0">
+            <Card elevation="med" padding={4}>
+              <div className="space-y-3.5 text-left">
+                <div className="flex items-center justify-between">
+                  <Badge label="Daily Rhythm" variant="blue" />
+                  <Calendar size={14} className="text-[#445564]" />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-[#0A1317]">
+                    Morning Deep Work
+                  </div>
+                  <Text type="supporting" color="secondary">
+                    9:00 AM - 11:30 AM scheduled
+                  </Text>
+                </div>
+                <CheckboxInput
+                  label="Finalize weekly roadmap"
+                  value={priorityTaskDone}
+                  onChange={(checked) => setPriorityTaskDone(checked)}
+                  size="sm"
+                />
+                <ProgressBar
+                  label="Today completion"
+                  value={priorityTaskDone ? 82 : 54}
+                  max={100}
+                  variant="accent"
+                  hasValueLabel
+                />
+                <div className="pt-1 border-t border-black/[0.06]">
+                  <Switch
+                    label="Focus shield"
+                    labelPosition="start"
+                    labelSpacing="spread"
+                    size="sm"
+                    value={focusToggle}
+                    onChange={(val) => setFocusToggle(val)}
+                  />
+                </div>
+              </div>
+            </Card>
           </div>
 
-          <h1 className="mt-5 sm:mt-6 text-neutral-900 max-w-4xl" style={{
-            fontSize: 'clamp(36px, 8vw, 72px)', lineHeight: 1.05, fontWeight: 500, letterSpacing: '-0.02em'
-          }}>
-            Organize{' '}
-            <span style={{ fontFamily: "'Instrument Serif', serif", fontStyle: 'italic', fontWeight: 400 }}>Everything</span>
-            <br />in one place
-          </h1>
-
-          <p className="mt-4 sm:mt-6 text-neutral-700 px-2" style={{ fontSize: 'clamp(13px, 3.5vw, 16px)' }}>
-            15+ productivity tools. Tasks, expenses, habits, journal — all in one beautiful app.
-          </p>
-
-          <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-3">
-            <button onClick={onLogin}
-              className="inline-flex items-center gap-3 bg-[#0b0f1a] text-white rounded-full pl-6 sm:pl-7 pr-2 py-2 sm:py-2.5 text-[14px] hover:bg-[#1a1f2e] transition shadow-lg">
-              Get Started Free
-              <span className="bg-white/15 rounded-full p-1.5"><ChevronRight size={16} /></span>
-            </button>
-            {onTryGuest && (
-              <button
-                type="button"
-                onClick={onTryGuest}
-                className="inline-flex items-center gap-2 bg-white/85 backdrop-blur-md text-neutral-900 border border-black/10 rounded-full px-5 py-2.5 text-[14px] font-medium hover:bg-white transition shadow-sm"
+          {/* Center Hero Brand & Value Prop */}
+          <div className="flex-1 flex flex-col items-center text-center max-w-2xl mx-auto">
+            <div className="inline-flex items-center gap-3 mb-5">
+              <BrandMark size={46} />
+              <span
+                className="font-black tracking-[-0.04em] text-[#225BFF] select-none leading-none"
+                style={{ fontSize: 'clamp(42px, 7vw, 68px)' }}
               >
-                Try Live Workspace
-              </button>
-            )}
+                ASTRYX
+              </span>
+            </div>
+
+            <h1
+              className="text-[#0A1317] tracking-[-0.03em] font-semibold"
+              style={{
+                fontSize: 'clamp(28px, 4.6vw, 46px)',
+                lineHeight: 1.12
+              }}
+            >
+              A personal operating system that is unified, calm, and ready every day
+            </h1>
+
+            <p className="mt-4 text-[#445564] text-sm sm:text-base max-w-xl leading-relaxed">
+              Tasks, time-blocking schedule, habits, expenses OCR, journal, and Google ecosystem sync — designed from the ground up with Astryx UI.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Button
+                label="Get started"
+                variant="primary"
+                size="lg"
+                onClick={onLogin}
+              />
+              {onTryGuest && (
+                <Button
+                  label="Try Live Workspace"
+                  variant="secondary"
+                  size="lg"
+                  onClick={onTryGuest}
+                />
+              )}
+            </div>
+
+            <div className="mt-5 flex items-center gap-2 text-xs text-[#445564]">
+              <CheckCircle2 size={13} className="text-[#225BFF]" />
+              <span>Built on React 19+, Astryx Design System &amp; Cloudflare Edge Sync</span>
+            </div>
           </div>
 
-          <DashboardPreview />
+          {/* Right Floating Preview Card (Voice + Expenses Sort) */}
+          <div className="hidden xl:block w-[270px] shrink-0">
+            <Card elevation="med" padding={4}>
+              <div className="space-y-3 text-left">
+                <div className="flex items-center justify-between">
+                  <Badge label="Auto-Sorted" variant="green" />
+                  <ArrowUpRight size={14} className="text-[#445564]" />
+                </div>
+                <div className="rounded-xl bg-[#F1F4F7] px-3 py-2 text-xs text-[#0A1317] font-medium flex items-center gap-2">
+                  <Mic size={13} className="text-[#225BFF] shrink-0" />
+                  <span className="truncate">&ldquo;Spent 240 on coffee&rdquo;</span>
+                </div>
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between text-[#445564]">
+                    <span>Routed module</span>
+                    <span className="font-semibold text-[#0A1317]">Expenses</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[#445564]">
+                    <span>Category</span>
+                    <span className="font-semibold text-[#0A1317]">Food &amp; Dining</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[#445564]">
+                    <span>Amount logged</span>
+                    <span className="font-mono font-bold text-[#225BFF]">Rs. 240.00</span>
+                  </div>
+                </div>
+                <Button
+                  label="Open Live Workspace"
+                  variant="secondary"
+                  size="sm"
+                  width="full"
+                  onClick={onTryGuest || onLogin}
+                />
+              </div>
+            </Card>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

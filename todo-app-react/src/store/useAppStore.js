@@ -1778,7 +1778,7 @@ const useAppStore = create(
             const starterNotes = [
               {
                 id: 'starter_note_1',
-                title: 'Welcome to your LIFE workspace',
+                title: 'Welcome to your Astryx workspace',
                 content: 'Try natural voice capture in the top bar: say "spent 240 on coffee" or "call Alex tomorrow at 4pm". When ready to sync across devices, click Save & Sign In in the sidebar.',
                 category: 'Ideas',
                 pinned: true,
