@@ -99,6 +99,135 @@
     @apply bg-white border border-zinc-200/80 rounded-2xl shadow-sm;
     @apply dark:bg-[#1F1F22] dark:border-white/[0.08];
   }
+
+  /* Rich Note Editor & Markdown Preview Typography (restores tags reset by Preflight) */
+  .life-rich-editor,
+  .life-markdown-preview {
+    @apply text-[15px] leading-relaxed text-zinc-900 dark:text-zinc-100 outline-none;
+    word-break: break-word;
+  }
+
+  .life-rich-editor[data-empty="true"]::before {
+    content: attr(data-placeholder);
+    @apply text-zinc-400 dark:text-zinc-500 pointer-events-none block;
+  }
+
+  .life-rich-editor h1,
+  .life-markdown-preview h1 {
+    @apply text-2xl font-bold tracking-tight text-zinc-950 dark:text-white mt-3 mb-2;
+  }
+
+  .life-rich-editor h2,
+  .life-markdown-preview h2 {
+    @apply text-xl font-bold tracking-tight text-zinc-900 dark:text-white mt-3 mb-1.5;
+  }
+
+  .life-rich-editor h3,
+  .life-markdown-preview h3 {
+    @apply text-lg font-semibold text-zinc-900 dark:text-zinc-100 mt-2 mb-1;
+  }
+
+  .life-rich-editor p,
+  .life-markdown-preview p {
+    @apply my-1.5 min-h-[1.35em];
+  }
+
+  .life-rich-editor strong,
+  .life-rich-editor b,
+  .life-markdown-preview strong,
+  .life-markdown-preview b {
+    font-weight: 700;
+  }
+
+  .life-rich-editor em,
+  .life-rich-editor i,
+  .life-markdown-preview em,
+  .life-markdown-preview i {
+    font-style: italic;
+  }
+
+  .life-rich-editor u,
+  .life-markdown-preview u {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .life-rich-editor s,
+  .life-rich-editor del,
+  .life-markdown-preview s,
+  .life-markdown-preview del {
+    text-decoration: line-through;
+    opacity: 0.72;
+  }
+
+  .life-rich-editor ul,
+  .life-markdown-preview ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+    margin: 0.5rem 0;
+  }
+
+  .life-rich-editor ol,
+  .life-markdown-preview ol {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+    margin: 0.5rem 0;
+  }
+
+  .life-rich-editor li,
+  .life-markdown-preview li {
+    margin: 0.2rem 0;
+  }
+
+  .life-rich-editor blockquote,
+  .life-markdown-preview blockquote {
+    @apply border-l-[3px] border-[#225BFF] pl-3.5 py-1 my-2.5 italic text-zinc-600 dark:text-zinc-300 bg-blue-50/40 dark:bg-blue-500/10 rounded-r-lg;
+  }
+
+  .life-rich-editor code,
+  .life-markdown-preview code {
+    @apply px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.1] font-mono text-[13px] text-[#225BFF] dark:text-blue-300;
+  }
+
+  .life-rich-editor pre,
+  .life-markdown-preview pre {
+    @apply p-3.5 my-2.5 rounded-xl bg-zinc-900 dark:bg-[#0D0D0F] text-zinc-100 font-mono text-[13px] leading-relaxed overflow-x-auto border border-zinc-800;
+  }
+
+  .life-rich-editor pre code,
+  .life-markdown-preview pre code {
+    @apply bg-transparent text-inherit p-0 rounded-none text-[13px];
+  }
+
+  .life-rich-editor a,
+  .life-markdown-preview a {
+    @apply text-[#225BFF] dark:text-blue-400 underline underline-offset-2 font-medium;
+  }
+
+  .life-rich-editor .life-todo-row,
+  .life-markdown-preview .life-todo-row {
+    @apply flex items-start gap-2.5 my-1.5 py-0.5;
+  }
+
+  .life-rich-editor .life-todo-row input[type="checkbox"],
+  .life-markdown-preview .life-todo-row input[type="checkbox"] {
+    @apply mt-1 w-4 h-4 rounded border-zinc-300 dark:border-zinc-600 accent-[#225BFF] cursor-pointer shrink-0;
+  }
+
+  .life-rich-editor .life-todo-row[data-checked="true"] .life-todo-text,
+  .life-markdown-preview .life-todo-row[data-checked="true"] .life-todo-text {
+    @apply line-through text-zinc-400 dark:text-zinc-500;
+  }
+
+  .life-rich-editor .life-inline-img-wrap,
+  .life-markdown-preview .life-inline-img-wrap {
+    @apply my-3 relative inline-block max-w-full rounded-xl overflow-hidden border border-zinc-200/80 dark:border-white/[0.1] bg-zinc-100 dark:bg-[#1A1A1D] shadow-sm;
+  }
+
+  .life-rich-editor .life-inline-img-wrap img,
+  .life-markdown-preview .life-inline-img-wrap img {
+    @apply block max-h-[340px] max-w-full w-auto object-contain cursor-zoom-in;
+  }
 }
 
 .line-clamp-2 {

@@ -8,6 +8,7 @@ import {
   Shield, Moon, LogOut, Plus, Film, History as HistoryIcon,
   ChevronDown, ChevronRight, Info
 } from 'lucide-react';
+import { canvasNavItem } from '@/features/canvas';
 import { SideNav, SideNavSection, SideNavItem } from '@astryxdesign/core/SideNav';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
@@ -93,6 +94,7 @@ const Sidebar = ({ onClose }) => {
     const allVaultItems = [
       { id: 'expenses', label: 'Expenses', icon: DollarSign, path: '/expenses', count: expenses.length },
       { id: 'notes', label: 'Notes', icon: FileText, path: '/notes', count: notes.length },
+      canvasNavItem,
       { id: 'links', label: 'Link Manager', icon: Bookmark, path: '/links', count: null },
       { id: 'bucket', label: 'Bucket List', icon: Sparkles, path: '/bucket', count: bucketList.filter(b => b.status !== 'completed').length }
     ];

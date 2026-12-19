@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Bookmark, Pencil, Trash2, Link2, Image, Code2, ExternalLink } from 'lucide-react';
+import { stripMarkdownForCard } from './noteRichText';
 
 function extractLines(note) {
   let raw = '';
@@ -12,7 +13,7 @@ function extractLines(note) {
   return raw
     .replace(/```[\s\S]*?```/g, '[Code snippet]')
     .split('\n')
-    .map((l) => l.trim())
+    .map((l) => stripMarkdownForCard(l.trim()))
     .filter(Boolean)
     .slice(0, 4);
 }

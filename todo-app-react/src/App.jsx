@@ -25,6 +25,7 @@ import AuthModal from '@/features/auth/AuthModal';
 import LandingPage from '@/pages/LandingPage';
 import useKeyboardShortcuts from '@/hooks/useKeyboardShortcuts';
 import { Search, Plus, Compass } from 'lucide-react';
+import { canvasAppRoutes, canvasPublicRoutes, configureCanvas } from '@/features/canvas';
 import './index.css';
 
 const ExpenseManager = lazy(() => import('@/features/expenses/ExpenseManager'));
@@ -50,6 +51,7 @@ const ROUTE_TITLES = {
   '/tasks': 'Tasks & Focus',
   '/expenses': 'Expenses & Budget',
   '/notes': 'Notes Vault',
+  '/canvas': 'Canvas',
   '/habits': 'Habits & Streaks',
   '/meals': 'Nutrition & Meals',
   '/alarms': 'Focus Timer & Alarms',
@@ -95,6 +97,42 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
+    configureCanvas({
+      onAuthExpired: () => useAppStore.getState().signOut(),
+      onAddToNotes: async ({ id, title, url, thumbnail }) => {
+        let images = [];
+        if (thumbnail) {
+          const dataUrl = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+            reader.onerror = () => resolve('');
+            reader.readAsDataURL(thumbnail);
+          });
+          if (dataUrl) {
+            images = [
+              {
+                id: `canvas_${id}_${Date.now()}`,
+                url: dataUrl,
+                name: `${title || 'Canvas'}.webp`
+              }
+            ];
+          }
+        }
+        const safeTitle = title || 'Untitled Canvas';
+        const linkMd = `[Open Canvas: ${safeTitle}](${url})`;
+        const content =
+          images.length > 0
+            ? `${linkMd}\n\n![${safeTitle}](image://${images[0].id})`
+            : linkMd;
+        await useAppStore.getState().addNote({
+          title: safeTitle,
+          content,
+          folder: 'Ideas',
+          tags: ['canvas'],
+          images
+        });
+      }
+    });
     initialize();
   }, []);
 
@@ -135,6 +173,19 @@ function AppContent() {
     { keys: ['?'], handler: () => navigate('/about'), description: 'Go to About/Help' },
     { keys: [','], handler: () => navigate('/settings'), description: 'Go to Settings' }
   ]);
+
+  // Canvas share links open without an account, so they sit outside the sign-in gate.
+  if (location.pathname.startsWith('/canvas/s/')) {
+    return (
+      <Theme theme={themes[defaultThemeSlug]} mode={darkMode ? 'dark' : 'light'}>
+        <Suspense fallback={null}>
+          <Routes>
+            {canvasPublicRoutes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
+          </Routes>
+        </Suspense>
+      </Theme>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -189,8 +240,12 @@ function AppContent() {
             isOpen={searchOpen}
             onClose={() => setSearchOpen(false)}
             onNavigate={(view) => {
+              if (typeof view === 'string' && view.startsWith('/')) {
+                navigate(view);
+                return;
+              }
               const viewToPath = {
-                tasks: '/tasks', notes: '/notes', expenses: '/expenses',
+                tasks: '/tasks', notes: '/notes', canvas: '/canvas', expenses: '/expenses',
                 habits: '/habits', journal: '/journal', bucket: '/bucket',
                 meals: '/meals', alarms: '/alarms', reminders: '/reminders',
                 dashboard: '/', settings: '/settings'
@@ -281,6 +336,7 @@ function AppContent() {
                   <Route path="/tasks" element={<TaskManager />} />
                   <Route path="/expenses" element={<ExpenseManager />} />
                   <Route path="/notes" element={<NotesManager />} />
+                  {canvasAppRoutes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
                   <Route path="/habits" element={<HabitTracker />} />
                   <Route path="/meals" element={<MealTracker />} />
                   <Route path="/alarms" element={<AlarmManager />} />

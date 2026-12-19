@@ -3,12 +3,14 @@
  * Supports instant navigation, theme toggle, AND multi-intent auto-sorting across LIFE OS
  */
 import { planSmartIntents, executeSmartIntents } from '@/utils/smartIntentRouter';
+import { canvasVoiceCommand } from '@/features/canvas';
 
 const ROUTE_RULES = [
   { keywords: ['overview', 'dashboard', 'home'], path: '/', label: 'Daily Overview' },
   { keywords: ['tasks', 'task list', 'to do list', 'todo list'], path: '/tasks', label: 'Tasks' },
   { keywords: ['expenses', 'budget', 'expense tracker'], path: '/expenses', label: 'Expenses' },
   { keywords: ['notes vault', 'notes', 'documents'], path: '/notes', label: 'Notes' },
+  canvasVoiceCommand,
   { keywords: ['habits', 'streaks', 'habit tracker'], path: '/habits', label: 'Habits' },
   { keywords: ['meals', 'meal plan', 'meal tracker', 'nutrition'], path: '/meals', label: 'Meal Tracker' },
   { keywords: ['alarms', 'timer', 'focus', 'pomodoro'], path: '/alarms', label: 'Focus & Alarms' },

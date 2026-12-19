@@ -6,3 +6,12 @@ pages_build_output_dir = "dist"
 binding = "todo_db"
 database_name = "todo-db"
 database_id = "4d38d587-e6e7-412c-8abb-7af77038d60f"
+
+[[r2_buckets]]
+binding = "CANVAS_BUCKET"
+bucket_name = "life-canvas"
+
+[[durable_objects.bindings]]
+name = "CANVAS_ROOMS"
+class_name = "CanvasRoom"
+script_name = "life-canvas-collab"

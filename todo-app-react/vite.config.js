@@ -47,7 +47,19 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        // Canvas: Excalidraw's main chunk is ~1.8 MB, over the default 2 MiB-ish margin.
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        // Canvas fonts are ~13 MB; cache each on first use instead of on install.
+        globIgnores: ['**/excalidraw-assets/**'],
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/excalidraw-assets/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'excalidraw-assets',
+              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 365 }
+            }
+          },
           {
             urlPattern: /^https:\/\/sheets\.googleapis\.com/,
             handler: 'NetworkFirst',

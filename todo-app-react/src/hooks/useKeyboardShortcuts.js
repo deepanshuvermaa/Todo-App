@@ -1,4 +1,5 @@
 import { useEffect, useCallback } from 'react';
+import { isCanvasEditorActive } from '@/features/canvas/keyboard';
 
 /**
  * useKeyboardShortcuts — registers global keyboard shortcuts
@@ -11,6 +12,8 @@ import { useEffect, useCallback } from 'react';
  */
 const useKeyboardShortcuts = (shortcuts = []) => {
   const handleKeyDown = useCallback((e) => {
+    // The canvas editor owns plain letters and Ctrl+K while it is open.
+    if (isCanvasEditorActive()) return;
     const active = document.activeElement;
     const isTyping = active && (
       active.tagName === 'INPUT' ||

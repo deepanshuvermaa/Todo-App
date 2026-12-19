@@ -1,0 +1,31 @@
+# Bindings to add to LIFE's Pages project.
+# If the project has a wrangler.toml (with pages_build_output_dir), add these to it.
+# If bindings are managed in the dashboard instead: Pages project → Settings → Bindings,
+# add the same three there for Production and Preview.
+
+# Your existing D1 database. It is probably already bound; the canvas code reads env.DB.
+# If your binding has another name, change `canvasDb()` in server/canvas/env.ts.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "<your-db>"
+# database_id = "<your-db-id>"
+
+# NEW: R2 bucket for scenes, images, thumbnails and libraries.
+#   npx wrangler r2 bucket create life-canvas
+[[r2_buckets]]
+binding = "CANVAS_BUCKET"
+bucket_name = "life-canvas"
+
+# NEW (optional, live collaboration): rooms from workers/canvas-collab.
+# Deploy that Worker first (cd workers/canvas-collab && npx wrangler deploy).
+# Without this binding everything else works; live sessions show "not enabled".
+[[durable_objects.bindings]]
+name = "CANVAS_ROOMS"
+class_name = "CanvasRoom"
+script_name = "life-canvas-collab"
+
+# Secrets (not in this file):
+#   npx wrangler pages secret put ANTHROPIC_API_KEY   # optional: AI text-to-diagram + wireframe-to-code
+# Optional plain variables:
+#   CANVAS_AI_MODEL = "claude-opus-5-5"   (default)
+#   CANVAS_AI_DAILY_LIMIT = "50"          (AI requests per user per day)

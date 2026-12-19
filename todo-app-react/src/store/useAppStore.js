@@ -7,6 +7,7 @@ import { create } from 'zustand';
 import { devtools, subscribeWithSelector } from 'zustand/middleware';
 import StorageAdapter from '@/core/storage/StorageAdapter';
 import { supabaseService } from '@/services/CloudflareSyncService';
+import { clearCanvasLocalData } from '@/features/canvas/db';
 import { getLocalDateStr } from '@/utils/dateUtils';
 
 const storage = new StorageAdapter();
@@ -1870,6 +1871,7 @@ const useAppStore = create(
 
               // Clear local storage & IndexedDB so next user starts 100% clean
               await storage.clear();
+              await clearCanvasLocalData();
             } catch (error) {
               console.error('Sign out failed:', error);
             }
