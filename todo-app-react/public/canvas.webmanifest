@@ -1,35 +1,18 @@
 {
-  "id": "/canvas?app=life-canvas",
-  "name": "LIFE Canvas",
-  "short_name": "Canvas",
-  "description": "Quick sketches, diagrams and whiteboards, synced with your LIFE account.",
-  "start_url": "/canvas/quick?source=app",
-  "scope": "/canvas",
+  "id": "/",
+  "name": "LIFE - Personal Operating System",
+  "short_name": "LIFE",
+  "description": "Calm personal operating system with tasks, schedule timeline, LIFEDraw boards, notes, habits, expenses OCR & Google sync.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "any",
-  "background_color": "#ffffff",
+  "background_color": "#111112",
   "theme_color": "#225BFF",
   "categories": ["productivity", "utilities"],
   "icons": [
-    { "src": "/canvas-icons/canvas-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/canvas-icons/canvas-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/canvas-icons/canvas-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/canvas-icons/canvas-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
-  ],
-  "shortcuts": [
-    {
-      "name": "New sketch",
-      "short_name": "New",
-      "url": "/canvas/quick?new=1",
-      "icons": [{ "src": "/canvas-icons/canvas-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "All canvases",
-      "short_name": "All",
-      "url": "/canvas",
-      "icons": [{ "src": "/canvas-icons/canvas-192.png", "sizes": "192x192" }]
-    }
-  ],
-  "launch_handler": { "client_mode": ["focus-existing", "auto"] }
+    { "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pwa-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/pwa-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

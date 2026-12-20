@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, Check } from 'lucide-react';
+import { X, Check, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { Theme } from '@astryxdesign/core/theme';
 import { themes, defaultThemeSlug } from '@/astryx-themes';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Divider } from '@astryxdesign/core/Divider';
 import { Heading, Text } from '@astryxdesign/core/Text';
-import { VStack } from '@astryxdesign/core/Stack';
 import { cloudflareSyncService as syncService } from '../../services/CloudflareSyncService';
 import BrandMark from '@/components/BrandMark';
 import {
@@ -19,6 +19,29 @@ import {
   queuePendingGoogleSync
 } from '@/services/googleConnectorsService';
 
+function GoogleMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.08.72-2.45 1.16-4.23 1.16-3.25 0-6-2.19-6.99-5.14H1.01v3.14C3.03 21.17 7.19 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.01 14.01a7.17 7.17 0 0 1 0-4.02V6.85H1.01a11.98 11.98 0 0 0 0 10.3l4-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.85c1.79 0 3.4.62 4.66 1.82l3.49-3.49C18.07 1.19 15.29 0 12 0 7.19 0 3.03 2.83 1.01 6.85l4 3.14c.99-2.95 3.74-5.14 6.99-5.14Z"
+      />
+    </svg>
+  );
+}
+
 export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
   const [email, setEmail] = useState('');
@@ -27,6 +50,7 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [showGoogleOptions, setShowGoogleOptions] = useState(false);
 
   const [googleClientId, setGoogleClientId] = useState(() => {
     const envId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -41,10 +65,7 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
   };
 
   const handleOneClickGoogleConnect = async () => {
-    if (!googleClientId) {
-      setError('Google sign-in is not yet configured for this workspace. Use email below.');
-      return;
-    }
+    if (!googleClientId) return;
     setError('');
     setLoading(true);
     try {
@@ -208,89 +229,111 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
 
   return (
     <Theme theme={themes[defaultThemeSlug]} mode="light">
-      <div className="fixed inset-0 min-h-screen w-full flex items-center justify-center z-50 bg-[#0A1317]/65 backdrop-blur-md p-4 overflow-y-auto">
-        {onClose && (
-          <div className="fixed top-5 left-5 z-20">
-            <Button
-              label="Back"
-              icon={<ArrowLeft size={16} />}
-              variant="secondary"
-              size="sm"
-              onClick={onClose}
-            />
-          </div>
-        )}
-
-        <div className="relative z-10 w-full max-w-md my-auto">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-[#090C12]/65 backdrop-blur-md p-4 overflow-y-auto"
+        onClick={(e) => {
+          if (e.target === e.currentTarget && onClose) onClose();
+        }}
+      >
+        <div className="relative z-10 w-full max-w-[440px] my-auto">
           <Card elevation="high" padding={6}>
-            <VStack gap={5}>
-              <div className="flex flex-col items-center text-center">
-                <BrandMark size={42} className="mb-3" />
+            <div className="space-y-5">
+              {/* Integrated header with corner dismiss button */}
+              <div className="relative flex flex-col items-center text-center pt-1">
+                {onClose && (
+                  <div className="absolute -top-1 -right-1">
+                    <IconButton
+                      label="Close dialog"
+                      icon={<X size={16} />}
+                      variant="ghost"
+                      size="sm"
+                      onClick={onClose}
+                    />
+                  </div>
+                )}
+                <div className="w-11 h-11 rounded-2xl bg-[#EEF3FF] flex items-center justify-center mb-3 border border-[#225BFF]/15">
+                  <BrandMark size={26} />
+                </div>
                 <Heading level={3} weight="bold">
-                  {mode === 'login' ? 'Welcome back to LIFE' : 'Create your LIFE account'}
+                  {mode === 'login' ? 'Sign in to LIFE' : 'Create your LIFE account'}
                 </Heading>
-                <div className="mt-1">
+                <div className="mt-1 max-w-[300px]">
                   <Text type="supporting" color="secondary">
                     {mode === 'login'
-                      ? 'Your unified tasks, schedule, notes & habits workspace.'
-                      : 'Sign up and sync across Google Calendar, Tasks & Drive.'}
+                      ? 'Sync your tasks, LIFEDraw boards, notes & habits across devices.'
+                      : 'Start a synced workspace across web, desktop & mobile.'}
                   </Text>
                 </div>
               </div>
 
-              {/* Google Apps Auto-Connect Picker */}
-              <div className="space-y-2.5">
-                <div className="rounded-xl bg-[#EEF2F7] p-3 border border-black/[0.06]">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#445564]">
-                      Connect Google Apps Together
-                    </span>
-                    <span className="text-[11px] font-mono text-[#225BFF] font-semibold">
-                      {selectedApps.length} selected
-                    </span>
+              {/* Google Sign-In (shown when workspace OAuth client ID is configured) */}
+              {googleClientId && (
+                <>
+                  <div className="space-y-2.5">
+                    {selectedApps.length > 0 ? (
+                      <Button
+                        label={
+                          loading
+                            ? 'Connecting Google...'
+                            : mode === 'signup'
+                            ? 'Sign up with Google'
+                            : 'Continue with Google'
+                        }
+                        icon={<GoogleMark />}
+                        variant="secondary"
+                        width="100%"
+                        isDisabled={loading}
+                        onClick={handleOneClickGoogleConnect}
+                      />
+                    ) : (
+                      <div ref={googleBtnRef} className="w-full min-h-[40px] flex items-center justify-center" />
+                    )}
+
+                    <div className="flex items-center justify-between px-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowGoogleOptions((prev) => !prev)}
+                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#445564] hover:text-[#0A1317] transition"
+                      >
+                        <Sparkles size={12} className="text-[#225BFF]" />
+                        <span>Google sync apps ({selectedApps.length} selected)</span>
+                        {showGoogleOptions ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                      </button>
+                    </div>
+
+                    {showGoogleOptions && (
+                      <div className="rounded-xl bg-[#F4F6FA] p-2.5 border border-black/[0.06] flex flex-wrap gap-1.5">
+                        {GOOGLE_CONNECTORS.map((c) => {
+                          const picked = selectedApps.includes(c.id);
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() => toggleApp(c.id)}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition border ${
+                                picked
+                                  ? 'bg-[#225BFF] text-white border-[#225BFF]'
+                                  : 'bg-white text-[#445564] border-black/10 hover:border-black/25'
+                              }`}
+                            >
+                              {picked && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
+                              <span>
+                                {c.name
+                                  .replace('Google ', '')
+                                  .replace(' Vault', '')
+                                  .replace(' Liked / Watchlist', '')
+                                  .replace(' Action Triage', '')}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {GOOGLE_CONNECTORS.map((c) => {
-                      const picked = selectedApps.includes(c.id);
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => toggleApp(c.id)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition border ${
-                            picked
-                              ? 'bg-[#225BFF] text-white border-[#225BFF]'
-                              : 'bg-white text-[#445564] border-black/10 hover:border-black/25'
-                          }`}
-                        >
-                          {picked && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
-                          <span>{c.name.replace('Google ', '').replace(' Vault', '').replace(' Liked / Watchlist', '').replace(' Action Triage', '')}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
 
-                <Button
-                  label={
-                    loading
-                      ? 'Connecting Google...'
-                      : mode === 'signup'
-                      ? 'Connect & Sign up with Google'
-                      : 'Connect & Continue with Google'
-                  }
-                  variant="secondary"
-                  width="full"
-                  isDisabled={loading}
-                  onClick={handleOneClickGoogleConnect}
-                />
-
-                {googleClientId && selectedApps.length === 0 && (
-                  <div ref={googleBtnRef} className="w-full min-h-[40px] flex items-center justify-center" />
-                )}
-              </div>
-
-              <Divider label="or with email" />
+                  <Divider label="or with email" />
+                </>
+              )}
 
               <SegmentedControl
                 label="Authentication mode"
@@ -322,7 +365,7 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
                   type="password"
                   value={password}
                   onChange={(val) => setPassword(val)}
-                  placeholder="Password"
+                  placeholder="Enter your password"
                   isDisabled={loading}
                   isRequired
                 />
@@ -333,7 +376,7 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
                     type="password"
                     value={passwordConfirm}
                     onChange={(val) => setPasswordConfirm(val)}
-                    placeholder="Confirm password"
+                    placeholder="Re-enter your password"
                     isDisabled={loading}
                     isRequired
                   />
@@ -342,28 +385,31 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
                 {error && <Banner status="error" title={error} container="card" />}
                 {success && <Banner status="success" title={success} container="card" />}
 
-                <Button
-                  type="submit"
-                  label={loading ? 'Authenticating...' : mode === 'login' ? 'Continue with Email' : 'Create Account'}
-                  variant="primary"
-                  width="full"
-                  isLoading={loading}
-                />
+                <div className="pt-1">
+                  <Button
+                    type="submit"
+                    label={loading ? 'Signing in...' : mode === 'login' ? 'Continue with Email' : 'Create Account'}
+                    variant="primary"
+                    size="lg"
+                    width="100%"
+                    isLoading={loading}
+                  />
+                </div>
               </form>
 
               {onTryGuest && (
-                <div className="pt-1 border-t border-black/[0.08] text-center">
+                <div className="pt-3 border-t border-black/[0.08]">
                   <Button
-                    label="Continue without an account — try live workspace"
-                    variant="ghost"
+                    label="Try Live Workspace without an account"
+                    variant="secondary"
                     size="sm"
-                    width="full"
+                    width="100%"
                     isDisabled={loading}
                     onClick={onTryGuest}
                   />
                 </div>
               )}
-            </VStack>
+            </div>
           </Card>
         </div>
       </div>

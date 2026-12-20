@@ -142,7 +142,7 @@ export default function HeroSection({ onLogin, onTryGuest }) {
                   label="Open Live Workspace"
                   variant="secondary"
                   size="sm"
-                  width="full"
+                  width="100%"
                   onClick={onTryGuest || onLogin}
                 />
               </div>

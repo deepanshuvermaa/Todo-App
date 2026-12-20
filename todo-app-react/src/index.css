@@ -20,15 +20,45 @@
 
   html,
   body {
-    @apply overflow-x-hidden w-full;
+    @apply w-full;
+    overflow-x: clip;
   }
 
   .app {
-    @apply max-w-full overflow-x-hidden;
+    @apply max-w-full;
+    overflow-x: clip;
   }
 
   main {
-    @apply max-w-full;
+    @apply max-w-full min-w-0;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    html,
+    body {
+      -webkit-overflow-scrolling: touch;
+      touch-action: manipulation;
+    }
+
+    [role="tablist"],
+    [role="radiogroup"] {
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    [role="dialog"] button[aria-label="Toggle navigation menu"] {
+      display: none;
+    }
   }
 
   @media (pointer: coarse) {

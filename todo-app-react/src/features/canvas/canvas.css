@@ -607,7 +607,7 @@
 
 @media (max-width: 640px) {
   .lc-page {
-    padding: 20px 16px 120px;
+    padding: 8px 4px 100px;
   }
   .lc-page-title {
     font-size: 34px;

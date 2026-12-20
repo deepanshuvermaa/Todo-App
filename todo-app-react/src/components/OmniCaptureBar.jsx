@@ -8,23 +8,16 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Text } from '@astryxdesign/core/Text';
 import useAppStore from '@/store/useAppStore';
 import { planSmartIntents, executeSmartIntents } from '@/utils/smartIntentRouter';
+import { collectSpeechTranscript } from '@/utils/speechCapture';
 import { pushLiveNotification } from '@/services/notificationService';
 import { haptics } from '@/utils/haptics';
 import {
   Mic,
   MicOff,
-  Sparkles,
   CornerDownLeft,
   ArrowRight,
   RotateCcw
 } from 'lucide-react';
-
-const EXAMPLE_PROMPTS = [
-  'I need to finish the client deck by 4pm today',
-  'Spent 340 on McDonald\'s',
-  'Had oats & coffee 380 kcal for breakfast',
-  'Call Rohan tomorrow at 11am'
-];
 
 const BADGE_VARIANTS = {
   task: 'blue',
@@ -47,11 +40,6 @@ const OmniCaptureBar = () => {
   const [lastResult, setLastResult] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const recognitionRef = useRef(null);
-  const inputRef = useRef('');
-
-  useEffect(() => {
-    inputRef.current = input;
-  }, [input]);
 
   useEffect(() => {
     return () => {
@@ -131,23 +119,17 @@ const OmniCaptureBar = () => {
     setLastResult(null);
     const recognition = new SR();
     recognition.lang = 'en-US';
-    recognition.continuous = true;
+    recognition.continuous = false;
     recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
     recognitionRef.current = recognition;
 
-    let finalText = '';
     recognition.onstart = () => setListening(true);
     recognition.onresult = (event) => {
-      let interim = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const res = event.results[i];
-        if (res.isFinal) {
-          finalText += (finalText ? ' ' : '') + res[0].transcript.trim();
-        } else {
-          interim += res[0].transcript;
-        }
+      const { transcript } = collectSpeechTranscript(event.results);
+      if (transcript) {
+        setInput(transcript);
       }
-      setInput((finalText + (interim ? ' ' + interim : '')).trim());
     };
     recognition.onerror = (ev) => {
       if (ev.error !== 'no-speech' && ev.error !== 'aborted') {
@@ -167,24 +149,14 @@ const OmniCaptureBar = () => {
   };
 
   return (
-    <Card elevation="low" padding={4}>
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold">
-            <Sparkles size={14} className="text-[#225BFF]" />
-            <span>Universal Voice &amp; Smart Router</span>
-          </div>
-          <Text type="supporting" color="secondary">
-            tasks · reminders · expenses · meals · notes
-          </Text>
-        </div>
-
+    <Card elevation="low" padding={3}>
+      <div className="space-y-2.5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             runCapture();
           }}
-          className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 transition ${
+          className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 transition ${
             listening
               ? 'border-[#225BFF] bg-blue-500/10 ring-2 ring-[#225BFF]/20'
               : 'border-black/10 dark:border-white/[0.12] focus-within:border-[#225BFF]'
@@ -204,8 +176,8 @@ const OmniCaptureBar = () => {
             onChange={(e) => setInput(e.target.value)}
             placeholder={
               listening
-                ? 'Listening... speak naturally (e.g. "Finish client deck by 4pm today")'
-                : 'Speak or type anything — "Spent 340 on McDonald\'s" or "Finish deck by 4pm today"'
+                ? 'Listening... speak your full note, task, or expense'
+                : 'Capture a task, expense, reminder, meal, or note...'
             }
             className="flex-1 bg-transparent text-sm focus:outline-none min-w-0 px-1 placeholder:text-zinc-400"
           />
@@ -213,8 +185,8 @@ const OmniCaptureBar = () => {
           {input.trim() && (
             <Button
               type="submit"
-              label={submitting ? 'Routing...' : 'Auto-Sort'}
-              icon={<CornerDownLeft size={16} />}
+              label={submitting ? 'Routing...' : 'Add'}
+              icon={<CornerDownLeft size={15} />}
               variant="primary"
               size="sm"
               isDisabled={submitting}
@@ -224,27 +196,14 @@ const OmniCaptureBar = () => {
           )}
         </form>
 
-        {plannedActions.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <Text type="supporting" color="secondary">Will route to:</Text>
+        {plannedActions.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <Text type="supporting" color="secondary">Routes to:</Text>
             {plannedActions.map((act, idx) => (
               <Badge
                 key={idx}
                 label={`${act.label} · ${act.summary}`}
                 variant={BADGE_VARIANTS[act.type] || 'neutral'}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Text type="supporting" color="secondary">Examples:</Text>
-            {EXAMPLE_PROMPTS.map((ex) => (
-              <Button
-                key={ex}
-                label={ex}
-                variant="ghost"
-                size="sm"
-                onClick={() => setInput(ex)}
               />
             ))}
           </div>

@@ -3,20 +3,28 @@ import { Lock, Users, ScrollText, Check } from 'lucide-react';
 import useAppStore from '@/store/useAppStore';
 
 export default function AdminPanel() {
-  const { userEmail } = useAppStore();
-  const isAdmin = userEmail?.toLowerCase() === 'deepanshuverma966@gmail.com';
+  const { userEmail, userRole, isGuest } = useAppStore();
+  const isAdmin = !isGuest && userRole === 'super_admin';
 
-  const [users, setUsers] = useState([
-    { id: 1, email: 'deepanshuverma966@gmail.com', name: 'Deepanshu Verma', role: 'SuperAdmin', status: 'Active', lastActive: 'Just now' },
-    { id: 2, email: 'demo@life.app', name: 'Demo Member', role: 'Member', status: 'Active', lastActive: '2 hours ago' },
-    { id: 3, email: 'guest@life.app', name: 'Guest User', role: 'Viewer', status: 'Active', lastActive: '1 day ago' },
-  ]);
+  const [users, setUsers] = useState(() =>
+    isAdmin && userEmail
+      ? [
+          { id: 1, email: userEmail, name: 'Administrator', role: 'SuperAdmin', status: 'Active', lastActive: 'Just now' },
+          { id: 2, email: 'demo@life.app', name: 'Demo Member', role: 'Member', status: 'Active', lastActive: '2 hours ago' },
+          { id: 3, email: 'guest@life.app', name: 'Guest User', role: 'Viewer', status: 'Active', lastActive: '1 day ago' }
+        ]
+      : []
+  );
 
-  const [logs, setLogs] = useState([
-    { id: 101, user: 'deepanshuverma966@gmail.com', action: 'Admin Login', ip: '192.168.1.35', timestamp: new Date().toLocaleTimeString() },
-    { id: 102, user: 'deepanshuverma966@gmail.com', action: 'Cloudflare D1 Sync', ip: '192.168.1.35', timestamp: new Date(Date.now() - 120000).toLocaleTimeString() },
-    { id: 103, user: 'demo@life.app', action: 'Added Task "Complete audit"', ip: '49.207.46.62', timestamp: 'Yesterday 18:42' },
-  ]);
+  const [logs, setLogs] = useState(() =>
+    isAdmin && userEmail
+      ? [
+          { id: 101, user: userEmail, action: 'Admin Login', ip: 'Edge Session', timestamp: new Date().toLocaleTimeString() },
+          { id: 102, user: userEmail, action: 'Cloudflare D1 Sync', ip: 'Edge Session', timestamp: new Date(Date.now() - 120000).toLocaleTimeString() },
+          { id: 103, user: 'demo@life.app', action: 'Added Task "Complete audit"', ip: 'Workspace', timestamp: 'Yesterday 18:42' }
+        ]
+      : []
+  );
 
   const [activeTab, setActiveTab] = useState('users');
   const [selectedUser, setSelectedUser] = useState(null);
@@ -27,11 +35,11 @@ export default function AdminPanel() {
 
   if (!isAdmin) {
     return (
-      <div className="p-8 text-center bg-white dark:bg-gray-800 rounded-2xl shadow border border-red-200 dark:border-red-900/50">
+      <div className="p-8 text-center bg-white dark:bg-gray-800 rounded-2xl shadow border border-black/[0.08] dark:border-white/[0.08]">
         <div className="mb-3 flex justify-center text-red-500"><Lock className="w-10 h-10" /></div>
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white">Access Denied</h2>
+        <h2 className="text-xl font-bold text-gray-900 dark:text-white">Access Restricted</h2>
         <p className="text-gray-500 dark:text-gray-400 mt-2">
-          The Admin Panel & RBAC management is restricted to <strong>deepanshuverma966@gmail.com</strong>.
+          Administrator privileges are required to view this workspace section.
         </p>
       </div>
     );

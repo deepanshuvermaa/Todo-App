@@ -55,7 +55,7 @@ const GlobalSearch = ({ isOpen, onClose, onNavigate }) => {
           type: 'canvas',
           Icon: PenTool,
           label: c.title || 'Untitled Canvas',
-          sub: c.snippet ? `Canvas · ${c.snippet}` : 'Canvas whiteboard',
+          sub: c.snippet ? `LIFEDraw · ${c.snippet}` : 'LIFEDraw whiteboard',
           view: 'canvas',
           path: c.path,
           item: c

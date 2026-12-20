@@ -29,9 +29,10 @@ const FOCUS_TO_ITEM_ID = {
 
 const SECONDARY_TOOL_PATHS = new Set(['/movies', '/voice', '/ocr', '/history', '/about']);
 
-const Sidebar = ({ onClose }) => {
+const Sidebar = ({ onClose, collapsible }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const isCollapsed = Boolean(collapsible?.isCollapsed);
 
   const {
     tasks,
@@ -46,8 +47,10 @@ const Sidebar = ({ onClose }) => {
     toggleDarkMode,
     signOut,
     userEmail,
+    userRole,
     isGuest
   } = useAppStore();
+  const isAdmin = !isGuest && userRole === 'super_admin';
 
   const [focusAreas, setFocusAreas] = useState(() => {
     try {
@@ -138,7 +141,7 @@ const Sidebar = ({ onClose }) => {
             items: [
               { id: 'alarms', label: 'Focus & Alarms', icon: Clock, path: '/alarms', count: null },
               { id: 'settings', label: 'Settings', icon: SettingsIcon, path: '/settings', count: null },
-              ...(userEmail?.toLowerCase() === 'deepanshuverma966@gmail.com' ? [{
+              ...(isAdmin ? [{
                 id: 'admin',
                 label: 'Admin Panel',
                 icon: Shield,
@@ -162,7 +165,7 @@ const Sidebar = ({ onClose }) => {
           items: [
             { id: 'alarms', label: 'Focus & Alarms', icon: Clock, path: '/alarms', count: null },
             { id: 'settings', label: 'Settings', icon: SettingsIcon, path: '/settings', count: null },
-            ...(userEmail?.toLowerCase() === 'deepanshuverma966@gmail.com' ? [{
+            ...(isAdmin ? [{
               id: 'admin',
               label: 'Admin Panel',
               icon: Shield,
@@ -185,7 +188,7 @@ const Sidebar = ({ onClose }) => {
     bucketList,
     pendingTasksCount,
     callReminders.length,
-    userEmail
+    isAdmin
   ]);
 
   const handleNavigation = (path) => {
@@ -200,82 +203,123 @@ const Sidebar = ({ onClose }) => {
 
   return (
     <SideNav
+      collapsible={collapsible}
       topContent={
-        <div className="flex items-center justify-between gap-2 px-1 py-0.5">
-          <button
-            type="button"
-            onClick={() => handleNavigation('/')}
-            className="flex items-center gap-2 text-left"
-          >
-            <BrandMark size={22} />
-            <span className="font-bold text-[14px] tracking-tight">LIFE</span>
-          </button>
-          <IconButton
-            label="New Task"
-            icon={<Plus size={16} />}
-            variant="ghost"
-            size="sm"
-            onClick={() => handleNavigation('/tasks')}
-          />
-        </div>
+        isCollapsed ? (
+          <div className="flex items-center justify-center py-0.5">
+            <button
+              type="button"
+              onClick={() => handleNavigation('/')}
+              aria-label="Go to Overview"
+              className="flex items-center justify-center"
+            >
+              <BrandMark size={22} />
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2 px-1 py-0.5">
+            <button
+              type="button"
+              onClick={() => handleNavigation('/')}
+              className="flex items-center gap-2 text-left"
+            >
+              <BrandMark size={22} />
+              <span className="font-bold text-[14px] tracking-tight">LIFE</span>
+            </button>
+            <IconButton
+              label="New Task"
+              icon={<Plus size={16} />}
+              variant="ghost"
+              size="sm"
+              onClick={() => handleNavigation('/tasks')}
+            />
+          </div>
+        )
       }
       footer={
-        <div className="space-y-2.5 w-full">
-          {isGuest ? (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
-                  Guest Workspace
-                </span>
-                <span className="text-[10px] font-mono text-amber-700/80 dark:text-amber-400/80">
-                  Local
-                </span>
+        isCollapsed ? undefined : (
+          <div className="space-y-2.5 w-full">
+            {isGuest ? (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                    Guest Workspace
+                  </span>
+                  <span className="text-[10px] font-mono text-amber-700/80 dark:text-amber-400/80">
+                    Local
+                  </span>
+                </div>
+                <Button
+                  label="Save & Sign In"
+                  variant="primary"
+                  size="sm"
+                  width="100%"
+                  onClick={() => window.dispatchEvent(new Event('life:open-auth'))}
+                />
               </div>
-              <Button
-                label="Save & Sign In"
-                variant="primary"
-                size="sm"
-                width="full"
-                onClick={() => window.dispatchEvent(new Event('life:open-auth'))}
-              />
-            </div>
-          ) : (
-            <SyncStatus />
-          )}
+            ) : (
+              <SyncStatus />
+            )}
 
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <div className="flex items-center gap-2 min-w-0">
-              <Avatar name={displayName} size="sm" />
-              <div className="min-w-0 truncate">
-                <Text type="supporting" weight="medium">
-                  {displayName}
-                </Text>
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <Avatar name={displayName} size="sm" />
+                <div className="min-w-0 truncate">
+                  <Text type="supporting" weight="medium">
+                    {displayName}
+                  </Text>
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-1 shrink-0">
-              <IconButton
-                label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-                icon={darkMode ? <Sun size={16} /> : <Moon size={16} />}
-                variant="ghost"
-                size="sm"
-                onClick={toggleDarkMode}
-              />
-              {signOut && (
+              <div className="flex items-center gap-1 shrink-0">
                 <IconButton
-                  label="Logout"
-                  icon={<LogOut size={16} />}
+                  label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                  icon={darkMode ? <Sun size={16} /> : <Moon size={16} />}
                   variant="ghost"
                   size="sm"
-                  onClick={async () => {
-                    await signOut();
-                    window.location.reload();
-                  }}
+                  onClick={toggleDarkMode}
                 />
-              )}
+                {signOut && (
+                  <IconButton
+                    label="Logout"
+                    icon={<LogOut size={16} />}
+                    variant="ghost"
+                    size="sm"
+                    onClick={async () => {
+                      await signOut();
+                      window.location.reload();
+                    }}
+                  />
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )
+      }
+      footerIcons={
+        isCollapsed ? (
+          <>
+            <IconButton
+              label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              icon={darkMode ? <Sun size={16} /> : <Moon size={16} />}
+              variant="ghost"
+              size="sm"
+              onClick={toggleDarkMode}
+            />
+            {signOut && (
+              <IconButton
+                label="Logout"
+                icon={<LogOut size={16} />}
+                variant="ghost"
+                size="sm"
+                onClick={async () => {
+                  await signOut();
+                  window.location.reload();
+                }}
+              />
+            )}
+          </>
+        ) : undefined
       }
     >
       {navigationSections.map((section) => (
@@ -301,18 +345,20 @@ const Sidebar = ({ onClose }) => {
 
       {moreItems.length > 0 && (
         <SideNavSection
-          title="More Tools"
+          title={isCollapsed ? undefined : 'More Tools'}
           endContent={
-            <IconButton
-              label={moreExpanded ? 'Collapse tools' : 'Expand tools'}
-              icon={moreExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-              variant="ghost"
-              size="sm"
-              onClick={() => setMoreExpanded((prev) => !prev)}
-            />
+            isCollapsed ? undefined : (
+              <IconButton
+                label={moreExpanded ? 'Collapse tools' : 'Expand tools'}
+                icon={moreExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                variant="ghost"
+                size="sm"
+                onClick={() => setMoreExpanded((prev) => !prev)}
+              />
+            )
           }
         >
-          {moreExpanded &&
+          {(moreExpanded || isCollapsed) &&
             moreItems.map((item) => (
               <SideNavItem
                 key={item.id}

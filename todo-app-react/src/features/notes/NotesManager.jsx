@@ -153,7 +153,7 @@ const NotesManager = () => {
       : selectedFolder;
 
   return (
-    <div className="notes-manager max-w-[1440px] mx-auto flex flex-col md:flex-row h-[calc(100vh-7.5rem)] life-panel overflow-hidden">
+    <div className="notes-manager max-w-[1440px] mx-auto flex flex-col md:flex-row min-h-[calc(100vh-9rem)] md:h-[calc(100vh-7.5rem)] life-panel md:overflow-hidden">
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
 
       {showSidebar && (
@@ -208,12 +208,12 @@ const NotesManager = () => {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         <div
-          className="border-b border-black/[0.08] dark:border-white/[0.08] p-4 space-y-3"
+          className="border-b border-black/[0.08] dark:border-white/[0.08] p-3 sm:p-4 space-y-2.5 sm:space-y-3"
           style={{ backgroundColor: 'var(--color-background-surface)' }}
         >
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <div className="flex items-center gap-3">
-              <div className="md:hidden">
+          <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-3">
+            <div className="flex items-start gap-2.5 min-w-0 flex-1">
+              <div className="md:hidden pt-0.5 shrink-0">
                 <IconButton
                   label="Open folders"
                   icon={<Menu size={16} />}
@@ -222,23 +222,25 @@ const NotesManager = () => {
                   onClick={() => setShowSidebar(true)}
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <Heading level={3} weight="bold">{viewTitle}</Heading>
                   {selectedTag && (
                     <Text type="supporting" color="accent">#{selectedTag}</Text>
                   )}
                 </div>
-                <TabList value={activeView} onChange={(val) => setActiveView(val)} size="sm">
-                  <Tab value="all" label={`Documents (${activeNotes.length})`} />
-                  <Tab value="pinned" label={`Pinned (${pinnedNotes.length})`} />
-                  <Tab value="archive" label={`Archive (${archivedNotes.length})`} />
-                  <Tab value="trash" label={`Trash (${trashedNotes.length})`} />
-                </TabList>
+                <div className="overflow-x-auto max-w-full scrollbar-hide touch-pan-x">
+                  <TabList value={activeView} onChange={(val) => setActiveView(val)} size="sm">
+                    <Tab value="all" label={`Documents (${activeNotes.length})`} />
+                    <Tab value="pinned" label={`Pinned (${pinnedNotes.length})`} />
+                    <Tab value="archive" label={`Archive (${archivedNotes.length})`} />
+                    <Tab value="trash" label={`Trash (${trashedNotes.length})`} />
+                  </TabList>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
               <SegmentedControl
                 label="Layout mode"
                 value={viewMode}
@@ -249,7 +251,7 @@ const NotesManager = () => {
                 <SegmentedControlItem value="list" label="List" icon={<List size={16} />} />
               </SegmentedControl>
 
-              <div className="w-40">
+              <div className="flex-1 sm:flex-none sm:w-40 min-w-[120px]">
                 <Selector
                   label="Sort notes"
                   isLabelHidden
@@ -285,7 +287,7 @@ const NotesManager = () => {
             hasClear
           />
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
+          <div className="hidden sm:flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
             <Button label="Blank Document" icon={<FileText size={16} />} variant="secondary" size="sm" onClick={handleCreateNote} />
             <Button
               label="Meeting Notes"
@@ -331,7 +333,7 @@ const NotesManager = () => {
         </div>
 
         {/* Notes Feed */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 md:overflow-y-auto p-3 sm:p-4">
           {filteredNotes.length === 0 ? (
             <EmptyState
               title={activeView === 'trash' ? 'Trash is empty' : 'No notes found'}

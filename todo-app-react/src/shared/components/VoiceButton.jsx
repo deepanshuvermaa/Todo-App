@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Mic, Square } from 'lucide-react';
+import { collectSpeechTranscript } from '@/utils/speechCapture';
 
 const VoiceButton = ({ onResult, onVoiceResult, className = '', title }) => {
   const [isListening, setIsListening] = useState(false);
   const [isSupported, setIsSupported] = useState(false);
   const recognition = useRef(null);
   const callbackRef = useRef(onResult || onVoiceResult);
-  const commitTimerRef = useRef(null);
+  const handledRef = useRef(false);
   const lastTranscriptRef = useRef('');
 
   callbackRef.current = onResult || onVoiceResult;
@@ -24,50 +25,38 @@ const VoiceButton = ({ onResult, onVoiceResult, className = '', title }) => {
 
     rec.onstart = () => {
       setIsListening(true);
+      handledRef.current = false;
       lastTranscriptRef.current = '';
     };
 
     rec.onresult = (event) => {
-      let fullText = '';
-      let isFinal = false;
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        fullText += event.results[i][0].transcript;
-        if (event.results[i].isFinal) isFinal = true;
-      }
-      const cleaned = fullText.trim();
-      if (!cleaned) return;
-      lastTranscriptRef.current = cleaned;
+      const { transcript, allFinal } = collectSpeechTranscript(event.results);
+      if (!transcript) return;
+      lastTranscriptRef.current = transcript;
 
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
-
-      if (isFinal) {
-        callbackRef.current?.(cleaned);
+      if (allFinal && !handledRef.current) {
+        handledRef.current = true;
+        callbackRef.current?.(transcript);
+        lastTranscriptRef.current = '';
         try { rec.stop(); } catch {}
-      } else {
-        // Fast auto-commit after 700ms pause
-        commitTimerRef.current = setTimeout(() => {
-          if (lastTranscriptRef.current) {
-            callbackRef.current?.(lastTranscriptRef.current);
-            lastTranscriptRef.current = '';
-            try { rec.stop(); } catch {}
-          }
-        }, 700);
       }
     };
 
     rec.onerror = () => {
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
       setIsListening(false);
     };
 
     rec.onend = () => {
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
       setIsListening(false);
+      if (lastTranscriptRef.current && !handledRef.current) {
+        handledRef.current = true;
+        callbackRef.current?.(lastTranscriptRef.current);
+        lastTranscriptRef.current = '';
+      }
     };
 
     recognition.current = rec;
     return () => {
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
       try { rec.stop(); } catch {}
     };
   }, []);

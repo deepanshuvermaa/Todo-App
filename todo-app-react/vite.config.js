@@ -7,10 +7,53 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
+function renameExcalidrawToLifeDrawPlugin() {
+  return {
+    name: 'rename-excalidraw-to-lifedraw',
+    enforce: 'pre',
+    transform(code, id) {
+      const normalized = id.replace(/\\/g, '/')
+      if (!normalized.includes('@excalidraw/excalidraw/dist/')) return null
+
+      if (normalized.includes('/locales/')) {
+        return {
+          code: code.replace(/Excalidraw\+/g, 'LIFEDraw').replace(/Excalidraw/g, 'LIFEDraw'),
+          map: null,
+        }
+      }
+
+      const next = code
+        .replace(/Excalidraw\+/g, 'LIFEDraw')
+        .replace(/Made with Excalidraw/g, 'Made with LIFEDraw')
+        .replace(/Excalidraw Library/g, 'LIFEDraw Library')
+        .replace(/Install Excalidraw locally \(PWA\)/g, 'Install LIFEDraw locally (PWA)')
+        .replace(/Mermaid to Excalidraw/g, 'Mermaid to LIFEDraw')
+        .replace(/Excalidraw's servers/g, 'LIFEDraw servers')
+        .replace(/Excalidraw server/g, 'LIFEDraw server')
+        .replace(/valid Excalidraw JSON data/g, 'valid LIFEDraw JSON data')
+        .replace(/rendered as image in Excalidraw\./g, 'rendered as image in LIFEDraw.')
+        .replace(/encryption in Excalidraw/g, 'encryption in LIFEDraw')
+        .replace(/Excalidraw library files/g, 'LIFEDraw library files')
+        .replace(/Excalidraw library file/g, 'LIFEDraw library file')
+        .replace(/Excalidraw files/g, 'LIFEDraw files')
+        .replace(/Excalidraw file/g, 'LIFEDraw file')
+        .replace(/Excalidraw Embedded Content/g, 'LIFEDraw Embedded Content')
+        .replace(/Excalidraw links/g, 'LIFEDraw links')
+        .replace(/extension:"excalidraw",description:"LIFEDraw file"/g, 'extension:"lifedraw",description:"LIFEDraw file"')
+        .replace(/extension:"excalidrawlib",description:"LIFEDraw library file"/g, 'extension:"lifedrawlib",description:"LIFEDraw library file"')
+        .replace(/e\?\.name\?\.endsWith\("\.excalidrawlib"\)/g, '(e?.name?.endsWith(".excalidrawlib")||e?.name?.endsWith(".lifedrawlib"))')
+        .replace(/e\?\.name\?\.endsWith\("\.excalidraw"\)/g, '(e?.name?.endsWith(".excalidraw")||e?.name?.endsWith(".lifedraw"))')
+
+      return next === code ? null : { code: next, map: null }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   base: '/',
   plugins: [
+    renameExcalidrawToLifeDrawPlugin(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -18,7 +61,7 @@ export default defineConfig({
       manifest: {
         name: 'LIFE - Personal Operating System',
         short_name: 'LIFE',
-        description: 'Calm personal operating system with tasks, schedule timeline, notes, habits, expenses OCR & Google sync',
+        description: 'Calm personal operating system with tasks, schedule timeline, LIFEDraw boards, notes, habits, expenses OCR & Google sync',
         theme_color: '#225BFF',
         background_color: '#111112',
         display: 'standalone',
@@ -47,9 +90,9 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        // Canvas: Excalidraw's main chunk is ~1.8 MB, over the default 2 MiB-ish margin.
+        // Canvas: LIFEDraw's main chunk is ~1.8 MB, over the default 2 MiB-ish margin.
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-        // Canvas fonts are ~13 MB; cache each on first use instead of on install.
+        // Drawing fonts are ~13 MB; cache each on first use instead of on install.
         globIgnores: ['**/excalidraw-assets/**'],
         runtimeCaching: [
           {

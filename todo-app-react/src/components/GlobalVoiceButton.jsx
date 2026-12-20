@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
 import { executeVoiceCommand } from '@/utils/voiceCommandRouter';
+import { collectSpeechTranscript } from '@/utils/speechCapture';
 import { Mic, Square, Check, X, Inbox, Calendar } from 'lucide-react';
 
 const GlobalVoiceButton = () => {
@@ -16,8 +17,8 @@ const GlobalVoiceButton = () => {
   const [feedbackMessage, setFeedbackMessage] = useState('');
 
   const recognition = useRef(null);
-  const commitTimerRef = useRef(null);
   const handledRef = useRef(false);
+  const latestTranscriptRef = useRef('');
   const latestContextRef = useRef({ navigate, store });
   latestContextRef.current = { navigate, store };
 
@@ -28,11 +29,13 @@ const GlobalVoiceButton = () => {
   };
 
   const commitText = async (text) => {
-    if (!text || handledRef.current) return;
+    const clean = (text || '').trim();
+    if (!clean || handledRef.current) return;
     handledRef.current = true;
+    latestTranscriptRef.current = '';
     setLiveTranscript('');
     try { recognition.current?.stop(); } catch {}
-    const res = await executeVoiceCommand(text, latestContextRef.current);
+    const res = await executeVoiceCommand(clean, latestContextRef.current);
     showQuickFeedback(res.response);
   };
 
@@ -50,32 +53,21 @@ const GlobalVoiceButton = () => {
     rec.onstart = () => {
       setIsListening(true);
       handledRef.current = false;
+      latestTranscriptRef.current = '';
       setLiveTranscript('');
     };
 
     rec.onresult = (event) => {
-      let full = '';
-      let isFinal = false;
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        full += event.results[i][0].transcript;
-        if (event.results[i].isFinal) isFinal = true;
-      }
-      const cleaned = full.trim();
-      if (!cleaned) return;
-      setLiveTranscript(cleaned);
-
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
-      if (isFinal) {
-        commitText(cleaned);
-      } else {
-        commitTimerRef.current = setTimeout(() => {
-          commitText(cleaned);
-        }, 700);
+      const { transcript, allFinal } = collectSpeechTranscript(event.results);
+      if (!transcript) return;
+      latestTranscriptRef.current = transcript;
+      setLiveTranscript(transcript);
+      if (allFinal) {
+        commitText(transcript);
       }
     };
 
     rec.onerror = (event) => {
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
       setIsListening(false);
       if (event.error !== 'no-speech' && event.error !== 'aborted') {
         showQuickFeedback(`Voice error: ${event.error}`);
@@ -83,13 +75,14 @@ const GlobalVoiceButton = () => {
     };
 
     rec.onend = () => {
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
       setIsListening(false);
+      if (latestTranscriptRef.current && !handledRef.current) {
+        commitText(latestTranscriptRef.current);
+      }
     };
 
     recognition.current = rec;
     return () => {
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
       try { rec.stop(); } catch {}
     };
   }, []);

@@ -22,13 +22,13 @@ export const canvasAppRoutes = [
 export const canvasPublicRoutes = [{ path: "/canvas/s/:shareId", element: <SharedCanvasPage /> }];
 
 /** Same shape as the entries in LIFE's side-nav sections. */
-export const canvasNavItem = { id: "canvas", label: "Canvas", icon: PenTool, path: "/canvas", count: null };
+export const canvasNavItem = { id: "canvas", label: "LIFEDraw", icon: PenTool, path: "/canvas", count: null };
 
 /** Same shape as the entries in LIFE's voice-command navigation list. */
 export const canvasVoiceCommand = {
-  keywords: ["canvas", "whiteboard", "drawing", "draw", "sketch", "diagram", "excalidraw"],
+  keywords: ["lifedraw", "canvas", "whiteboard", "drawing", "draw", "sketch", "diagram"],
   path: "/canvas",
-  label: "Canvas",
+  label: "LIFEDraw",
 };
 
 export { configureCanvas, canvasConfig, type CanvasConfig, type CanvasSession } from "./config";

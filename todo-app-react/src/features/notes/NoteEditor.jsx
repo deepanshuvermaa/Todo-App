@@ -1126,18 +1126,18 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center z-50 p-0 sm:p-4"
       onClick={onClose}
     >
       <motion.div
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.96, opacity: 0 }}
-        className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-white/[0.1] rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden"
+        className="bg-white dark:bg-[#121215] border-0 sm:border sm:border-gray-200 dark:border-white/[0.1] rounded-none sm:rounded-2xl shadow-2xl max-w-4xl w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-200/80 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-5 py-3 sm:py-4 border-b border-gray-200/80 dark:border-white/[0.08] shrink-0">
           <input
             type="text"
             value={noteData.title}
@@ -1210,10 +1210,10 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
           </div>
         </div>
 
-        {/* Unified Rich Formatting + Media Toolbar */}
-        <div className="px-5 py-2.5 border-b border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#0B0B0D] space-y-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <div className="flex flex-wrap items-center gap-0.5 pr-2 border-r border-gray-200 dark:border-white/[0.08]">
+        {/* Unified Rich Formatting + Media Toolbar (horizontally scrollable on mobile) */}
+        <div className="px-3.5 sm:px-5 py-2 border-b border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#0B0B0D] space-y-2 shrink-0">
+          <div className="flex items-center flex-nowrap gap-1 overflow-x-auto scrollbar-hide touch-pan-x pb-0.5">
+            <div className="flex items-center flex-nowrap gap-0.5 pr-2 border-r border-gray-200 dark:border-white/[0.08] shrink-0">
               {formatButtons.map((btn) => {
                 const IconComp = btn.icon;
                 return (
@@ -1224,7 +1224,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
                     aria-pressed={btn.active}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => applyRichFormatting(btn.id)}
-                    className={`p-2 rounded-lg transition ${
+                    className={`p-2 rounded-lg transition shrink-0 ${
                       btn.active
                         ? 'bg-[#225BFF]/15 text-[#225BFF] dark:bg-blue-500/20 dark:text-blue-400 ring-1 ring-[#225BFF]/25'
                         : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-white/[0.08]'
@@ -1237,13 +1237,13 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
               })}
             </div>
 
-            <div className="flex items-center gap-1 pr-2 border-r border-gray-200 dark:border-white/[0.08]">
+            <div className="flex items-center flex-nowrap gap-1 px-1.5 border-r border-gray-200 dark:border-white/[0.08] shrink-0">
               <button
                 type="button"
                 aria-label="Upload Image"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => imageInputRef.current?.click()}
-                className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:text-[#225BFF] dark:hover:text-blue-400 hover:bg-gray-200/70 dark:hover:bg-white/[0.08]"
+                className="p-2 rounded-lg shrink-0 text-gray-600 dark:text-gray-300 hover:text-[#225BFF] dark:hover:text-blue-400 hover:bg-gray-200/70 dark:hover:bg-white/[0.08]"
                 title="Upload Image (or paste / drag & drop)"
               >
                 <ImagePlus size={16} />
@@ -1253,7 +1253,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
                 aria-label="Insert Image from URL"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setShowImageUrlBar((v) => !v)}
-                className={`p-2 rounded-lg transition ${
+                className={`p-2 rounded-lg shrink-0 transition ${
                   showImageUrlBar
                     ? 'bg-[#225BFF]/15 text-[#225BFF] dark:text-blue-400'
                     : 'text-gray-600 dark:text-gray-300 hover:text-[#225BFF] dark:hover:text-blue-400 hover:bg-gray-200/70 dark:hover:bg-white/[0.08]'
@@ -1296,51 +1296,53 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
               <LinkEmbed onLinkEmbed={handleLinkEmbed} />
             </div>
 
-            <OCRCapture compact onTextExtracted={handleOCRResult} />
+            <div className="shrink-0">
+              <OCRCapture compact onTextExtracted={handleOCRResult} />
+            </div>
+          </div>
 
-            <div className="ml-auto flex items-center gap-2">
-              <select
-                value={noteData.folder}
-                onChange={(e) => setNoteData((prev) => ({ ...prev, folder: e.target.value }))}
-                className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.1] text-gray-800 dark:text-gray-200"
+          <div className="flex items-center justify-between gap-2 overflow-x-auto scrollbar-hide">
+            <select
+              value={noteData.folder}
+              onChange={(e) => setNoteData((prev) => ({ ...prev, folder: e.target.value }))}
+              className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.1] text-gray-800 dark:text-gray-200 shrink-0"
+            >
+              {folders.map((f) => (
+                <option key={f} value={f}>{f}</option>
+              ))}
+            </select>
+
+            <div className="inline-flex bg-gray-200/80 dark:bg-[#1A1A1D] rounded-lg p-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => switchMode('rich')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                  mode === 'rich' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
+                }`}
               >
-                {folders.map((f) => (
-                  <option key={f} value={f}>{f}</option>
-                ))}
-              </select>
-
-              <div className="inline-flex bg-gray-200/80 dark:bg-[#1A1A1D] rounded-lg p-0.5">
-                <button
-                  type="button"
-                  onClick={() => switchMode('rich')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                    mode === 'rich' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
-                  }`}
-                >
-                  <Edit3 size={12} />
-                  <span>Rich</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode('markdown')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                    mode === 'markdown' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
-                  }`}
-                >
-                  <FileText size={12} />
-                  <span>Markdown</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode('preview')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                    mode === 'preview' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
-                  }`}
-                >
-                  <Eye size={12} />
-                  <span>Preview</span>
-                </button>
-              </div>
+                <Edit3 size={12} />
+                <span>Rich</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode('markdown')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                  mode === 'markdown' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
+                }`}
+              >
+                <FileText size={12} />
+                <span>Markdown</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode('preview')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                  mode === 'preview' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
+                }`}
+              >
+                <Eye size={12} />
+                <span>Preview</span>
+              </button>
             </div>
           </div>
 
@@ -1377,7 +1379,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
 
         {/* Main Body */}
         <div
-          className={`flex-1 overflow-y-auto p-5 space-y-4 transition ${
+          className={`flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 space-y-4 transition ${
             isDragging ? 'bg-blue-50/50 dark:bg-blue-500/10 ring-2 ring-inset ring-[#225BFF]/40' : ''
           }`}
           onDragOver={(e) => {

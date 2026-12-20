@@ -8,6 +8,7 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import useAppStore from '@/store/useAppStore';
 import { executeVoiceCommand } from '@/utils/voiceCommandRouter';
+import { collectSpeechTranscript } from '@/utils/speechCapture';
 import { Mic, Square, Send, Trash2, Volume2, VolumeX } from 'lucide-react';
 
 const VoiceCommands = () => {
@@ -70,34 +71,26 @@ const VoiceCommands = () => {
     rec.lang = 'en-US';
     rec.maxAlternatives = 1;
 
+    const latestRef = { current: '' };
+
     rec.onstart = () => {
       setIsListening(true);
       handledRef.current = false;
+      latestRef.current = '';
     };
 
     rec.onresult = (event) => {
-      let full = '';
-      let isFinal = false;
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        full += event.results[i][0].transcript;
-        if (event.results[i].isFinal) isFinal = true;
-      }
-      const cleaned = full.trim();
-      if (!cleaned) return;
-      setTranscript(cleaned);
+      const { transcript, allFinal } = collectSpeechTranscript(event.results);
+      if (!transcript) return;
+      latestRef.current = transcript;
+      setTranscript(transcript);
 
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
-      if (isFinal) {
-        if (!handledRef.current) runCommandRef.current(cleaned);
-      } else {
-        commitTimerRef.current = setTimeout(() => {
-          if (!handledRef.current) runCommandRef.current(cleaned);
-        }, 600);
+      if (allFinal && !handledRef.current) {
+        runCommandRef.current(transcript);
       }
     };
 
     rec.onerror = (event) => {
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
       setIsListening(false);
       if (event.error !== 'no-speech' && event.error !== 'aborted') {
         setResult(`Speech error: ${event.error}`);
@@ -105,13 +98,14 @@ const VoiceCommands = () => {
     };
 
     rec.onend = () => {
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
       setIsListening(false);
+      if (latestRef.current && !handledRef.current) {
+        runCommandRef.current(latestRef.current);
+      }
     };
 
     recognition.current = rec;
     return () => {
-      if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
       try { rec.stop(); } catch {}
     };
   }, []);

@@ -23,8 +23,7 @@ const ROUTE_RULES = [
   { keywords: ['text extract', 'ocr'], path: '/ocr', label: 'Text Extract' },
   { keywords: ['voice commands'], path: '/voice', label: 'Voice Commands' },
   { keywords: ['history'], path: '/history', label: 'History' },
-  { keywords: ['settings', 'preferences'], path: '/settings', label: 'Settings' },
-  { keywords: ['admin panel', 'admin'], path: '/admin', label: 'Admin Panel' }
+  { keywords: ['settings', 'preferences'], path: '/settings', label: 'Settings' }
 ];
 
 export async function executeVoiceCommand(rawText, { navigate, store }) {

@@ -444,7 +444,7 @@ export function CanvasBoard({ source, name, menuItems, topRight, overlay, welcom
             <WelcomeScreen.Hints.HelpHint />
             <WelcomeScreen.Center>
               <WelcomeScreen.Center.Logo>
-                <span className="lc-welcome-logo">LIFE Canvas</span>
+                <span className="lc-welcome-logo">LIFEDraw</span>
               </WelcomeScreen.Center.Logo>
               <WelcomeScreen.Center.Heading>{welcomeHeading ?? "Draw anything. It saves as you go."}</WelcomeScreen.Center.Heading>
               <WelcomeScreen.Center.Menu>

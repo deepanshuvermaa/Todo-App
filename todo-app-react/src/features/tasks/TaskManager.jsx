@@ -187,17 +187,19 @@ const TaskManager = () => {
 
           {/* Filter & Search Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <SegmentedControl
-              label="Priority filter"
-              value={priorityFilter}
-              size="sm"
-              onChange={(val) => setPriorityFilter(val)}
-            >
-              <SegmentedControlItem value="all" label="All" />
-              <SegmentedControlItem value="high" label="High" />
-              <SegmentedControlItem value="medium" label="Medium" />
-              <SegmentedControlItem value="low" label="Low" />
-            </SegmentedControl>
+            <div className="overflow-x-auto max-w-full">
+              <SegmentedControl
+                label="Priority filter"
+                value={priorityFilter}
+                size="sm"
+                onChange={(val) => setPriorityFilter(val)}
+              >
+                <SegmentedControlItem value="all" label="All" />
+                <SegmentedControlItem value="high" label="High" />
+                <SegmentedControlItem value="medium" label="Medium" />
+                <SegmentedControlItem value="low" label="Low" />
+              </SegmentedControl>
+            </div>
 
             <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
               <div className="w-full sm:w-52">

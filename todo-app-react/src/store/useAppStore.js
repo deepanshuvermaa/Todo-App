@@ -88,6 +88,7 @@ const useAppStore = create(
           isGuest: false,
           userEmail: null,
           userId: null,
+          userRole: null,
           syncStatus: 'idle', // idle, syncing, success, failed, offline
           lastSyncTime: null,
           // Race guard: prevents concurrent syncs
@@ -194,7 +195,8 @@ const useAppStore = create(
                   isAuthenticated: true,
                   isGuest: guestFlag,
                   userEmail: user.email,
-                  userId: user.id
+                  userId: user.id,
+                  userRole: guestFlag ? 'guest' : (user.role || 'member')
                 });
 
                 if (guestFlag) {
@@ -1686,6 +1688,7 @@ const useAppStore = create(
                 isGuest: false,
                 userEmail: user.email,
                 userId: user.id,
+                userRole: user.role || 'member',
                 syncStatus: 'idle'
               });
 
@@ -1822,6 +1825,7 @@ const useAppStore = create(
               isGuest: true,
               userEmail: user.email,
               userId: user.id,
+              userRole: 'guest',
               syncStatus: 'idle'
             });
             await storage.set('userEmail', user.email);
@@ -1843,6 +1847,7 @@ const useAppStore = create(
                 isGuest: false,
                 userEmail: null,
                 userId: null,
+                userRole: null,
                 syncStatus: 'idle',
                 _realtimeSubscribed: false,
                 tasks: [],

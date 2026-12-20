@@ -24,7 +24,7 @@ import { pushLiveNotification } from './services/notificationService';
 import AuthModal from '@/features/auth/AuthModal';
 import LandingPage from '@/pages/LandingPage';
 import useKeyboardShortcuts from '@/hooks/useKeyboardShortcuts';
-import { Search, Plus, Compass } from 'lucide-react';
+import { Search, Plus, Compass, Menu } from 'lucide-react';
 import { canvasAppRoutes, canvasPublicRoutes, configureCanvas } from '@/features/canvas';
 import './index.css';
 
@@ -51,7 +51,7 @@ const ROUTE_TITLES = {
   '/tasks': 'Tasks & Focus',
   '/expenses': 'Expenses & Budget',
   '/notes': 'Notes Vault',
-  '/canvas': 'Canvas',
+  '/canvas': 'LIFEDraw',
   '/habits': 'Habits & Streaks',
   '/meals': 'Nutrition & Meals',
   '/alarms': 'Focus Timer & Alarms',
@@ -75,15 +75,55 @@ function AppContent() {
     enterGuestMode,
     isLoading,
     darkMode,
-    isAuthenticated
+    isAuthenticated,
+    isGuest,
+    userRole
   } = useAppStore();
+  const isAdmin = !isGuest && userRole === 'super_admin';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('life_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [searchOpen, setSearchOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  const handleSetSidebarCollapsed = (next) => {
+    setSidebarCollapsed(next);
+    try {
+      localStorage.setItem('life_sidebar_collapsed', String(next));
+    } catch {}
+  };
+
+  const handleToggleSidebarMenu = () => {
+    if (window.innerWidth < 768) {
+      setMobileMenuOpen((prev) => !prev);
+      return;
+    }
+    handleSetSidebarCollapsed(!sidebarCollapsed);
+  };
 
   useEffect(() => {
     const openTour = () => setShowOnboarding(true);
@@ -219,7 +259,12 @@ function AppContent() {
     );
   }
 
-  const pageTitle = ROUTE_TITLES[location.pathname] || 'LIFE Workspace';
+  const pageTitle =
+    location.pathname === '/admin' && !isAdmin
+      ? 'Daily Overview'
+      : location.pathname.startsWith('/canvas/')
+      ? 'LIFEDraw'
+      : ROUTE_TITLES[location.pathname] || 'LIFE Workspace';
   const todayLabel = new Date().toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
@@ -255,19 +300,29 @@ function AppContent() {
           />
 
           <AppShell
-            height="fill"
+            height={isMobileViewport ? 'auto' : 'fill'}
             variant="wash"
-            contentPadding={6}
+            contentPadding={0}
             topNav={
               <TopNav
                 label="LIFE Workspace"
                 heading={
-                  <TopNavHeading
-                    heading={pageTitle}
-                    subheading={todayLabel}
-                    logo={<BrandMark size={24} />}
-                    onClick={() => navigate('/')}
-                  />
+                  <div className="flex items-center gap-2 min-w-0">
+                    <IconButton
+                      label="Toggle navigation menu"
+                      icon={<Menu size={18} />}
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleToggleSidebarMenu}
+                      aria-expanded={!sidebarCollapsed}
+                    />
+                    <TopNavHeading
+                      heading={pageTitle}
+                      subheading={todayLabel}
+                      logo={<BrandMark size={24} />}
+                      onClick={() => navigate('/')}
+                    />
+                  </div>
                 }
                 endContent={
                   <div className="flex items-center gap-2">
@@ -315,13 +370,23 @@ function AppContent() {
                 }
               />
             }
-            sideNav={<Sidebar onClose={() => setMobileMenuOpen(false)} />}
+            sideNav={
+              <Sidebar
+                onClose={() => setMobileMenuOpen(false)}
+                collapsible={{
+                  isCollapsed: sidebarCollapsed,
+                  onCollapsedChange: handleSetSidebarCollapsed,
+                  hasButton: false
+                }}
+              />
+            }
             mobileNav={{
+              hasToggle: false,
               isOpen: mobileMenuOpen,
               onOpenChange: setMobileMenuOpen
             }}
           >
-            <div className="w-full max-w-[1440px] mx-auto pb-24 md:pb-6">
+            <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 pt-3 sm:pt-5 pb-24 md:pb-8">
               <Suspense
                 fallback={
                   <div className="py-20 text-center">
@@ -349,7 +414,7 @@ function AppContent() {
                   <Route path="/links" element={<LinkManager />} />
                   <Route path="/history" element={<History />} />
                   <Route path="/sunday-ritual" element={<SundayRitual />} />
-                  <Route path="/admin" element={<AdminPanel />} />
+                  <Route path="/admin" element={isAdmin ? <AdminPanel /> : <Dashboard />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="*" element={<Dashboard />} />

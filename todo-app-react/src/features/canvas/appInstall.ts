@@ -1,17 +1,10 @@
 /**
- * "LIFE Canvas" as its own installable app (Dock / Start menu / desktop icon).
+ * App installation helpers for LIFE.
  *
- * It is a second PWA on the same origin, scoped to /canvas, with its own
- * manifest (public/canvas.webmanifest). Same origin means same login and the
- * same Cloudflare sync: nothing else to deploy.
- *
- * While a canvas page is open, it points <link rel="manifest"> at the canvas
- * manifest, so the browser offers "Install LIFE Canvas" instead of the main
- * LIFE app. The original link is restored when the page closes.
+ * Keeps the main LIFE web app manifest active on all routes (including Canvas / LIFEDraw)
+ * so installing from any browser tab always installs "LIFE" rather than a separate Canvas name.
  */
 import { useEffect, useState, useSyncExternalStore } from "react";
-
-export const CANVAS_MANIFEST_URL = "/canvas.webmanifest";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -34,33 +27,17 @@ if (typeof window !== "undefined") {
   });
 }
 
-let manifestUsers = 0;
-let originalHref: string | null = null;
-
-/** Use on every canvas page (list, editor, quick sketch). */
+/** Ensures the document uses LIFE's root PWA manifest rather than overriding it. */
 export function useCanvasAppManifest(): void {
   useEffect(() => {
-    let link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "manifest";
-      document.head.appendChild(link);
+    const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (link && link.getAttribute("href") === "/canvas.webmanifest") {
+      link.setAttribute("href", "/manifest.webmanifest");
     }
-    manifestUsers++;
-    if (manifestUsers === 1) {
-      originalHref = link.getAttribute("href");
-      link.setAttribute("href", CANVAS_MANIFEST_URL);
-    }
-    return () => {
-      manifestUsers--;
-      if (manifestUsers === 0 && originalHref !== null) {
-        document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.setAttribute("href", originalHref);
-      }
-    };
   }, []);
 }
 
-/** True when running as the installed Canvas app (no browser chrome). */
+/** True when running as an installed standalone app (no browser chrome). */
 export function isStandaloneApp(): boolean {
   return (
     window.matchMedia("(display-mode: standalone)").matches ||
@@ -96,12 +73,10 @@ function describe(): InstallMethod {
   if (isIOS) return { kind: "instructions", text: "Tap Share, then “Add to Home Screen”." };
   if (isSafari) return { kind: "instructions", text: "In Safari, choose File → Add to Dock." };
   if (/firefox/i.test(ua)) return { kind: "unsupported" };
-  // Chromium that has not fired the prompt yet (or already installed in another profile).
-  return { kind: "instructions", text: "Use the install icon in the address bar, or the browser menu → “Install LIFE Canvas”." };
+  return { kind: "instructions", text: "Use the install icon in the address bar, or the browser menu → “Install LIFE”." };
 }
 
 export function useInstallMethod(): InstallMethod {
-  // Re-render when the prompt becomes available or is used.
   useSyncExternalStore(
     (cb) => {
       listeners.add(cb);

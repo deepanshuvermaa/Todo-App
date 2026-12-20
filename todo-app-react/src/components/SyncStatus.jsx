@@ -70,7 +70,7 @@ const SyncStatus = () => {
               label="Sync Now"
               variant="primary"
               size="sm"
-              width="full"
+              width="100%"
               onClick={() => {
                 syncToCloud();
                 setShowMenu(false);

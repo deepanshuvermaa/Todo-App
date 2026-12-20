@@ -176,17 +176,17 @@ const ExpenseManager = () => {
       </div>
 
       {/* Bespoke Split Financial Atelier */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7">
-          <Card elevation="low" padding={5} height="100%">
-            <div className="flex flex-col justify-between gap-6 h-full">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+        <div className="lg:col-span-7 min-w-0">
+          <Card elevation="low" padding={4} height="100%">
+            <div className="flex flex-col justify-between gap-5 h-full">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
+                <div className="min-w-0">
                   <Text type="supporting" color="secondary" weight="semibold">
                     Spend for {periodLabel}
                   </Text>
-                  <div className="mt-1 flex items-baseline gap-3 flex-wrap">
-                    <span className="text-4xl sm:text-5xl font-semibold font-mono tracking-tight">
+                  <div className="mt-1 flex items-baseline gap-2.5 flex-wrap">
+                    <span className="text-3xl sm:text-5xl font-semibold font-mono tracking-tight">
                       ₹{stats.total.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                     </span>
                     <span className="font-editorial italic text-xl opacity-70">
@@ -261,7 +261,7 @@ const ExpenseManager = () => {
                     className="px-2.5 py-1.5 text-xs rounded-xl border border-black/10 dark:border-white/[0.12] bg-transparent"
                   />
                 ) : (
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center flex-wrap gap-1.5 max-w-full">
                     <input
                       type="date"
                       value={dateFrom}
@@ -278,7 +278,7 @@ const ExpenseManager = () => {
                   </div>
                 )}
 
-                <div className="flex-1 min-w-[170px]">
+                <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[170px]">
                   <TextInput
                     label="Search merchant"
                     isLabelHidden
@@ -296,8 +296,8 @@ const ExpenseManager = () => {
         </div>
 
         {/* Right: Category Breakdown */}
-        <div className="lg:col-span-5">
-          <Card elevation="low" padding={5} height="100%">
+        <div className="lg:col-span-5 min-w-0">
+          <Card elevation="low" padding={4} height="100%">
             <div className="flex flex-col justify-between gap-4 h-full">
               <div className="flex items-center justify-between">
                 <Heading level={5} color="secondary">Category Breakdown</Heading>

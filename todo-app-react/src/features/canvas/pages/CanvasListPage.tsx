@@ -61,7 +61,7 @@ export default function CanvasListPage() {
       const { loadFromBlob } = await import("@excalidraw/excalidraw");
       const scene = await loadFromBlob(file, null, null);
       const id = await createDrawing({
-        title: file.name.replace(/\.(excalidraw|json|png|svg)$/i, "") || "Imported canvas",
+        title: file.name.replace(/\.(lifedraw|excalidraw|json|png|svg)$/i, "") || "Imported canvas",
         elements: scene.elements as unknown as Parameters<typeof createDrawing>[0] extends infer P
           ? P extends { elements?: infer E }
             ? E
@@ -72,7 +72,7 @@ export default function CanvasListPage() {
       });
       navigate(canvasConfig.routes.editor(id));
     } catch {
-      setNotice("That file isn't an Excalidraw drawing (.excalidraw, .json, or a PNG/SVG exported with the scene).");
+      setNotice("That file isn't a LIFEDraw drawing (.lifedraw, .json, or a PNG/SVG exported with the scene).");
     }
   };
 
@@ -90,7 +90,7 @@ export default function CanvasListPage() {
     const url = URL.createObjectURL(new Blob([json], { type: "application/vnd.excalidraw+json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${drawing.title.replace(/[\\/:*?"<>|]+/g, "-")}.excalidraw`;
+    a.download = `${drawing.title.replace(/[\\/:*?"<>|]+/g, "-")}.lifedraw`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -99,11 +99,11 @@ export default function CanvasListPage() {
     <div className="lc-page">
       <header className="lc-page-header">
         <div>
-          <h1 className="lc-page-title">Canvas</h1>
+          <h1 className="lc-page-title">LIFEDraw</h1>
           <p className="lc-muted">
             {drawings.length - trashCount === 0
-              ? "Sketch, diagram and think on an infinite whiteboard."
-              : `${drawings.length - trashCount} canvas${drawings.length - trashCount === 1 ? "" : "es"}`}
+              ? "Sketch, diagram and think on an infinite LIFEDraw whiteboard."
+              : `${drawings.length - trashCount} board${drawings.length - trashCount === 1 ? "" : "s"}`}
           </p>
         </div>
         <div className="lc-page-actions">
@@ -119,7 +119,7 @@ export default function CanvasListPage() {
             ref={fileInput}
             type="file"
             hidden
-            accept=".excalidraw,.json,.png,.svg,application/json,image/png,image/svg+xml"
+            accept=".lifedraw,.excalidraw,.json,.png,.svg,application/json,image/png,image/svg+xml"
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
@@ -307,7 +307,7 @@ function DrawingCard({ drawing, onOpen, onRename, onDuplicate, onExport, onTrash
                 <>
                   {item("Rename", <Pencil size={16} />, onRename)}
                   {item("Duplicate", <Copy size={16} />, onDuplicate)}
-                  {item("Export .excalidraw", <Download size={16} />, onExport)}
+                  {item("Export .lifedraw", <Download size={16} />, onExport)}
                   {item("Move to trash", <Trash2 size={16} />, onTrash, true)}
                 </>
               )}

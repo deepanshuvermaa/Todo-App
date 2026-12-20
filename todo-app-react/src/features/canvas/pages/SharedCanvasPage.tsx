@@ -42,7 +42,7 @@ export default function SharedCanvasPage() {
   }, [shareId]);
 
   useEffect(() => {
-    if (state.status === "ready") document.title = `${state.shared.drawing.title} · LIFE Canvas`;
+    if (state.status === "ready") document.title = `${state.shared.drawing.title} · LIFEDraw`;
   }, [state]);
 
   if (state.status === "loading") {
