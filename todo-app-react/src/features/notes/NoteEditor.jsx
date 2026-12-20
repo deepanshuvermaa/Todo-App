@@ -1212,7 +1212,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
 
         {/* Unified Rich Formatting + Media Toolbar (horizontally scrollable on mobile) */}
         <div className="px-3.5 sm:px-5 py-2 border-b border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#0B0B0D] space-y-2 shrink-0">
-          <div className="flex items-center flex-nowrap gap-1 overflow-x-auto scrollbar-hide touch-pan-x pb-0.5">
+          <div className="flex items-center flex-nowrap gap-1 overflow-x-auto touch-pan-x pb-1.5">
             <div className="flex items-center flex-nowrap gap-0.5 pr-2 border-r border-gray-200 dark:border-white/[0.08] shrink-0">
               {formatButtons.map((btn) => {
                 const IconComp = btn.icon;

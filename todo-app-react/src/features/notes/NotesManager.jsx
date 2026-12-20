@@ -206,7 +206,7 @@ const NotesManager = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 md:min-h-0">
         <div
           className="border-b border-black/[0.08] dark:border-white/[0.08] p-3 sm:p-4 space-y-2.5 sm:space-y-3"
           style={{ backgroundColor: 'var(--color-background-surface)' }}
