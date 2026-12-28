@@ -221,11 +221,12 @@ export class NaturalLanguageParser {
       case 'next week':
         date.setDate(today.getDate() + 7);
         break;
-      case 'this week':
+      case 'this week': {
         // Find next Monday
         const daysToMonday = (1 - today.getDay() + 7) % 7 || 7;
         date.setDate(today.getDate() + daysToMonday);
         break;
+      }
       case 'next month':
         date.setMonth(today.getMonth() + 1, 1);
         break;

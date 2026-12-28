@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Mic, Square } from 'lucide-react';
 import { collectSpeechTranscript } from '@/utils/speechCapture';
 
-const VoiceButton = ({ onResult, onVoiceResult, className = '', title }) => {
+const VoiceButton = ({ onResult, onVoiceResult, className = '', title, label }) => {
   const [isListening, setIsListening] = useState(false);
   const [isSupported, setIsSupported] = useState(false);
   const recognition = useRef(null);
@@ -38,7 +38,7 @@ const VoiceButton = ({ onResult, onVoiceResult, className = '', title }) => {
         handledRef.current = true;
         callbackRef.current?.(transcript);
         lastTranscriptRef.current = '';
-        try { rec.stop(); } catch {}
+        try { rec.stop(); } catch { /* ignore */ }
       }
     };
 
@@ -57,7 +57,7 @@ const VoiceButton = ({ onResult, onVoiceResult, className = '', title }) => {
 
     recognition.current = rec;
     return () => {
-      try { rec.stop(); } catch {}
+      try { rec.stop(); } catch { /* ignore */ }
     };
   }, []);
 
@@ -68,9 +68,9 @@ const VoiceButton = ({ onResult, onVoiceResult, className = '', title }) => {
         callbackRef.current?.(lastTranscriptRef.current);
         lastTranscriptRef.current = '';
       }
-      try { recognition.current.stop(); } catch {}
+      try { recognition.current.stop(); } catch { /* ignore */ }
     } else {
-      try { recognition.current.start(); } catch {}
+      try { recognition.current.start(); } catch { /* ignore */ }
     }
   };
 
@@ -84,6 +84,7 @@ const VoiceButton = ({ onResult, onVoiceResult, className = '', title }) => {
       title={title || (isListening ? 'Listening... click to finish' : 'Voice dictation')}
     >
       {isListening ? <Square size={15} className="fill-rose-500 text-rose-500" /> : <Mic size={16} />}
+      {label ? <span>{isListening ? 'Stop' : label}</span> : null}
     </button>
   );
 };

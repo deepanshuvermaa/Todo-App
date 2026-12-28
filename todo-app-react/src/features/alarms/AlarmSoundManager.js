@@ -98,12 +98,12 @@ export class AlarmSoundManager {
           this.wakeLock = null;
         });
       }
-    } catch {}
+    } catch { /* ignore */ }
   }
 
   releaseWakeLock() {
     if (this.wakeLock) {
-      try { this.wakeLock.release(); } catch {}
+      try { this.wakeLock.release(); } catch { /* ignore */ }
       this.wakeLock = null;
     }
   }
@@ -195,7 +195,7 @@ export class AlarmSoundManager {
       gain.gain.linearRampToValueAtTime(0, now + duration / 1000);
       osc.start(now);
       osc.stop(now + duration / 1000);
-    } catch {}
+    } catch { /* ignore */ }
   }
 
   testSound(soundType = 'classic', volume = 0.85) {
@@ -214,7 +214,7 @@ export class AlarmSoundManager {
       try {
         this.audioEl.pause();
         this.audioEl.currentTime = 0;
-      } catch {}
+      } catch { /* ignore */ }
     }
 
     if (this.beepInterval) {
@@ -247,9 +247,9 @@ export class AlarmSoundManager {
       testAudio.volume = this.volume;
       testAudio.play().catch(() => {});
       setTimeout(() => {
-        try { testAudio.pause(); } catch {}
+        try { testAudio.pause(); } catch { /* ignore */ }
       }, durationMs);
-    } catch {}
+    } catch { /* ignore */ }
     this.playTone(pat.freq1, 300);
     setTimeout(() => this.playTone(pat.freq2, 300), 220);
   }

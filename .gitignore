@@ -19,5 +19,10 @@ Thumbs.db
 *.log
 npm-debug.log*
 
+# Design references and leftover archives
+design-reference/
+*.zip
+nul
+
 # Optional - uncomment if you want to keep your API keys private
 # config.js

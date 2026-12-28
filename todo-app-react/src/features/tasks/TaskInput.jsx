@@ -1,13 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Card } from '@astryxdesign/core/Card';
-import { Button } from '@astryxdesign/core/Button';
 import { motion, AnimatePresence } from 'framer-motion';
 import VoiceButton from '@/shared/components/VoiceButton';
 import NaturalLanguageParser from './NaturalLanguageParser';
 import { getLocalDateStr } from '@/utils/dateUtils';
-import { Plus, CornerDownLeft, Clock, MapPin, Tag, Calendar, AlertCircle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
-const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tomorrow at 3pm !high #work'", compact = false }) => {
+const TaskInput = ({ onAddTask, placeholder = 'Add a task' }) => {
   const [taskText, setTaskText] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [parsedTask, setParsedTask] = useState(null);
@@ -62,11 +60,8 @@ const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tom
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit} className="relative">
-        <Card elevation="low" padding={compact ? 2 : 3}>
-          <div className="flex items-center gap-2.5">
-            <div className="opacity-50 shrink-0 pl-1">
-              <Plus size={18} strokeWidth={2.2} />
-            </div>
+        <div className="life-add">
+            <Plus size={16} className="opacity-50 shrink-0" />
 
             <input
               ref={inputRef}
@@ -74,30 +69,25 @@ const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tom
               value={taskText}
               onChange={(e) => setTaskText(e.target.value)}
               placeholder={placeholder}
-              className="flex-1 min-w-0 bg-transparent py-1.5 text-[14.5px] placeholder-zinc-400 focus:outline-none"
               disabled={isAdding}
             />
 
             <div className="flex items-center gap-1.5 shrink-0">
               <VoiceButton
                 onResult={handleVoiceResult}
-                className="p-2 text-zinc-400 hover:text-[#225BFF] rounded-xl transition"
+                className="p-2 text-zinc-400 hover:text-current rounded-xl transition"
                 title="Voice Input"
               />
 
-              <Button
+              <button
                 type="submit"
-                label={isAdding ? 'Adding...' : 'Add'}
-                icon={<CornerDownLeft size={16} />}
-                variant="primary"
-                size="sm"
-                isDisabled={!taskText.trim() || isAdding}
-                isLoading={isAdding}
-                onClick={handleSubmit}
-              />
+                className="lw-btn lw-btn-primary lw-btn-small"
+                disabled={!taskText.trim() || isAdding}
+              >
+                {isAdding ? 'Adding…' : 'Add'}
+              </button>
             </div>
-          </div>
-        </Card>
+        </div>
 
         {/* Live NLP Token Feedback */}
         <AnimatePresence>
@@ -107,49 +97,26 @@ const TaskInput = ({ onAddTask, placeholder = "Add task... try 'Prepare deck tom
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.14 }}
-              className="flex flex-wrap items-center gap-2 mt-2 px-2 text-xs text-gray-500 dark:text-gray-400"
+              className="life-chips"
             >
-              <span className="font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider text-[11px]">
-                Parsed:
-              </span>
-
               {parsedTask.date && parsedTask.date !== todayStr && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-medium">
-                  <Calendar size={12} />
-                  <span>{parsedTask.date}</span>
-                </span>
+                <span className="life-chip">{parsedTask.date}</span>
               )}
 
               {parsedTask.time && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-medium">
-                  <Clock size={12} />
-                  <span>{parsedTask.time}</span>
-                </span>
+                <span className="life-chip">{parsedTask.time}</span>
               )}
 
               {parsedTask.priority !== 'medium' && (
-                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md font-semibold capitalize ${
-                  parsedTask.priority === 'high'
-                    ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                    : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                }`}>
-                  <AlertCircle size={12} />
-                  <span>{parsedTask.priority} priority</span>
-                </span>
+                <span className="life-chip">{parsedTask.priority}</span>
               )}
 
               {parsedTask.location && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-gray-100 dark:bg-white/[0.08] text-gray-700 dark:text-gray-300 font-medium">
-                  <MapPin size={12} />
-                  <span>{parsedTask.location}</span>
-                </span>
+                <span className="life-chip">{parsedTask.location}</span>
               )}
 
               {parsedTask.tags.map((tag) => (
-                <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-white/[0.08] text-gray-700 dark:text-gray-300 font-medium">
-                  <Tag size={11} />
-                  <span>#{tag}</span>
-                </span>
+                <span key={tag} className="life-chip">#{tag}</span>
               ))}
             </motion.div>
           )}

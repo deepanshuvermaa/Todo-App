@@ -11,7 +11,7 @@ export default class ErrorBoundary extends React.Component {
     };
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError() {
     return { hasError: true };
   }
 
@@ -41,7 +41,7 @@ export default class ErrorBoundary extends React.Component {
             >
               Reload App
             </button>
-            {process.env.NODE_ENV === 'development' && this.state.errorInfo && (
+            {import.meta.env.DEV && this.state.errorInfo && (
               <details className="mt-4 text-xs text-gray-500 dark:text-gray-400">
                 <summary className="cursor-pointer font-semibold">Dev Details</summary>
                 <pre className="mt-2 overflow-auto max-h-48 bg-gray-100 dark:bg-slate-700 p-2 rounded">

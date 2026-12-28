@@ -1,16 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Play,
-  Pause,
-  RotateCcw,
-  SkipForward,
-  Settings,
-  Timer,
-  Coffee,
-  Brain,
-  VolumeX
-} from 'lucide-react';
 import AlarmSoundManager from './AlarmSoundManager';
 
 const PomodoroTimer = () => {
@@ -141,25 +130,6 @@ const PomodoroTimer = () => {
     return ((totalTime - timeLeft) / totalTime) * 100;
   };
 
-  const getStatusColor = () => {
-    if (isBreak) {
-      return sessions % settings.sessionsUntilLongBreak === 0 && sessions > 0
-        ? '#6366f1' // Long break - indigo
-        : '#10b981'; // Short break - emerald
-    }
-    return '#87CEEB'; // Work session - sky blue (focus color)
-  };
-
-  const getStatusIcon = () => {
-    const cls = "w-7 h-7 mx-auto";
-    if (isBreak) {
-      return sessions % settings.sessionsUntilLongBreak === 0 && sessions > 0
-        ? <Brain className={cls} />
-        : <Coffee className={cls} />;
-    }
-    return <Timer className={cls} />;
-  };
-
   const getStatusText = () => {
     if (isBreak) {
       return sessions % settings.sessionsUntilLongBreak === 0 && sessions > 0 ? 'Long Break' : 'Short Break';
@@ -168,161 +138,35 @@ const PomodoroTimer = () => {
   };
 
   return (
-    <div className="pomodoro-timer max-w-md mx-auto">
-      <div className="relative overflow-hidden rounded-xl p-6 shadow-lg" style={{
-        backgroundColor: getStatusColor(),
-        color: isBreak ? '#ffffff' : '#1a202c'
-      }}>
-        {/* Background pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-          }} />
-        </div>
-
-        <div className="relative z-10 text-center">
-          {/* Status Header */}
-          <div className="mb-4">
-            <div className="text-2xl mb-1">{getStatusIcon()}</div>
-            <h2 className="text-xl font-bold">{getStatusText()}</h2>
-            <p className="text-sm opacity-90">Session {sessions + 1}</p>
+    <div className="pomodoro-timer">
+      <div>
+        <div className="text-center">
+          <p className="life-quiet">{getStatusText()} · Session {sessions + 1}</p>
+          <div className="text-5xl md:text-6xl font-mono font-semibold" style={{ margin: '12px 0 16px' }}>
+            {formatTime(timeLeft)}
           </div>
+          <p className="life-quiet">{Math.round(getProgress())}% · {sessions} done · {totalSessions} today</p>
+          {motivationalQuote ? <p className="life-quiet">{motivationalQuote}</p> : null}
 
-          {/* Timer Display */}
-          <motion.div
-            key={`${isBreak}-${sessions}`}
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="mb-6"
-          >
-            <div className="text-5xl md:text-6xl font-mono font-bold mb-3">
-              {formatTime(timeLeft)}
-            </div>
-
-            {/* Progress Ring */}
-            <div className="relative w-24 h-24 mx-auto mb-3">
-              <svg className="w-24 h-24 transform -rotate-90" viewBox="0 0 128 128">
-                <circle
-                  cx="64"
-                  cy="64"
-                  r="56"
-                  stroke="currentColor"
-                  strokeWidth="8"
-                  fill="none"
-                  opacity="0.2"
-                />
-                <motion.circle
-                  cx="64"
-                  cy="64"
-                  r="56"
-                  stroke="currentColor"
-                  strokeWidth="8"
-                  fill="none"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: getProgress() / 100 }}
-                  transition={{ duration: 0.5 }}
-                  style={{
-                    strokeDasharray: '351.86',
-                    strokeDashoffset: `${351.86 * (1 - getProgress() / 100)}`
-                  }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-lg font-semibold">{Math.round(getProgress())}%</span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Controls */}
-          <div className="flex flex-wrap justify-center items-center gap-3 mb-4">
+          <div className="life-toolbar" style={{ justifyContent: 'center', marginTop: 16 }}>
             {isRinging && (
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={stopRinging}
-                className="px-4 h-12 rounded-full bg-red-600 text-white hover:bg-red-700 font-semibold text-sm flex items-center gap-2 shadow-lg animate-pulse"
-              >
-                <VolumeX className="w-4 h-4" />
-                Stop Sound
-              </motion.button>
+              <button type="button" onClick={stopRinging} className="lw-btn lw-btn-secondary lw-btn-small">
+                Stop sound
+              </button>
             )}
-
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={toggleTimer}
-              title={isActive ? 'Pause' : 'Start'}
-              className="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold transition-colors bg-white text-gray-800 hover:bg-gray-100"
-            >
-              {isActive ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={resetTimer}
-              title="Reset"
-              className={`w-12 h-12 rounded-full flex items-center justify-center text-lg transition-colors ${
-                !isBreak
-                  ? 'bg-gray-800 text-white hover:bg-gray-700'
-                  : 'bg-white/20 hover:bg-white/30'
-              }`}
-            >
-              <RotateCcw className="w-5 h-5" />
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={skipSession}
-              title="Skip Session"
-              className={`w-12 h-12 rounded-full flex items-center justify-center text-lg transition-colors ${
-                !isBreak
-                  ? 'bg-gray-800 text-white hover:bg-gray-700'
-                  : 'bg-white/20 hover:bg-white/30'
-              }`}
-            >
-              <SkipForward className="w-5 h-5" />
-            </motion.button>
+            <button type="button" onClick={toggleTimer} className="lw-btn lw-btn-primary lw-btn-small">
+              {isActive ? 'Pause' : 'Start'}
+            </button>
+            <button type="button" onClick={resetTimer} className="lw-btn lw-btn-secondary lw-btn-small">
+              Reset
+            </button>
+            <button type="button" onClick={skipSession} className="lw-btn lw-btn-secondary lw-btn-small">
+              Skip
+            </button>
+            <button type="button" className="life-text-btn" onClick={() => setShowSettings(!showSettings)}>
+              Settings
+            </button>
           </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-4 mb-6 text-center">
-            <div>
-              <div className="text-2xl font-bold">{sessions}</div>
-              <div className="text-sm opacity-75">Completed</div>
-            </div>
-            <div>
-              <div className="text-2xl font-bold">{totalSessions}</div>
-              <div className="text-sm opacity-75">Total Today</div>
-            </div>
-            <div>
-              <div className="text-2xl font-bold">{Math.ceil(sessions / settings.sessionsUntilLongBreak)}</div>
-              <div className="text-sm opacity-75">Cycles</div>
-            </div>
-          </div>
-
-          {/* Motivational Quote */}
-          <motion.div
-            key={motivationalQuote}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-6"
-          >
-            <p className="text-lg italic opacity-90 max-w-md mx-auto">
-              "{motivationalQuote}"
-            </p>
-          </motion.div>
-
-          {/* Settings Toggle */}
-          <button
-            onClick={() => setShowSettings(!showSettings)}
-            className="inline-flex items-center gap-1.5 text-sm opacity-80 hover:opacity-100 transition-opacity"
-          >
-            <Settings className="w-4 h-4" />
-            <span>Settings</span>
-          </button>
         </div>
       </div>
 
@@ -333,13 +177,13 @@ const PomodoroTimer = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="mt-6 bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg"
+            className="life-form"
           >
-            <h3 className="text-xl font-bold mb-4">Pomodoro Settings</h3>
+            <h2>Focus settings</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="life-form-grid">
               <div>
-                <label className="block text-sm font-medium mb-2">Work Duration (minutes)</label>
+                <label>Work duration (minutes)</label>
                 <input
                   type="number"
                   min="1"
@@ -351,7 +195,7 @@ const PomodoroTimer = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">Short Break (minutes)</label>
+                <label>Short break (minutes)</label>
                 <input
                   type="number"
                   min="1"
@@ -363,7 +207,7 @@ const PomodoroTimer = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">Long Break (minutes)</label>
+                <label>Long break (minutes)</label>
                 <input
                   type="number"
                   min="1"
@@ -375,7 +219,7 @@ const PomodoroTimer = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">Sessions until Long Break</label>
+                <label>Sessions until long break</label>
                 <input
                   type="number"
                   min="2"
@@ -409,20 +253,22 @@ const PomodoroTimer = () => {
               </label>
             </div>
 
-            <div className="mt-6 flex gap-3">
+            <div className="life-form-actions">
               <button
+                type="button"
                 onClick={() => {
                   setTimeLeft(settings.workDuration * 60);
                   setIsBreak(false);
                   setShowSettings(false);
                 }}
-                className="btn-primary flex-1"
+                className="lw-btn lw-btn-primary lw-btn-small"
               >
-                Apply Settings
+                Apply
               </button>
               <button
+                type="button"
                 onClick={() => setShowSettings(false)}
-                className="btn-secondary"
+                className="lw-btn lw-btn-secondary lw-btn-small"
               >
                 Close
               </button>

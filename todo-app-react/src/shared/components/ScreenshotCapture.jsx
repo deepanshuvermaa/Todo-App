@@ -81,28 +81,10 @@ const ScreenshotCapture = ({ onCapture, className = "" }) => {
         whileTap={{ scale: 0.95 }}
         onClick={captureScreen}
         disabled={isCapturing}
-        className={`screenshot-button ${isCapturing ? 'capturing' : ''}`}
+        className={`life-text-btn screenshot-button ${isCapturing ? 'capturing' : ''}`}
         title="Capture screenshot"
       >
-        <motion.div
-          animate={isCapturing ? { rotate: 360 } : { rotate: 0 }}
-          transition={{ duration: 1, repeat: isCapturing ? Infinity : 0, ease: "linear" }}
-        >
-          {isCapturing ? (
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          ) : (
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          )}
-        </motion.div>
-
-        {isCapturing && (
-          <span className="ml-2 text-sm">Capturing...</span>
-        )}
+        {isCapturing ? 'Capturing…' : 'Shot'}
       </motion.button>
 
       {/* Hidden video and canvas elements for capture */}

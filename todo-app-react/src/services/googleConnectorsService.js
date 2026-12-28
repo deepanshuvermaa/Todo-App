@@ -64,7 +64,7 @@ export function loadConnectorState() {
 export function saveConnectorState(state) {
   try {
     localStorage.setItem(CONNECTORS_KEY, JSON.stringify(state));
-  } catch {}
+  } catch { /* ignore */ }
 }
 
 export function loadConnectorCache() {
@@ -81,7 +81,7 @@ function saveConnectorCache(patch) {
   const next = { ...prev, ...patch };
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(next));
-  } catch {}
+  } catch { /* ignore */ }
   return next;
 }
 
@@ -144,7 +144,7 @@ export async function authorizeGoogleScopes(clientId, scopes = []) {
         };
         try {
           sessionStorage.setItem(TOKEN_SESSION_KEY, JSON.stringify(record));
-        } catch {}
+        } catch { /* ignore */ }
         resolve(record);
       }
     });
@@ -319,7 +319,7 @@ export async function syncMultipleConnectors(connectorIds = [], accessToken, sto
 export function queuePendingGoogleSync(connectorIds, accessToken) {
   try {
     sessionStorage.setItem(PENDING_SYNC_KEY, JSON.stringify({ connectorIds, accessToken }));
-  } catch {}
+  } catch { /* ignore */ }
 }
 
 export async function consumeAndRunPendingGoogleSync(store) {
@@ -327,7 +327,7 @@ export async function consumeAndRunPendingGoogleSync(store) {
   try {
     raw = sessionStorage.getItem(PENDING_SYNC_KEY);
     if (raw) sessionStorage.removeItem(PENDING_SYNC_KEY);
-  } catch {}
+  } catch { /* ignore */ }
   if (!raw) return null;
   try {
     const { connectorIds, accessToken } = JSON.parse(raw);

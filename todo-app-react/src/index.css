@@ -4,7 +4,6 @@
 @import "@astryxdesign/theme-neutral/fonts.css";
 @import './styles/fonts.css';
 @import './styles/design-tokens.css';
-@import './styles/premium-effects.css';
 @import './styles/ultra-hd.css';
 
 @layer tw-preflight {
@@ -66,15 +65,6 @@
       min-height: 44px;
     }
   }
-}
-
-/* Astryx Aurora Hero Gradient Helper */
-.astryx-hero-aurora {
-  background-color: #FAF6F0;
-  background-image:
-    radial-gradient(circle 340px at 8% 82%, rgba(254, 215, 170, 0.55), transparent 72%),
-    radial-gradient(circle 380px at 52% 90%, rgba(199, 210, 254, 0.55), transparent 74%),
-    radial-gradient(circle 360px at 90% 78%, rgba(251, 207, 232, 0.55), transparent 72%);
 }
 
 @layer components {

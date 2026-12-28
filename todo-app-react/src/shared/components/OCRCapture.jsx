@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Upload, Camera, Copy, Check, X, Loader2 } from 'lucide-react';
+import { Upload, Camera, Copy, Check, Loader2 } from 'lucide-react';
 import { runOCR } from '@/services/ocrService';
 
 const OCRCapture = ({ onTextExtracted, className = '', compact = false }) => {
@@ -66,7 +66,7 @@ const OCRCapture = ({ onTextExtracted, className = '', compact = false }) => {
             value={selectedLanguage}
             onChange={(e) => setSelectedLanguage(e.target.value)}
             disabled={isProcessing}
-            className="px-2.5 py-1.5 text-xs border border-gray-200 dark:border-white/10 rounded-lg bg-white dark:bg-[#1A1A1D] text-gray-800 dark:text-gray-200"
+            className="life-select"
           >
             {Object.entries(languages).map(([code, name]) => (
               <option key={code} value={code}>
@@ -80,18 +80,18 @@ const OCRCapture = ({ onTextExtracted, className = '', compact = false }) => {
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={isProcessing}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition disabled:opacity-50"
+          className={compact ? 'life-text-btn' : 'lw-btn lw-btn-primary lw-btn-small'}
           title="Upload image for OCR"
         >
           {isProcessing ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-          <span>{isProcessing ? `${progress}%` : 'OCR Upload'}</span>
+          <span>{isProcessing ? `${progress}%` : compact ? 'OCR' : 'OCR Upload'}</span>
         </button>
 
         <button
           type="button"
           onClick={() => cameraInputRef.current?.click()}
           disabled={isProcessing}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-white/[0.08] hover:bg-gray-200 dark:hover:bg-white/[0.12] text-gray-700 dark:text-gray-200 text-xs font-semibold transition disabled:opacity-50"
+          className={compact ? 'life-text-btn' : 'lw-btn lw-btn-secondary lw-btn-small'}
           title="Capture photo for OCR"
         >
           <Camera size={14} />
@@ -122,29 +122,29 @@ const OCRCapture = ({ onTextExtracted, className = '', compact = false }) => {
       />
 
       {showPreview && previewImage && (
-        <div className="p-3 bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.08] rounded-xl space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+        <div className="life-section">
+          <div className="life-block-head">
+            <span className="life-quiet">
               {isProcessing ? `Extracting text (${progress}%)...` : `Extracted (${confidence}% confidence)`}
             </span>
             <button
               type="button"
               onClick={() => setShowPreview(false)}
-              className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+              className="life-text-btn"
             >
-              <X size={14} />
+              Close
             </button>
           </div>
 
           {extractedText && (
             <div className="space-y-2">
-              <pre className="text-xs text-gray-800 dark:text-gray-200 whitespace-pre-wrap max-h-28 overflow-y-auto bg-white dark:bg-[#121215] p-2 rounded-lg border border-gray-200/70 dark:border-white/[0.06]">
+              <pre className="life-write" style={{ maxHeight: 112, overflow: 'auto', whiteSpace: 'pre-wrap' }}>
                 {extractedText}
               </pre>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                className="life-text-btn"
               >
                 {copied ? <Check size={12} /> : <Copy size={12} />}
                 <span>{copied ? 'Copied' : 'Copy text'}</span>

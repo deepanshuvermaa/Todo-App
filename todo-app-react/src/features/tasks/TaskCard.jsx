@@ -2,10 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { haptics } from '@/utils/haptics';
 import { getLocalDateStr, addLocalDaysStr } from '@/utils/dateUtils';
-import {
-  Clock, MapPin, Timer, Folder, RotateCcw,
-  Pencil, Trash2, Check, AlertCircle, Calendar, FileText
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 
 const TaskCard = ({
   task,
@@ -57,16 +54,16 @@ const TaskCard = ({
   return (
     <div
       onClick={() => onSelect && onSelect(task)}
-      className={`group relative px-4 py-3.5 transition-colors duration-150 cursor-pointer ${
+      className={`group relative px-1 py-2 transition-colors duration-150 cursor-pointer ${
         isSelected
-          ? 'bg-indigo-50/70 dark:bg-indigo-500/[0.12]'
+          ? 'bg-black/[0.04] dark:bg-white/[0.06]'
           : task.completed
-          ? 'bg-gray-50/40 dark:bg-transparent opacity-65 hover:bg-gray-50 dark:hover:bg-white/[0.02]'
-          : 'hover:bg-gray-50/90 dark:hover:bg-white/[0.03]'
+          ? 'opacity-65 hover:bg-black/[0.03] dark:hover:bg-white/[0.03]'
+          : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.03]'
       }`}
     >
       {isSelected && (
-        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-indigo-600 dark:bg-indigo-400" />
+        <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-current" />
       )}
 
       {showDeleteConfirm && (
@@ -98,20 +95,11 @@ const TaskCard = ({
       )}
 
       <div className="flex items-start gap-3.5">
-        {/* Strict 20x20 Circular Checkbox */}
         <button
           onClick={handleToggleClick}
           aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
           style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px', maxWidth: '20px', maxHeight: '20px' }}
-          className={`mt-0.5 rounded-full border-[1.75px] flex items-center justify-center shrink-0 transition-all duration-150 ${
-            task.completed
-              ? 'bg-emerald-500 border-emerald-500 text-white'
-              : task.priority === 'high'
-              ? 'border-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15'
-              : isOverdue
-              ? 'border-amber-500 hover:bg-amber-50 dark:hover:bg-amber-500/15'
-              : 'border-gray-300 dark:border-gray-600 hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/15'
-          }`}
+          className={`life-check mt-0.5${task.completed ? ' is-on' : ''}`}
         >
           {task.completed && (
             <motion.div
@@ -124,7 +112,6 @@ const TaskCard = ({
           )}
         </button>
 
-        {/* Task Content */}
         <div className="flex-1 min-w-0">
           {isEditing ? (
             <input
@@ -140,7 +127,7 @@ const TaskCard = ({
                   setEditText(task.text);
                 }
               }}
-              className="w-full px-2.5 py-1 text-[15px] bg-white dark:bg-[#1A1A1D] border border-indigo-500 rounded-lg text-gray-900 dark:text-white focus:outline-none"
+              className="life-field"
               autoFocus
               aria-label="Edit task"
             />
@@ -150,7 +137,7 @@ const TaskCard = ({
                 e.stopPropagation();
                 setIsEditing(true);
               }}
-              className={`text-[15px] leading-snug transition-colors ${
+              className={`life-task-title text-[15px] leading-snug transition-colors ${
                 task.completed
                   ? 'line-through text-gray-400 dark:text-gray-500'
                   : 'text-gray-900 dark:text-gray-100 font-medium'
@@ -171,118 +158,57 @@ const TaskCard = ({
             task.category ||
             task.notes ||
             (task.tags && task.tags.length > 0)) && (
-            <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs">
-              {isOverdue && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 rounded-md">
-                  <AlertCircle size={12} />
-                  <span>Overdue ({task.date})</span>
-                </span>
-              )}
-
-              {!isOverdue && task.date && task.date !== todayStr && (
-                <span className="inline-flex items-center gap-1 text-gray-500 dark:text-gray-400 font-medium">
-                  <Calendar size={12} />
-                  <span>{task.date}</span>
-                </span>
-              )}
-
-              {task.priority && task.priority !== 'medium' && (
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-md font-semibold capitalize ${
-                    task.priority === 'high'
-                      ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                      : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                  }`}
-                >
-                  {task.priority}
-                </span>
-              )}
-
-              {task.time && (
-                <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-medium">
-                  <Clock size={12} />
-                  <span>{task.time}</span>
-                </span>
-              )}
-
-              {task.duration && (
-                <span className="inline-flex items-center gap-1 text-gray-500 dark:text-gray-400">
-                  <Timer size={12} />
-                  <span>{task.duration}m</span>
-                </span>
-              )}
-
-              {recurrenceLabel() && (
-                <span className="inline-flex items-center gap-1 text-purple-600 dark:text-purple-400 font-medium">
-                  <RotateCcw size={12} />
-                  <span>{recurrenceLabel()}</span>
-                </span>
-              )}
-
-              {task.location && (
-                <span className="inline-flex items-center gap-1 text-gray-500 dark:text-gray-400">
-                  <MapPin size={12} />
-                  <span>{task.location}</span>
-                </span>
-              )}
-
-              {task.category && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 font-medium">
-                  <Folder size={11} />
-                  <span>{task.category}</span>
-                </span>
-              )}
-
-              {task.notes && (
-                <span className="inline-flex items-center gap-1 text-gray-400 dark:text-gray-500" title="Has notes">
-                  <FileText size={12} />
-                </span>
-              )}
-
+            <div className="life-row-meta">
+              {isOverdue && <span>Overdue {task.date}</span>}
+              {!isOverdue && task.date && task.date !== todayStr && <span>{task.date}</span>}
+              {task.priority && task.priority !== 'medium' && <span>{task.priority}</span>}
+              {task.time && <span>{task.time}</span>}
+              {task.duration && <span>{task.duration}m</span>}
+              {recurrenceLabel() && <span>{recurrenceLabel()}</span>}
+              {task.location && <span>{task.location}</span>}
+              {task.category && <span>{task.category}</span>}
               {task.tags && task.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-2 py-0.5 bg-gray-100 dark:bg-white/[0.07] text-gray-600 dark:text-gray-300 rounded-md font-medium"
-                >
-                  #{tag}
-                </span>
+                <span key={tag}>#{tag}</span>
               ))}
             </div>
           )}
         </div>
 
         {/* Hover Actions */}
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+        <div className="life-row-actions">
           {!task.completed && (
             <button
+              type="button"
               onClick={handleRescheduleTomorrow}
-              className="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] rounded-lg transition"
+              className="life-text-btn"
               title="Move to Tomorrow"
             >
               Tomorrow
             </button>
           )}
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               setIsEditing(true);
             }}
-            className="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] rounded-lg transition"
+            className="life-text-btn"
             title="Rename task"
             aria-label="Edit task"
           >
-            <Pencil size={14} />
+            Edit
           </button>
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               setShowDeleteConfirm(true);
             }}
-            className="p-1.5 text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition"
+            className="life-text-btn"
             title="Delete task"
             aria-label="Delete task"
           >
-            <Trash2 size={14} />
+            Delete
           </button>
         </div>
       </div>

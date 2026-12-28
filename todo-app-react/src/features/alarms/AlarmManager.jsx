@@ -1,8 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { Button } from '@astryxdesign/core/Button';
-import { Plus } from 'lucide-react';
+import Screen, { ScreenAction, ScreenChips } from '@/components/Screen';
 import { motion, AnimatePresence } from 'framer-motion';
 import useAppStore from '@/store/useAppStore';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -61,7 +58,6 @@ const AlarmManager = () => {
           const alarmsCopy = useAppStore.getState().alarms;
           alarmsCopy.forEach(alarm => {
             if (!alarm.enabled) return;
-            const [h, m] = alarm.time.split(':').map(Number);
             // Check each minute in the gap
             const candidate = new Date(missedFrom);
             candidate.setSeconds(0, 0);
@@ -281,126 +277,27 @@ const AlarmManager = () => {
   };
 
   return (
-    <div className="alarm-manager max-w-[1440px] mx-auto space-y-6">
+    <Screen
+      title="Focus"
+      meta="Pomodoro sessions, countdown timers, and alarms"
+      actions={
+        viewMode === 'list' ? (
+          <ScreenAction label="Add alarm" primary onClick={() => setShowForm(true)} />
+        ) : null
+      }
+    >
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
       {renderActiveAlarms()}
-
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <Heading level={1} weight="bold">Focus Timer &amp; Alarms</Heading>
-          <Text type="supporting" color="secondary">
-            Stay on schedule with Pomodoro sessions, countdown timers, and recurring alarms
-          </Text>
-        </div>
-
-        <div className="flex items-center gap-3 flex-wrap">
-          <SegmentedControl
-            label="Alarm mode"
-            value={viewMode}
-            size="sm"
-            onChange={(val) => setViewMode(val)}
-          >
-            <SegmentedControlItem value="list" label="Alarms" />
-            <SegmentedControlItem value="digital" label="Timer" />
-            <SegmentedControlItem value="pomodoro" label="Focus" />
-          </SegmentedControl>
-
-          {viewMode === 'list' && (
-            <Button
-              label="Add Alarm"
-              icon={<Plus size={16} />}
-              variant="primary"
-              size="md"
-              onClick={() => setShowForm(true)}
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="mb-6 space-y-4">
-        {/* Alarm Settings Full-Width Panel */}
-        <div className="life-panel p-5 w-full">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-100 dark:border-white/[0.06]">
-            <div>
-              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Alarm & Phone Audio Settings</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Keep browser/PWA audio unlocked and notifications allowed so alarms chime loudly
-              </p>
-            </div>
-            <button
-              onClick={requestNotificationPermission}
-              className="btn-secondary text-xs px-3 py-1.5 self-start sm:self-auto"
-            >
-              Arm Audio & Phone Notifications
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Sound Type</label>
-              <div className="flex gap-2">
-                <select
-                  value={alarmSettings.soundType}
-                  onChange={(e) => setAlarmSettings(prev => ({ ...prev, soundType: e.target.value }))}
-                  className="flex-1 px-3 py-1.5 text-sm border border-gray-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-[#1A1A1D] text-gray-900 dark:text-white"
-                >
-                  {soundManagerRef.current.getSoundTypes().map(type => (
-                    <option key={type} value={type}>
-                      {type.charAt(0).toUpperCase() + type.slice(1)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  onClick={() => testAlarmSound(alarmSettings.soundType)}
-                  className="px-3 py-1.5 text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 rounded-xl transition"
-                >
-                  Test Sound
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                Volume: {Math.round(alarmSettings.volume * 100)}%
-              </label>
-              <input
-                type="range"
-                min="0.1"
-                max="1"
-                step="0.1"
-                value={alarmSettings.volume}
-                onChange={(e) => {
-                  const volume = parseFloat(e.target.value);
-                  setAlarmSettings(prev => ({ ...prev, volume }));
-                  soundManagerRef.current.setVolume(volume);
-                }}
-                className="w-full accent-indigo-600"
-              />
-            </div>
-
-            <div className="flex items-center gap-6">
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={alarmSettings.vibrationEnabled}
-                  onChange={(e) => setAlarmSettings(prev => ({ ...prev, vibrationEnabled: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600"
-                />
-                <span>Vibration</span>
-              </label>
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={alarmSettings.snoozeEnabled}
-                  onChange={(e) => setAlarmSettings(prev => ({ ...prev, snoozeEnabled: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600"
-                />
-                <span>Snooze Option</span>
-              </label>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ScreenChips
+        items={[
+          { id: 'list', label: 'Alarms' },
+          { id: 'digital', label: 'Timer' },
+          { id: 'pomodoro', label: 'Focus' }
+        ]}
+        value={viewMode}
+        onChange={setViewMode}
+        label="Focus views"
+      />
 
       <AnimatePresence>
         {showForm && (
@@ -429,26 +326,26 @@ const AlarmManager = () => {
                 key={alarm.id}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
+                className="life-plain-row"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+                <div className="flex items-center justify-between" style={{ width: '100%' }}>
+                  <div className="flex items-center gap-4 min-w-0">
                     <div className="text-2xl font-mono font-bold">
                       {formatTime(alarm.time)}
                     </div>
                     <div>
                       <div className="font-medium">{alarm.label || 'Alarm'}</div>
                       {alarm.message && (
-                        <div className="text-sm text-gray-500">{alarm.message}</div>
+                        <p className="life-quiet">{alarm.message}</p>
                       )}
-                      <div className="text-xs text-gray-400 mt-1">
+                      <p className="life-quiet">
                         Repeat: {alarm.repeat}
                         {alarm.repeat === 'custom' && alarm.customDays && (
                           <span> ({['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
                             .filter((_, i) => alarm.customDays.includes(i))
                             .join(', ')})</span>
                         )}
-                      </div>
+                      </p>
 
                       {/* Snooze Status */}
                       {snoozedAlarms.has(alarm.id) && (
@@ -471,7 +368,7 @@ const AlarmManager = () => {
                       onClick={() => toggleAlarm(alarm.id)}
                       className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                         alarm.enabled
-                          ? 'bg-blue-600'
+                          ? 'bg-zinc-900 dark:bg-white'
                           : 'bg-gray-200 dark:bg-gray-600'
                       }`}
                     >
@@ -483,31 +380,89 @@ const AlarmManager = () => {
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => deleteAlarmHandler(alarm.id)}
-                      className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                      className="life-text-btn"
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
+                      Delete
                     </button>
                   </div>
                 </div>
               </motion.div>
             ))
           ) : (
-            <div className="life-panel text-center py-12 space-y-2">
-              <p className="text-base font-medium text-gray-700 dark:text-gray-300">No alarms set</p>
-              <button
-                onClick={() => setShowForm(true)}
-                className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-              >
-                Create your first alarm
+            <div>
+              <p className="life-quiet">No alarms set.</p>
+              <button type="button" className="life-text-btn" onClick={() => setShowForm(true)}>
+                Add an alarm
               </button>
             </div>
           )}
         </div>
       )}
-    </div>
+
+      {viewMode === 'list' && (
+        <section className="life-section">
+          <div className="life-block-head">
+            <h2>Audio</h2>
+            <button type="button" className="life-text-btn" onClick={requestNotificationPermission}>
+              Allow notifications
+            </button>
+          </div>
+
+          <div className="life-plain-row">
+            <span>Sound</span>
+            <div className="flex items-center gap-2">
+              <select
+                value={alarmSettings.soundType}
+                onChange={(e) => setAlarmSettings(prev => ({ ...prev, soundType: e.target.value }))}
+                className="life-select"
+              >
+                {soundManagerRef.current.getSoundTypes().map(type => (
+                  <option key={type} value={type}>
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </option>
+                ))}
+              </select>
+              <button type="button" className="life-text-btn" onClick={() => testAlarmSound(alarmSettings.soundType)}>
+                Test
+              </button>
+            </div>
+          </div>
+          <div className="life-plain-row">
+            <span>Volume {Math.round(alarmSettings.volume * 100)}%</span>
+            <input
+              type="range"
+              min="0.1"
+              max="1"
+              step="0.1"
+              value={alarmSettings.volume}
+              onChange={(e) => {
+                const volume = parseFloat(e.target.value);
+                setAlarmSettings(prev => ({ ...prev, volume }));
+                soundManagerRef.current.setVolume(volume);
+              }}
+            />
+          </div>
+          <label className="life-plain-row">
+            <span>Vibration</span>
+            <input
+              type="checkbox"
+              checked={alarmSettings.vibrationEnabled}
+              onChange={(e) => setAlarmSettings(prev => ({ ...prev, vibrationEnabled: e.target.checked }))}
+            />
+          </label>
+          <label className="life-plain-row">
+            <span>Snooze</span>
+            <input
+              type="checkbox"
+              checked={alarmSettings.snoozeEnabled}
+              onChange={(e) => setAlarmSettings(prev => ({ ...prev, snoozeEnabled: e.target.checked }))}
+            />
+          </label>
+        </section>
+      )}
+    </Screen>
   );
 };
 

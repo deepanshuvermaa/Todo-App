@@ -1,17 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Card } from '@astryxdesign/core/Card';
-import { Button } from '@astryxdesign/core/Button';
-import { Selector } from '@astryxdesign/core/Selector';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { TextArea } from '@astryxdesign/core/TextArea';
-import { Banner } from '@astryxdesign/core/Banner';
+import Screen, { ScreenAction } from '@/components/Screen';
 import useAppStore from '@/store/useAppStore';
 import { runOCR, parseReceiptData } from '@/services/ocrService';
-import {
-  Upload, Camera, CheckSquare, FileText, DollarSign,
-  Copy, Check, Trash2, Loader2, ScanText, Languages, Receipt
-} from 'lucide-react';
 
 const RECEIPT_CATEGORIES = [
   'Food & Dining',
@@ -207,61 +197,46 @@ const TextExtraction = () => {
   };
 
   return (
-    <div className="text-extraction space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <Heading level={1} weight="bold">Text Extract (OCR)</Heading>
-          <Text type="supporting" color="secondary">
-            Extract text from receipts, screenshots, notes, or photos and route into Tasks, Notes, or Expenses
-          </Text>
-        </div>
+    <Screen
+      title="Scan text"
+      meta="Extract text from receipts, screenshots, or photos."
+      actions={
+        <select
+          className="life-select"
+          aria-label="OCR language"
+          value={language}
+          disabled={isProcessing}
+          onChange={(event) => setLanguage(event.target.value || 'eng')}
+        >
+          {Object.entries(languages).map(([code, name]) => (
+            <option key={code} value={code}>{name}</option>
+          ))}
+        </select>
+      }
+    >
 
-        <div className="flex items-center gap-2 shrink-0">
-          <Languages size={15} className="opacity-60" />
-          <div className="w-36">
-            <Selector
-              label="OCR Language"
-              isLabelHidden
-              value={language}
-              isDisabled={isProcessing}
-              onChange={(val) => setLanguage(val || 'eng')}
-              size="sm"
-              options={Object.entries(languages).map(([code, name]) => ({
-                value: code,
-                label: name
-              }))}
-            />
-          </div>
-        </div>
-      </div>
+      {feedback && <p className="life-quiet">{feedback}</p>}
 
-      {feedback && <Banner status="info" container="card" title={feedback} />}
+      <>
+          <section className="life-section">
+            <h2>Image</h2>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Capture & Preview */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="life-panel p-5 space-y-4">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Image Input</h2>
-
-            <div className="grid grid-cols-2 gap-3">
+            <div className="life-plain-row">
               <button
+                type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isProcessing}
-                className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border border-dashed border-gray-300 dark:border-white/15 hover:border-indigo-500 bg-gray-50/70 dark:bg-[#1A1A1D] transition disabled:opacity-50"
+                className="life-text-btn"
               >
-                <Upload size={20} className="text-indigo-600 dark:text-indigo-400" />
-                <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">Upload Image</span>
-                <span className="text-xs text-gray-500">PNG, JPG, WebP</span>
+                Upload image
               </button>
-
               <button
+                type="button"
                 onClick={() => cameraInputRef.current?.click()}
                 disabled={isProcessing}
-                className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border border-dashed border-gray-300 dark:border-white/15 hover:border-indigo-500 bg-gray-50/70 dark:bg-[#1A1A1D] transition disabled:opacity-50"
+                className="life-text-btn"
               >
-                <Camera size={20} className="text-emerald-600 dark:text-emerald-400" />
-                <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">Click Photo</span>
-                <span className="text-xs text-gray-500">Mobile / Webcam</span>
+                Take photo
               </button>
             </div>
 
@@ -289,192 +264,147 @@ const TextExtraction = () => {
 
             {isProcessing && (
               <div className="p-4 life-panel-muted space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Loader2 size={14} className="animate-spin" />
-                    Running OCR engine...
-                  </span>
-                  <span className="font-mono">{progress}%</span>
+                <div className="life-plain-row">
+                  <span>Reading image</span>
+                  <span>{progress}%</span>
                 </div>
-                <div className="h-1.5 bg-gray-200 dark:bg-white/[0.08] rounded-full overflow-hidden">
-                  <div className="h-full bg-indigo-600 transition-all duration-200" style={{ width: `${progress}%` }} />
+                <div className="h-1.5 bg-black/10 dark:bg-white/[0.08] overflow-hidden">
+                  <div className="h-full bg-current transition-all duration-200" style={{ width: `${progress}%` }} />
                 </div>
               </div>
             )}
 
             {selectedImage && (
-              <div className="rounded-xl overflow-hidden border border-gray-200 dark:border-white/[0.08] bg-black/5">
-                <img src={selectedImage} alt="OCR Source" className="w-full max-h-72 object-contain" />
-              </div>
+              <img src={selectedImage} alt="OCR Source" className="w-full max-h-72 object-contain" />
             )}
-          </div>
-        </div>
+          </section>
 
-        {/* Right: Extracted Text + Routing + History */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="life-panel p-5 space-y-4">
+          <section className="life-section">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ScanText size={18} className="text-indigo-600 dark:text-indigo-400" />
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Extracted Text</h2>
+                <h2>Extracted text</h2>
                 {confidence !== null && (
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-semibold">
-                    {confidence}% confidence
-                  </span>
+                  <span className="life-quiet">{confidence}%</span>
                 )}
               </div>
 
               {extractedText && (
                 <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleCopy}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-white/[0.06] text-xs font-medium text-gray-700 dark:text-gray-200"
-                  >
-                    {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
-                    <span>{copied ? 'Copied' : 'Copy'}</span>
+                  <button type="button" className="life-text-btn" onClick={handleCopy}>
+                    {copied ? 'Copied' : 'Copy'}
                   </button>
                   <button
+                    type="button"
+                    className="life-text-btn"
                     onClick={() => {
                       setExtractedText('');
                       setConfidence(null);
                     }}
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-rose-500"
-                    title="Clear"
                   >
-                    <Trash2 size={15} />
+                    Clear
                   </button>
                 </div>
               )}
             </div>
 
-            <TextArea
-              label="Extracted text"
-              isLabelHidden
+            <textarea
+              className="life-write"
               value={extractedText}
-              onChange={(val) => setExtractedText(val)}
-              placeholder="Upload or capture an image to extract text here..."
+              onChange={(event) => setExtractedText(event.target.value)}
+              placeholder="Upload or capture an image to extract text here"
               rows={9}
+              aria-label="Extracted text"
             />
 
             {receiptDraft && (
-              <Card elevation="low" padding={4}>
+              <div className="life-section">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                      <Receipt size={14} />
-                      <span>Detected Receipt · Review &amp; Confirm</span>
-                    </div>
-                    <Button
-                      label="Dismiss"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setReceiptDraft(null)}
-                    />
+                  <div className="life-block-head">
+                    <div className="life-quiet">Detected receipt</div>
+                    <button type="button" className="life-text-btn" onClick={() => setReceiptDraft(null)}>
+                      Dismiss
+                    </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <TextInput
-                      label="Merchant / Description"
-                      size="sm"
+                  <div className="life-toolbar">
+                    <input
+                      className="input-field"
                       value={receiptDraft.description}
-                      onChange={(val) => setReceiptDraft((r) => ({ ...r, description: val }))}
+                      onChange={(event) => setReceiptDraft((r) => ({ ...r, description: event.target.value }))}
+                      aria-label="Merchant"
+                      placeholder="Merchant"
                     />
-                    <TextInput
-                      label="Total Amount"
-                      size="sm"
-                      type="text"
+                    <input
+                      className="input-field"
                       value={receiptDraft.amount}
-                      onChange={(val) => setReceiptDraft((r) => ({ ...r, amount: val }))}
+                      onChange={(event) => setReceiptDraft((r) => ({ ...r, amount: event.target.value }))}
+                      aria-label="Amount"
                       placeholder="0.00"
                     />
-                    <Selector
-                      label="Category"
-                      size="sm"
+                    <select
+                      className="life-select"
+                      aria-label="Category"
                       value={receiptDraft.category}
-                      onChange={(val) => setReceiptDraft((r) => ({ ...r, category: val || 'Other' }))}
-                      options={RECEIPT_CATEGORIES.map((cat) => ({ value: cat, label: cat }))}
+                      onChange={(event) => setReceiptDraft((r) => ({ ...r, category: event.target.value || 'Other' }))}
+                    >
+                      {RECEIPT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="date"
+                      value={receiptDraft.date}
+                      onChange={(e) => setReceiptDraft((r) => ({ ...r, date: e.target.value }))}
+                      className="life-select"
+                      aria-label="Date"
                     />
-                    <div>
-                      <label className="block text-[11px] font-medium opacity-75 mb-1">
-                        Date
-                      </label>
-                      <input
-                        type="date"
-                        value={receiptDraft.date}
-                        onChange={(e) => setReceiptDraft((r) => ({ ...r, date: e.target.value }))}
-                        className="input-field text-xs py-1.5 font-mono"
-                      />
-                    </div>
                   </div>
 
-                  <div className="flex justify-end">
-                    <Button
-                      label="Confirm & Log Expense"
-                      icon={<Check size={16} />}
-                      variant="primary"
-                      size="sm"
-                      onClick={saveConfirmedReceipt}
-                    />
-                  </div>
+                  <ScreenAction label="Log expense" primary onClick={saveConfirmedReceipt} />
                 </div>
-              </Card>
+              </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <Button
-                label="Create Tasks"
-                icon={<CheckSquare size={16} />}
-                variant="primary"
-                isDisabled={!extractedText.trim()}
-                onClick={saveAsTasks}
-              />
-              <Button
-                label="Save as Note"
-                icon={<FileText size={16} />}
-                variant="secondary"
-                isDisabled={!extractedText.trim()}
-                onClick={saveAsNote}
-              />
-              <Button
-                label="Sort to Expense"
-                icon={<DollarSign size={16} />}
-                variant="secondary"
-                isDisabled={!extractedText.trim()}
-                onClick={sendToExpense}
-              />
+            <div className="life-toolbar">
+              <button type="button" className="lw-btn lw-btn-primary lw-btn-small" disabled={!extractedText.trim()} onClick={saveAsTasks}>
+                Create tasks
+              </button>
+              <button type="button" className="lw-btn lw-btn-secondary lw-btn-small" disabled={!extractedText.trim()} onClick={saveAsNote}>
+                Save as note
+              </button>
+              <button type="button" className="lw-btn lw-btn-secondary lw-btn-small" disabled={!extractedText.trim()} onClick={sendToExpense}>
+                Sort to expense
+              </button>
             </div>
-          </div>
+          </section>
 
           {history.length > 0 && (
-            <div className="life-panel p-5 space-y-3">
-              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Recent Scans</h3>
+            <section className="life-section">
+              <h2>Recent scans</h2>
               <div className="space-y-2.5 max-h-64 overflow-y-auto">
                 {history.map((item) => (
-                  <div
+                  <button
                     key={item.id}
+                    type="button"
                     onClick={() => {
                       setExtractedText(item.text);
                       setSelectedImage(item.image);
                       setConfidence(item.confidence);
                     }}
-                    className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/70 dark:border-white/[0.06] hover:border-indigo-400 cursor-pointer transition"
+                    className="life-plain-block"
                   >
-                    <img src={item.image} alt="" className="w-12 h-12 object-cover rounded-lg shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-                        <span className="font-semibold text-gray-700 dark:text-gray-200">{item.source}</span>
-                        <span>{item.timestamp}</span>
-                      </div>
-                      <p className="text-xs text-gray-600 dark:text-gray-300 line-clamp-2 font-mono">{item.text}</p>
+                    <div className="life-plain-row">
+                      <strong>{item.source}</strong>
+                      <span className="meta">{item.timestamp}</span>
                     </div>
-                  </div>
+                    <p className="life-quiet">{item.text}</p>
+                  </button>
                 ))}
               </div>
-            </div>
+            </section>
           )}
-        </div>
-      </div>
-    </div>
+      </>
+    </Screen>
   );
 };
 

@@ -9,21 +9,21 @@
   --life-mono: var(--font-family-code, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
 
   /* Astryx Neutral Light Surfaces */
-  --color-brand: #225BFF;
-  --life-canvas: var(--color-background-body, #F1F4F7);
-  --life-chrome: #FFFFFF;
-  --life-surface-1: var(--color-background-surface, #FFFFFF);
-  --life-surface-2: #EEF2F7;
-  --life-surface-hover: #E6ECF4;
-  --life-border: rgba(10, 19, 23, 0.08);
-  --life-border-strong: rgba(10, 19, 23, 0.15);
-  --life-border-focus: #225BFF;
-  --life-text-primary: var(--color-text-primary, #0A1317);
-  --life-text-secondary: var(--color-text-secondary, #445564);
-  --life-text-muted: #6E7F8D;
-  --life-accent: #111112;
-  --life-signal: #225BFF;
-  --life-accent-subtle: rgba(34, 91, 255, 0.09);
+  --color-brand: #930400;
+  --life-canvas: #f3f8fc;
+  --life-chrome: #f3f8fc;
+  --life-surface-1: #f3f8fc;
+  --life-surface-2: #f4dc6a;
+  --life-surface-hover: #f4dc6a;
+  --life-border: rgba(16, 32, 51, 0.16);
+  --life-border-strong: rgba(16, 32, 51, 0.24);
+  --life-border-focus: #930400;
+  --life-text-primary: #102033;
+  --life-text-secondary: #3a5168;
+  --life-text-muted: #3a5168;
+  --life-accent: #930400;
+  --life-signal: #930400;
+  --life-accent-subtle: rgba(244, 220, 106, 0.7);
   --life-success: #10B981;
   --life-shadow-sm: 0 1px 2px rgba(10, 19, 23, 0.05);
   --life-shadow-md: 0 8px 24px rgba(10, 19, 23, 0.07);
@@ -31,21 +31,21 @@
 
 .dark {
   /* Astryx Carbon Dark Surfaces */
-  --color-brand: #3E7BFF;
-  --life-canvas: var(--color-background-body, #111112);
-  --life-chrome: #161618;
-  --life-surface-1: var(--color-background-surface, #1F1F22);
-  --life-surface-2: #27272B;
-  --life-surface-hover: #303036;
-  --life-border: rgba(255, 255, 255, 0.09);
-  --life-border-strong: rgba(255, 255, 255, 0.16);
-  --life-border-focus: #3E7BFF;
-  --life-text-primary: var(--color-text-primary, #DFE2E5);
-  --life-text-secondary: var(--color-text-secondary, #B0B5BB);
-  --life-text-muted: #7C828B;
-  --life-accent: #FAFAFA;
-  --life-signal: #3E7BFF;
-  --life-accent-subtle: rgba(62, 123, 255, 0.14);
+  --color-brand: #95baeb;
+  --life-canvas: #0e1c2e;
+  --life-chrome: #0e1c2e;
+  --life-surface-1: #0e1c2e;
+  --life-surface-2: #16304a;
+  --life-surface-hover: #1d3c5c;
+  --life-border: rgba(238, 245, 252, 0.14);
+  --life-border-strong: rgba(238, 245, 252, 0.22);
+  --life-border-focus: #f4dc6a;
+  --life-text-primary: #eef5fc;
+  --life-text-secondary: #c5d7ea;
+  --life-text-muted: #9eb4c9;
+  --life-accent: #eef5fc;
+  --life-signal: #f4dc6a;
+  --life-accent-subtle: rgba(244, 220, 106, 0.22);
   --life-success: #10B981;
   --life-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.45);
   --life-shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 12px 32px rgba(0, 0, 0, 0.55);

@@ -38,55 +38,47 @@ const NoteCard = ({ note, viewMode, onEdit, onDelete }) => {
   if (viewMode === 'list') {
     return (
       <motion.div
-        whileHover={{ y: -1 }}
         onClick={onEdit}
-        className="life-panel px-4 py-3.5 hover:border-indigo-400/70 transition cursor-pointer flex items-center justify-between gap-4"
+        className="life-plain-row is-clickable"
       >
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            {note.isPinned && <Bookmark size={14} className="text-amber-500 fill-amber-500 shrink-0" />}
-            <h3 className="font-semibold text-[15px] text-gray-900 dark:text-white truncate">
+            {note.isPinned && <Bookmark size={14} className="shrink-0" />}
+            <strong className="truncate">
               {note.title || 'Untitled Note'}
-            </h3>
+            </strong>
             {note.folder && (
-              <span className="px-2 py-0.5 bg-gray-100 dark:bg-white/[0.06] text-gray-500 dark:text-gray-400 text-[11px] rounded-md font-medium">
-                {note.folder}
-              </span>
+              <span className="life-quiet">{note.folder}</span>
             )}
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+          <p className="life-quiet truncate">
             {lines.join(' · ') || 'Empty document'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 text-xs text-gray-400">
-          {firstImage && <Image size={13} />}
-          {links.length > 0 && <Link2 size={13} />}
-          {hasCode && <Code2 size={13} />}
-          <span>{formatDate(note.updatedAt)}</span>
+        <div className="life-row-actions">
+          <span className="life-quiet">{formatDate(note.updatedAt)}</span>
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onDelete();
             }}
-            className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10"
+            className="life-text-btn"
           >
-            <Trash2 size={14} />
+            Delete
           </button>
         </div>
       </motion.div>
     );
   }
 
-  // Craft-Inspired Rich Paper Document Card (Image 1 Left)
   return (
     <motion.div
-      whileHover={{ y: -2 }}
       onClick={onEdit}
-      className="bg-white dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-3 hover:border-gray-300 dark:hover:border-white/[0.16] transition cursor-pointer flex flex-col shadow-xs group"
+      className="border border-black/[0.08] dark:border-white/[0.08] rounded-lg p-3 cursor-pointer flex flex-col group"
     >
-      {/* Miniature Document Sheet Preview */}
-      <div className="bg-[#FAFAF7] dark:bg-[#18181B] border border-gray-200/70 dark:border-white/[0.06] rounded-xl p-3.5 h-44 overflow-hidden flex flex-col">
+      <div className="overflow-hidden flex flex-col">
         {firstImage ? (
           <div className="h-20 -mx-1 -mt-1 mb-2.5 rounded-lg overflow-hidden bg-gray-100 dark:bg-[#0E0E10]">
             <img src={firstImage} alt="" className="w-full h-full object-cover" />

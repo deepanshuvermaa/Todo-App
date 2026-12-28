@@ -1,17 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { Selector } from '@astryxdesign/core/Selector';
+import Screen, { ScreenAction, ScreenChips, ScreenSearch } from '@/components/Screen';
 import useAppStore from '@/store/useAppStore';
 import BucketListForm from './BucketListForm';
 import BucketListCard from './BucketListCard';
 import VisionBoard from './VisionBoard';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Plus } from 'lucide-react';
 
 const BucketList = () => {
   const { bucketList, addBucketItem, updateBucketItem, deleteBucketItem } = useAppStore();
@@ -50,9 +44,10 @@ const BucketList = () => {
     // Sort
     items.sort((a, b) => {
       switch (sortBy) {
-        case 'priority':
+        case 'priority': {
           const priorityOrder = { high: 0, medium: 1, low: 2 };
           return (priorityOrder[a.priority] || 2) - (priorityOrder[b.priority] || 2);
+        }
         case 'deadline':
           if (!a.deadline && !b.deadline) return 0;
           if (!a.deadline) return 1;
@@ -154,150 +149,81 @@ const BucketList = () => {
   ];
 
   return (
-    <div className="bucket-list max-w-[1440px] mx-auto space-y-6 pb-10">
+    <Screen
+      title="Bucket list"
+      meta="Long-term milestones and plans"
+      actions={
+        activeTab === 'list' ? (
+          <ScreenAction
+            label="New item"
+            primary
+            onClick={() => {
+              setEditingItem(null);
+              setShowForm(true);
+            }}
+          />
+        ) : null
+      }
+    >
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-
-      {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <Heading level={1} weight="bold">Life Horizons</Heading>
-          <Text type="supporting" color="secondary">
-            Long-term milestones, travel chapters, and visual aspirations
-          </Text>
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <SegmentedControl
-            label="Horizon view"
-            value={activeTab}
-            size="sm"
-            onChange={(val) => setActiveTab(val)}
-          >
-            <SegmentedControlItem value="list" label="Horizons" />
-            <SegmentedControlItem value="vision" label="Vision Board" />
-          </SegmentedControl>
-
-          {activeTab === 'list' && (
-            <Button
-              label="New Horizon"
-              icon={<Plus size={16} />}
-              variant="primary"
-              size="md"
-              onClick={() => {
-                setEditingItem(null);
-                setShowForm(true);
-              }}
-            />
-          )}
-        </div>
-      </div>
+      <ScreenChips
+        items={[
+          { id: 'list', label: 'List' },
+          { id: 'vision', label: 'Vision board' }
+        ]}
+        value={activeTab}
+        onChange={setActiveTab}
+        label="Bucket views"
+      />
 
       {/* Bespoke Horizon Progress Strip + Pill Filters */}
       {activeTab === 'list' && (
         <div className="space-y-4">
-          <Card elevation="low" padding={5}>
-            <div className="space-y-4">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div>
-                  <div className="font-editorial italic text-2xl sm:text-3xl leading-snug">
-                    {stats.total === 0
-                      ? 'Chart the chapters you refuse to leave unwritten.'
-                      : `${stats.completed} of ${stats.total} horizons realized`}
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-mono opacity-75">
-                    <span>{stats.inProgress} in motion</span>
-                    <span>·</span>
-                    <span>{stats.avgProgress}% cumulative progress</span>
-                    {stats.upcomingDeadlines > 0 && (
-                      <>
-                        <span>·</span>
-                        <span className="text-[#225BFF] font-semibold">
-                          {stats.upcomingDeadlines} target within 30d
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 flex-wrap">
-                  <div className="w-48 sm:w-56">
-                    <TextInput
-                      label="Search horizons"
-                      isLabelHidden
-                      placeholder="Search horizons..."
-                      value={searchTerm}
-                      onChange={(val) => setSearchTerm(val)}
-                      startIcon={Search}
-                      size="sm"
-                      hasClear
-                    />
-                  </div>
-                  <div className="w-36">
-                    <Selector
-                      label="Sort horizons"
-                      isLabelHidden
-                      value={sortBy}
-                      onChange={(val) => setSortBy(val || 'priority')}
-                      size="sm"
-                      options={[
-                        { value: 'priority', label: 'Priority' },
-                        { value: 'deadline', label: 'Target Date' },
-                        { value: 'progress', label: 'Progress' }
-                      ]}
-                    />
-                  </div>
-                </div>
-              </div>
-
-            <div className="h-1.5 w-full bg-zinc-100 dark:bg-white/[0.06] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#EA580C] rounded-full transition-all duration-500"
-                style={{ width: `${stats.completionRate}%` }}
-              />
-            </div>
-
-            {/* Category & Status Horizontal Pills */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
-                <button
-                  onClick={() => setFilterCategory('all')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition ${
-                    filterCategory === 'all'
-                      ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B]'
-                      : 'bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300'
-                  }`}
-                >
-                  All Chapters
-                </button>
-                {categories.map((cat) => (
-                  <button
-                    key={cat.value}
-                    onClick={() => setFilterCategory(cat.value)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition ${
-                      filterCategory === cat.value
-                        ? 'bg-[#141413] text-white dark:bg-[#FAFAFA] dark:text-[#09090B]'
-                        : 'bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-
-              <SegmentedControl
-                label="Status filter"
-                value={filterStatus}
-                size="sm"
-                onChange={(val) => setFilterStatus(val)}
-              >
-                <SegmentedControlItem value="all" label="All" />
-                <SegmentedControlItem value="in-progress" label="In Motion" />
-                <SegmentedControlItem value="not-started" label="Planned" />
-                <SegmentedControlItem value="completed" label="Realized" />
-              </SegmentedControl>
-            </div>
-            </div>
-          </Card>
+          <p className="life-quiet">
+            {stats.total === 0
+              ? 'No items yet'
+              : `${stats.completed} of ${stats.total} done · ${stats.inProgress} in progress · ${stats.avgProgress}%`}
+          </p>
+          <div className="life-toolbar">
+            <ScreenSearch
+              label="Search"
+              placeholder="Search"
+              value={searchTerm}
+              onChange={setSearchTerm}
+            />
+            <select
+              className="life-select"
+              aria-label="Category"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+            >
+              <option value="all">All categories</option>
+              {categories.map((cat) => (
+                <option key={cat.value} value={cat.value}>{cat.label}</option>
+              ))}
+            </select>
+            <select
+              className="life-select"
+              aria-label="Status"
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+            >
+              <option value="all">Any status</option>
+              <option value="in-progress">In progress</option>
+              <option value="not-started">Planned</option>
+              <option value="completed">Done</option>
+            </select>
+            <select
+              className="life-select"
+              aria-label="Sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value="priority">Priority</option>
+              <option value="deadline">Target date</option>
+              <option value="progress">Progress</option>
+            </select>
+          </div>
         </div>
       )}
 
@@ -326,7 +252,7 @@ const BucketList = () => {
       </AnimatePresence>
 
       {/* Bucket List Items */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div>
         <AnimatePresence>
           {filteredItems.length > 0 ? (
             filteredItems.map((item, index) => (
@@ -349,21 +275,15 @@ const BucketList = () => {
               </motion.div>
             ))
           ) : (
-            <div className="col-span-full text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
-              <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-              </svg>
-              <p className="text-lg text-gray-500">
+            <div className="col-span-full">
+              <p className="life-quiet">
                 {searchTerm || filterCategory !== 'all' || filterStatus !== 'all'
-                  ? 'No items found matching your filters'
-                  : 'Your bucket list is empty'}
+                  ? 'No items match these filters.'
+                  : 'Nothing on the bucket list yet. Add a place, a skill, or a trip.'}
               </p>
               {!searchTerm && filterCategory === 'all' && filterStatus === 'all' && (
-                <button
-                  onClick={() => setShowForm(true)}
-                  className="mt-4 text-blue-600 hover:text-blue-700"
-                >
-                  Add your first dream →
+                <button type="button" className="life-text-btn" onClick={() => setShowForm(true)}>
+                  Add an item
                 </button>
               )}
             </div>
@@ -373,24 +293,15 @@ const BucketList = () => {
 
       {/* Motivational Quote */}
       {stats.completed > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-8 p-6 bg-blue-600 rounded-lg text-white text-center"
-        >
-          <p className="text-lg font-medium mb-2">
-            You have completed {stats.completed} dream{stats.completed !== 1 ? 's' : ''}.
-          </p>
-          <p className="text-sm opacity-90">
-            "The only impossible journey is the one you never begin." - Tony Robbins
-          </p>
-        </motion.div>
+        <p className="life-quiet">
+          {stats.completed} completed.
+        </p>
       )}
         </>
       ) : (
         <VisionBoard />
       )}
-    </div>
+    </Screen>
   );
 };
 

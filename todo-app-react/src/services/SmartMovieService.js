@@ -39,31 +39,33 @@ class SmartMovieService {
     if (this.isLoaded) return this.movies;
     if (this.loadingPromise) return this.loadingPromise;
 
-    this.loadingPromise = new Promise(async (resolve, reject) => {
+    this.loadingPromise = (async () => {
       try {
         const response = await fetch(this.csvPath);
         const csvText = await response.text();
 
-        Papa.parse(csvText, {
-          header: true,
-          complete: (results) => {
-            this.movies = results.data
-              .filter(movie => movie.Series_Title) // Filter out empty rows
-              .map((movie, index) => this.transformMovieData(movie, index));
-            this.isLoaded = true;
-            resolve(this.movies);
-          },
-          error: (error) => {
-            console.error('CSV parsing error:', error);
-            reject(error);
-          }
+        return await new Promise((resolve, reject) => {
+          Papa.parse(csvText, {
+            header: true,
+            complete: (results) => {
+              this.movies = results.data
+                .filter(movie => movie.Series_Title) // Filter out empty rows
+                .map((movie, index) => this.transformMovieData(movie, index));
+              this.isLoaded = true;
+              resolve(this.movies);
+            },
+            error: (error) => {
+              console.error('CSV parsing error:', error);
+              reject(error);
+            }
+          });
         });
       } catch (error) {
         console.error('Error loading movie data:', error);
         this.loadingPromise = null;
-        reject(error);
+        throw error;
       }
-    });
+    })();
 
     return this.loadingPromise;
   }

@@ -78,7 +78,7 @@ export async function runOCR(imageInput, { language = 'eng', onProgress } = {}) 
     if (cachedWorker) {
       try {
         await cachedWorker.terminate();
-      } catch {}
+      } catch { /* ignore */ }
     }
     cachedWorker = await createWorker(language, 1, {
       logger: (m) => {

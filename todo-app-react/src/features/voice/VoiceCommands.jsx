@@ -1,15 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Card } from '@astryxdesign/core/Card';
-import { Button } from '@astryxdesign/core/Button';
-import { Badge } from '@astryxdesign/core/Badge';
-import { Banner } from '@astryxdesign/core/Banner';
-import { TextInput } from '@astryxdesign/core/TextInput';
+import Screen, { ScreenAction } from '@/components/Screen';
 import useAppStore from '@/store/useAppStore';
 import { executeVoiceCommand } from '@/utils/voiceCommandRouter';
 import { collectSpeechTranscript } from '@/utils/speechCapture';
-import { Mic, Square, Send, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { Mic, Square } from 'lucide-react';
 
 const VoiceCommands = () => {
   const navigate = useNavigate();
@@ -24,7 +19,6 @@ const VoiceCommands = () => {
   const [history, setHistory] = useState([]);
 
   const recognition = useRef(null);
-  const commitTimerRef = useRef(null);
   const handledRef = useRef(false);
   const contextRef = useRef({ navigate, store });
   contextRef.current = { navigate, store };
@@ -33,7 +27,7 @@ const VoiceCommands = () => {
     const trimmed = (rawText || '').trim();
     if (!trimmed) return;
     handledRef.current = true;
-    try { recognition.current?.stop(); } catch {}
+    try { recognition.current?.stop(); } catch { /* ignore */ }
 
     const { action, response } = await executeVoiceCommand(trimmed, contextRef.current);
     setResult(response);
@@ -106,7 +100,7 @@ const VoiceCommands = () => {
 
     recognition.current = rec;
     return () => {
-      try { rec.stop(); } catch {}
+      try { rec.stop(); } catch { /* ignore */ }
     };
   }, []);
 
@@ -114,184 +108,120 @@ const VoiceCommands = () => {
     if (!recognition.current) return;
     if (isListening) {
       if (transcript && !handledRef.current) runCommand(transcript);
-      else try { recognition.current.stop(); } catch {}
+      else try { recognition.current.stop(); } catch { /* ignore */ }
     } else {
       setTranscript('');
       setResult('');
-      try { recognition.current.start(); } catch {}
+      try { recognition.current.start(); } catch { /* ignore */ }
     }
   };
 
   const commands = [
-    { text: 'Open expenses', description: 'Instantly navigates to Expenses & Budget' },
-    { text: 'Go to notes', description: 'Opens Notes Vault' },
-    { text: 'Show sunday ritual', description: 'Opens Sunday Weekly Ritual' },
+    { text: 'Open expenses', description: 'Opens Money' },
+    { text: 'Go to notes', description: 'Opens Notes' },
+    { text: 'Show sunday ritual', description: 'Opens Week in review' },
     { text: 'Add task review Q4 roadmap', description: 'Creates a task immediately' },
-    { text: 'Add expense 250 lunch', description: 'Logs ₹250 expense cleanly' },
-    { text: 'Create note architecture ideas', description: 'Saves a new note in Voice Notes' },
+    { text: 'Add expense 250 lunch', description: 'Logs a ₹250 lunch expense' },
+    { text: 'Create note architecture ideas', description: 'Saves a new note' },
     { text: 'Dark mode / Light mode', description: 'Toggles application theme' }
   ];
 
   return (
-    <div className="voice-commands max-w-[1440px] mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <Heading level={1} weight="bold">Voice Commands</Heading>
-          <Text type="supporting" color="secondary">
-            Instant speech-to-action router for navigation, tasks, expenses, notes, and theme control
-          </Text>
-        </div>
-
-        <Button
-          label={speakResponses ? 'Voice Feedback On' : 'Voice Feedback Off'}
-          icon={speakResponses ? <Volume2 size={16} /> : <VolumeX size={16} />}
-          variant="secondary"
-          size="md"
+    <Screen
+      title="Voice"
+      meta="Speak or type a command to add tasks, expenses, notes, or change the theme."
+      actions={
+        <ScreenAction
+          label={speakResponses ? 'Voice feedback on' : 'Voice feedback off'}
           onClick={() => setSpeakResponses(!speakResponses)}
         />
-      </div>
-
+      }
+    >
       {!isSupported && (
-        <Banner
-          status="warning"
-          container="card"
-          title="Browser SpeechRecognition is unavailable here. You can still run any command using the text box below."
-        />
+        <p className="life-quiet">Speech recognition is unavailable here. Type a command below.</p>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-6 space-y-6">
-          <Card elevation="low" padding={5}>
-            <div className="text-center space-y-4">
-              <div className="text-left">
-                <Heading level={4} weight="semibold">Live Voice Capture</Heading>
-              </div>
-
-              <div className="py-4 flex flex-col items-center gap-3">
-                <button
-                  type="button"
-                  onClick={toggleListening}
-                  disabled={!isSupported}
-                  className={`w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-md disabled:opacity-40 ${
-                    isListening
-                      ? 'bg-rose-600 text-white animate-pulse scale-105'
-                      : 'bg-[#225BFF] hover:bg-[#1B4AE0] text-white'
-                  }`}
-                >
-                  {isListening ? <Square size={26} className="fill-white" /> : <Mic size={28} />}
-                </button>
-                <Text type="supporting" color="secondary">
-                  {isListening ? 'Listening (auto-executes cleanly)...' : 'Click microphone and speak'}
-                </Text>
-              </div>
-
-              {transcript && (
-                <div className="text-left">
-                  <Banner status="info" container="card" title="Heard" description={transcript} />
-                </div>
-              )}
-
-              {result && (
-                <div className="text-left">
-                  <Banner status="success" container="card" title="Executed" description={result} />
-                </div>
-              )}
-            </div>
-          </Card>
-
-          <Card elevation="low" padding={5}>
-            <div className="space-y-3">
-              <Heading level={4} weight="semibold">Test or Type Command</Heading>
-              <div className="flex gap-2 items-center">
-                <div className="flex-1">
-                  <TextInput
-                    label="Voice command text"
-                    isLabelHidden
-                    value={command}
-                    onChange={(val) => setCommand(val)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && command.trim()) {
-                        runCommand(command);
-                        setCommand('');
-                      }
-                    }}
-                    placeholder="e.g. open expenses, add task call Sam..."
-                  />
-                </div>
-                <Button
-                  label="Run"
-                  icon={<Send size={16} />}
-                  variant="primary"
-                  onClick={() => {
-                    if (command.trim()) {
-                      runCommand(command);
-                      setCommand('');
-                    }
-                  }}
-                />
-              </div>
-            </div>
-          </Card>
+      <section className="life-section">
+        <h2>Live capture</h2>
+        <div className="life-plain-row">
+          <button
+            type="button"
+            onClick={toggleListening}
+            disabled={!isSupported}
+            className={`lw-btn ${isListening ? 'lw-btn-secondary' : 'lw-btn-primary'} lw-btn-small`}
+          >
+            {isListening ? <Square size={16} /> : <Mic size={16} />}
+            <span style={{ marginLeft: 8 }}>{isListening ? 'Stop' : 'Listen'}</span>
+          </button>
+          <p className="life-quiet">{isListening ? 'Listening…' : 'Speak a command'}</p>
         </div>
+        {transcript && <p className="life-quiet">Heard: {transcript}</p>}
+        {result && <p>{result}</p>}
+      </section>
 
-        <div className="lg:col-span-6 space-y-6">
-          <Card elevation="low" padding={5}>
-            <div className="space-y-3">
-              <Heading level={4} weight="semibold">Supported Commands</Heading>
-              <div className="space-y-2.5">
-                {commands.map((cmd, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => runCommand(cmd.text)}
-                    className="w-full text-left p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.08] hover:border-[#225BFF] transition block"
-                  >
-                    <p className="font-mono text-xs font-semibold text-[#225BFF]">
-                      &ldquo;{cmd.text}&rdquo;
-                    </p>
-                    <Text type="supporting" color="secondary">{cmd.description}</Text>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Card>
+      <section className="life-section">
+        <h2>Type a command</h2>
+        <form
+          className="life-toolbar"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (command.trim()) {
+              runCommand(command);
+              setCommand('');
+            }
+          }}
+        >
+          <div className="life-add">
+            <input
+              value={command}
+              onChange={(event) => setCommand(event.target.value)}
+              placeholder="Open expenses, add task call Sam"
+              aria-label="Voice command text"
+            />
+          </div>
+          <ScreenAction type="submit" label="Run" primary disabled={!command.trim()} />
+        </form>
+      </section>
 
-          <Card elevation="low" padding={5}>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <Heading level={4} weight="semibold">History</Heading>
-                {history.length > 0 && (
-                  <Button
-                    label="Clear"
-                    icon={<Trash2 size={16} />}
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => setHistory([])}
-                  />
-                )}
-              </div>
+      <section className="life-section">
+        <h2>Supported commands</h2>
+        {commands.map((cmd) => (
+          <button
+            key={cmd.text}
+            type="button"
+            onClick={() => runCommand(cmd.text)}
+            className="life-plain-row"
+          >
+            <span>{cmd.text}</span>
+            <em>{cmd.description}</em>
+          </button>
+        ))}
+      </section>
 
-              {history.length === 0 ? (
-                <Text type="supporting" color="secondary">No commands executed yet</Text>
-              ) : (
-                <div className="space-y-2 max-h-60 overflow-y-auto">
-                  {history.map((item) => (
-                    <Card key={item.id} elevation="none" padding={3}>
-                      <div className="flex justify-between items-center text-xs mb-1">
-                        <Text type="supporting" color="secondary">{item.timestamp}</Text>
-                        <Badge label={item.action} variant="blue" />
-                      </div>
-                      <p className="text-sm font-medium">{item.command}</p>
-                      <Text type="supporting" color="secondary">{item.response}</Text>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
+      <section className="life-section">
+        <div className="life-block-head">
+          <h2>History</h2>
+          {history.length > 0 && (
+            <button type="button" className="life-text-btn" onClick={() => setHistory([])}>
+              Clear
+            </button>
+          )}
         </div>
-      </div>
-    </div>
+        {history.length === 0 ? (
+          <p className="life-quiet">No commands yet. Speak one, or type it in the field above.</p>
+        ) : (
+          history.map((item) => (
+            <div key={item.id} className="life-plain-row">
+              <div>
+                <strong>{item.command}</strong>
+                <p className="life-quiet">{item.response}</p>
+              </div>
+              <em>{item.timestamp}</em>
+            </div>
+          ))
+        )}
+      </section>
+    </Screen>
   );
 };
 

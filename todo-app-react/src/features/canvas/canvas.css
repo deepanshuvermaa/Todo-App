@@ -4,16 +4,16 @@
 .life-canvas-board,
 .lc-page,
 .lc-dialog-backdrop {
-  --lc-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lc-font: Inter, "Segoe UI", system-ui, sans-serif;
   --lc-serif: "Instrument Serif", Georgia, serif;
-  --lc-accent: #225bff;
-  --lc-accent-hover: #1b4ae0;
-  --lc-accent-soft: #e8eeff;
-  --lc-bg: #ffffff;
-  --lc-surface: #f6f7f9;
-  --lc-border: #e4e6eb;
-  --lc-text: #14161a;
-  --lc-muted: #6b7180;
+  --lc-accent: #930400;
+  --lc-accent-hover: #7a0300;
+  --lc-accent-soft: #f4dc6a;
+  --lc-bg: #f3f8fc;
+  --lc-surface: #e8f1f8;
+  --lc-border: rgba(16, 32, 51, 0.16);
+  --lc-text: #102033;
+  --lc-muted: #3a5168;
   --lc-danger: #d92d20;
   --lc-warn: #b54708;
   --lc-radius: 12px;
@@ -24,6 +24,32 @@
 .dark .life-canvas-board,
 .dark .lc-page,
 .dark .lc-dialog-backdrop {
+  --lc-accent: #f4dc6a;
+  --lc-accent-hover: #f4dc6a;
+  --lc-accent-soft: rgba(244, 220, 106, 0.18);
+  --lc-bg: #0e1c2e;
+  --lc-surface: #13263a;
+  --lc-border: rgba(238, 245, 252, 0.14);
+  --lc-text: #eef5fc;
+  --lc-muted: #c5d7ea;
+  --lc-danger: #f97066;
+  --lc-warn: #fdb022;
+}
+
+/* Drawing board stays a paper surface so ink and photos stay readable. */
+.life-canvas-board {
+  --lc-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lc-accent: #225bff;
+  --lc-accent-hover: #1b4ae0;
+  --lc-accent-soft: #e8eeff;
+  --lc-bg: #ffffff;
+  --lc-surface: #f6f7f9;
+  --lc-border: #e4e6eb;
+  --lc-text: #14161a;
+  --lc-muted: #6b7180;
+}
+
+.dark .life-canvas-board {
   --lc-accent: #6f8fff;
   --lc-accent-hover: #8aa3ff;
   --lc-accent-soft: rgba(111, 143, 255, 0.14);
@@ -32,8 +58,6 @@
   --lc-border: #2b2e35;
   --lc-text: #eceef2;
   --lc-muted: #9aa0ad;
-  --lc-danger: #f97066;
-  --lc-warn: #fdb022;
 }
 
 /* ── Full-screen board ─────────────────────────────────────────────────── */
@@ -117,11 +141,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--lc-border);
-  background: var(--lc-bg);
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
   font: 500 12.5px/1 var(--lc-font);
   white-space: nowrap;
 }
@@ -266,9 +290,9 @@
 .lc-dialog {
   width: 100%;
   background: var(--lc-bg);
-  border: 1px solid var(--lc-border);
-  border-radius: 16px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   overflow: hidden;
 }
 .lc-dialog-header {

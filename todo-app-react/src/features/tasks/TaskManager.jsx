@@ -1,26 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { TabList, Tab } from '@astryxdesign/core/TabList';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { Selector } from '@astryxdesign/core/Selector';
-import { Banner } from '@astryxdesign/core/Banner';
-import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
-import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { Heading, Text } from '@astryxdesign/core/Text';
 import useAppStore from '@/store/useAppStore';
+import Screen, { ScreenChips, ScreenSearch } from '@/components/Screen';
 import TaskCard from './TaskCard';
 import TaskInput from './TaskInput';
 import TaskInspector from './TaskInspector';
 import ScheduleTimelineView from './ScheduleTimelineView';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, CheckCircle2, Calendar, AlertTriangle, Layers, Inbox, Clock } from 'lucide-react';
 import { getLocalDateStr } from '@/utils/dateUtils';
 
 const TaskManager = () => {
   const {
     tasks,
-    currentDate,
     addTask,
     updateTask,
     deleteTask,
@@ -30,7 +20,7 @@ const TaskManager = () => {
   const [view, setView] = useState('today'); // today | upcoming | schedule | overdue | all | completed
   const [selectedUpcomingDate, setSelectedUpcomingDate] = useState(null);
   const [priorityFilter, setPriorityFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('smart'); // smart | priority | time
+  const [sortBy] = useState('smart'); // smart | priority | time
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTaskId, setSelectedTaskId] = useState(null);
 
@@ -121,12 +111,12 @@ const TaskManager = () => {
   });
 
   const viewTabs = [
-    { id: 'today', label: 'Today', count: viewCounts.today, icon: Calendar },
-    { id: 'upcoming', label: 'Upcoming', count: viewCounts.upcoming, icon: Layers },
-    { id: 'schedule', label: 'Schedule', count: 0, icon: Clock },
-    { id: 'overdue', label: 'Overdue', count: viewCounts.overdue, icon: AlertTriangle },
-    { id: 'all', label: 'All Open', count: viewCounts.all, icon: Inbox },
-    { id: 'completed', label: 'Logbook', count: viewCounts.completed, icon: CheckCircle2 }
+    { id: 'today', label: 'Today', count: viewCounts.today },
+    { id: 'upcoming', label: 'Upcoming', count: viewCounts.upcoming },
+    { id: 'schedule', label: 'Schedule', count: 0 },
+    { id: 'overdue', label: 'Overdue', count: viewCounts.overdue },
+    { id: 'all', label: 'All open', count: viewCounts.all },
+    { id: 'completed', label: 'Done', count: viewCounts.completed }
   ];
 
   const upcomingStripDays = useMemo(() => {
@@ -145,135 +135,68 @@ const TaskManager = () => {
   }, [todayStr, tasks]);
 
   return (
-    <div className="space-y-6">
-      {/* Editorial Top Header + View Tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <Heading level={1} weight="bold">
-            {viewTabs.find((t) => t.id === view)?.label || 'Today'}
-          </Heading>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-mono text-xs opacity-70">{formattedDate}</span>
-            <Text type="supporting" color="secondary">·</Text>
-            <Text type="supporting" weight="medium">
-              {viewCounts.todayTotal === 0
-                ? 'No tasks scheduled for today'
-                : viewCounts.today === 0
-                ? 'All of today completed'
-                : `${viewCounts.today} remaining today`}
-            </Text>
-          </div>
-        </div>
+    <Screen
+      title="Tasks"
+      meta={`${formattedDate} · ${
+        viewCounts.todayTotal === 0
+          ? 'No tasks scheduled for today'
+          : viewCounts.today === 0
+          ? 'All of today completed'
+          : `${viewCounts.today} remaining today`
+      }`}
+    >
+      <ScreenChips items={viewTabs} value={view} onChange={setView} label="Task views" />
 
-        <div className="overflow-x-auto max-w-full">
-          <TabList value={view} onChange={(val) => setView(val)} size="sm">
-            {viewTabs.map((tab) => (
-              <Tab
-                key={tab.id}
-                value={tab.id}
-                label={tab.count > 0 ? `${tab.label} (${tab.count})` : tab.label}
-                icon={<tab.icon size={16} />}
-              />
-            ))}
-          </TabList>
-        </div>
-      </div>
-
-      {/* Master-Detail Split Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left/Center Primary Stream */}
-        <div className={`${view === 'schedule' && !selectedTask ? 'lg:col-span-12' : 'lg:col-span-8'} space-y-4 min-w-0`}>
+      <div className={`life-task-layout${selectedTask ? ' has-inspector' : ''}${view === 'schedule' ? ' is-schedule' : ''}`}>
+        <div className="life-task-main">
           <TaskInput onAddTask={addTask} />
 
-          {/* Filter & Search Toolbar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="overflow-x-auto max-w-full">
-              <SegmentedControl
-                label="Priority filter"
-                value={priorityFilter}
-                size="sm"
-                onChange={(val) => setPriorityFilter(val)}
-              >
-                <SegmentedControlItem value="all" label="All" />
-                <SegmentedControlItem value="high" label="High" />
-                <SegmentedControlItem value="medium" label="Medium" />
-                <SegmentedControlItem value="low" label="Low" />
-              </SegmentedControl>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-              <div className="w-full sm:w-52">
-                <TextInput
-                  label="Filter tasks"
-                  isLabelHidden
-                  placeholder="Filter tasks..."
-                  value={searchQuery}
-                  onChange={(val) => setSearchQuery(val)}
-                  startIcon={Search}
-                  size="sm"
-                  hasClear
-                />
-              </div>
-
-              <div className="w-40">
-                <Selector
-                  label="Sort order"
-                  isLabelHidden
-                  value={sortBy}
-                  onChange={(val) => setSortBy(val || 'smart')}
-                  size="sm"
-                  options={[
-                    { value: 'smart', label: 'Smart Sort' },
-                    { value: 'priority', label: 'By Priority' },
-                    { value: 'time', label: 'By Time' }
-                  ]}
-                />
-              </div>
-            </div>
+          <div className="life-toolbar">
+            <select
+              className="life-select"
+              aria-label="Priority"
+              value={priorityFilter}
+              onChange={(event) => setPriorityFilter(event.target.value)}
+            >
+              <option value="all">Any priority</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <ScreenSearch
+              label="Filter tasks"
+              placeholder="Filter tasks"
+              value={searchQuery}
+              onChange={setSearchQuery}
+            />
           </div>
 
-          {/* Compact 7-Day Date Strip for Upcoming */}
           {view === 'upcoming' && (
-            <div className="bg-white dark:bg-[#121215] border border-gray-200/80 dark:border-white/[0.08] rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto shadow-xs">
-              {view === 'upcoming' && (
-                <button
-                  onClick={() => setSelectedUpcomingDate(null)}
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${
-                    !selectedUpcomingDate
-                      ? 'bg-rose-500 text-white shadow-xs'
-                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
-                  }`}
-                >
-                  All Days
-                </button>
-              )}
+            <div className="life-chips">
+              <button
+                type="button"
+                className={`life-chip${!selectedUpcomingDate ? ' is-active' : ''}`}
+                onClick={() => setSelectedUpcomingDate(null)}
+              >
+                All days
+              </button>
               {upcomingStripDays.map((day) => {
-                const active =
-                  view === 'schedule'
-                    ? (selectedUpcomingDate || todayStr) === day.dateStr
-                    : selectedUpcomingDate === day.dateStr;
+                const active = selectedUpcomingDate === day.dateStr;
                 return (
                   <button
                     key={day.dateStr}
+                    type="button"
+                    className={`life-chip${active ? ' is-active' : ''}`}
                     onClick={() => setSelectedUpcomingDate(day.dateStr)}
-                    className={`flex-1 min-w-[44px] py-1.5 px-2 rounded-xl flex flex-col items-center transition ${
-                      active
-                        ? 'bg-rose-500 text-white shadow-xs'
-                        : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
-                    }`}
                   >
-                    <span className="text-[10px] font-medium uppercase opacity-80">{day.shortDay}</span>
-                    <span className="text-sm font-bold leading-tight">{day.num}</span>
-                    {day.count > 0 && (
-                      <span className={`w-1 h-1 rounded-full mt-0.5 ${active ? 'bg-white' : 'bg-rose-500'}`} />
-                    )}
+                    {day.shortDay} {day.num}
+                    {day.count > 0 ? ` ${day.count}` : ''}
                   </button>
                 );
               })}
             </div>
           )}
 
-          {/* Task Stream or Time-Block Schedule */}
           {view === 'schedule' ? (
             <ScheduleTimelineView
               tasks={tasks}
@@ -288,43 +211,32 @@ const TaskManager = () => {
           ) : (
           <div className="space-y-4">
             {view === 'today' && overdueTasksForToday.length > 0 && (
-              <div className="space-y-2">
-                <Banner
-                  status="warning"
-                  container="card"
-                  title={`Overdue (${overdueTasksForToday.length})`}
-                  endContent={
-                    <Button
-                      label="Reschedule all to Today"
-                      variant="secondary"
-                      size="sm"
-                      onClick={rescheduleOverdueToToday}
-                    />
-                  }
-                />
-                <Card elevation="low" padding={0}>
-                  <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
-                    {overdueTasksForToday.map((task) => (
-                      <TaskCard
-                        key={task.id}
-                        task={task}
-                        isSelected={selectedTaskId === task.id}
-                        onSelect={(t) => setSelectedTaskId(t.id)}
-                        onToggle={() => toggleTask(task.id)}
-                        onUpdate={(updates) => updateTask(task.id, updates)}
-                        onDelete={() => {
-                          if (selectedTaskId === task.id) setSelectedTaskId(null);
-                          deleteTask(task.id);
-                        }}
-                      />
-                    ))}
-                  </div>
-                </Card>
+              <div>
+                <div className="life-plain-row">
+                  <span>{overdueTasksForToday.length} overdue</span>
+                  <button type="button" className="life-text-btn" onClick={rescheduleOverdueToToday}>
+                    Move to today
+                  </button>
+                </div>
+                {overdueTasksForToday.map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    isSelected={selectedTaskId === task.id}
+                    onSelect={(t) => setSelectedTaskId(t.id)}
+                    onToggle={() => toggleTask(task.id)}
+                    onUpdate={(updates) => updateTask(task.id, updates)}
+                    onDelete={() => {
+                      if (selectedTaskId === task.id) setSelectedTaskId(null);
+                      deleteTask(task.id);
+                    }}
+                  />
+                ))}
               </div>
             )}
 
-          <Card elevation="low" padding={0}>
-            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+          <div>
+            <div>
               <AnimatePresence initial={false}>
                 {filteredTasks.length > 0 ? (
                   filteredTasks.map((task) => (
@@ -350,33 +262,25 @@ const TaskManager = () => {
                     </motion.div>
                   ))
                 ) : (view === 'today' && overdueTasksForToday.length > 0) ? null : (
-                  <div className="py-12 px-6">
+                  <div className="py-6">
                     {view === 'today' && viewCounts.todayTotal > 0 && viewCounts.today === 0 ? (
-                      <EmptyState
-                        title="All caught up for today"
-                        description="You finished every task scheduled for today. Check Upcoming or plan tomorrow."
-                        icon={<CheckCircle2 size={24} />}
-                        isCompact
-                      />
+                      <p className="life-quiet">All caught up for today.</p>
                     ) : (
-                      <EmptyState
-                        title={searchQuery ? `No tasks matching "${searchQuery}"` : 'Nothing in this view yet'}
-                        description="Type above to add a task with date, priority, or #tags."
-                        isCompact
-                      />
+                      <p className="life-quiet">
+                        {searchQuery ? `No tasks matching "${searchQuery}".` : 'Nothing in this view yet. Add a task and it lands here.'}
+                      </p>
                     )}
                   </div>
                 )}
               </AnimatePresence>
             </div>
-          </Card>
+          </div>
           </div>
           )}
         </div>
 
-        {/* Right Detail Inspector & Focus Timer */}
-        {!(view === 'schedule' && !selectedTask) && (
-          <div className="lg:col-span-4 lg:sticky lg:top-6">
+        {selectedTask && (
+          <aside className="life-task-inspector">
             <TaskInspector
               task={selectedTask}
               onUpdate={updateTask}
@@ -392,10 +296,10 @@ const TaskManager = () => {
                 progressPct
               }}
             />
-          </div>
+          </aside>
         )}
       </div>
-    </div>
+    </Screen>
   );
 };
 

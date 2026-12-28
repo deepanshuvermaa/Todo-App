@@ -1,4 +1,3 @@
-import { MonitorDown } from "lucide-react";
 import { useState } from "react";
 import { useInstallMethod } from "../appInstall";
 import { Dialog } from "./Dialog";
@@ -14,14 +13,14 @@ export function InstallAppButton() {
     <>
       <button
         type="button"
-        className="lc-button"
+        className="life-text-btn"
         title="Install LIFE on your Dock, Start menu or desktop"
         onClick={() => {
           if (method.kind === "prompt") void method.install();
           else setHelp(method.text);
         }}
       >
-        <MonitorDown size={16} /> Install app
+        Install app
       </button>
       {help && (
         <Dialog title="Install LIFE" onClose={() => setHelp(null)}>

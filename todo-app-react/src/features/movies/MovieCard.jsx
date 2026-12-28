@@ -23,11 +23,6 @@ const MovieCard = ({
     return 'bg-red-500';
   };
 
-  const formatGenres = (genres) => {
-    if (!Array.isArray(genres)) return '';
-    return genres.slice(0, 3).join(', ');
-  };
-
   const formatCast = (cast) => {
     if (!Array.isArray(cast)) return '';
     return cast.slice(0, 3).join(', ');

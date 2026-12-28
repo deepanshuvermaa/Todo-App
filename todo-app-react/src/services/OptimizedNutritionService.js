@@ -352,7 +352,6 @@ class OptimizedNutritionService {
 
   // Analyze meal text and extract nutrition
   async analyzeMealFromText(text) {
-    const words = text.toLowerCase().split(/\s+/);
     let quantity = 1;
     let unit = 'serving';
     let foodName = '';

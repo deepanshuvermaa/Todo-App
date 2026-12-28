@@ -1,19 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { Card } from '@astryxdesign/core/Card';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Button } from '@astryxdesign/core/Button';
-import { Badge } from '@astryxdesign/core/Badge';
-import { EmptyState } from '@astryxdesign/core/EmptyState';
+import Screen, { ScreenChips, ScreenSearch } from '@/components/Screen';
 import useAppStore from '@/store/useAppStore';
 import JournalEntry from './JournalEntry';
 import JournalCalendar from './JournalCalendar';
 import JournalStats from './JournalStats';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Smile, SmilePlus, Meh, Frown, AlertCircle, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const DailyJournal = () => {
   const { journalEntries, addJournalEntry, updateJournalEntry, deleteJournalEntry } = useAppStore();
@@ -170,71 +163,48 @@ const DailyJournal = () => {
   };
 
   return (
-    <div className="daily-journal space-y-6">
+    <Screen title="Journal" meta={`${stats.currentStreak} ${stats.currentStreak === 1 ? 'day' : 'days'} streak · ${stats.totalEntries} ${stats.totalEntries === 1 ? 'entry' : 'entries'}`}>
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <Heading level={1} weight="bold">Daily Journal</Heading>
-          <Text type="supporting" color="secondary">
-            {stats.currentStreak} day streak · {stats.totalEntries} total entries
-          </Text>
-        </div>
-
-        <SegmentedControl
-          label="Journal view"
-          value={viewMode}
-          size="sm"
-          onChange={(val) => setViewMode(val)}
-        >
-          <SegmentedControlItem value="write" label="Write" />
-          <SegmentedControlItem value="calendar" label="Calendar" />
-          <SegmentedControlItem value="insights" label="Insights" />
-        </SegmentedControl>
-      </div>
+      <ScreenChips
+        items={[
+          { id: 'write', label: 'Write' },
+          { id: 'calendar', label: 'Calendar' },
+          { id: 'insights', label: 'Insights' }
+        ]}
+        value={viewMode}
+        onChange={setViewMode}
+        label="Journal views"
+      />
 
       <div className="space-y-4">
         {viewMode !== 'write' && (
-          <TextInput
-            label="Search entries"
-            isLabelHidden
-            placeholder="Search entries..."
-            value={searchTerm}
-            onChange={(val) => setSearchTerm(val)}
-            startIcon={Search}
-            hasClear
-          />
+          <div className="life-toolbar">
+            <ScreenSearch
+              label="Search entries"
+              placeholder="Search entries"
+              value={searchTerm}
+              onChange={setSearchTerm}
+            />
+          </div>
         )}
 
         {viewMode === 'write' && (
-          <Card elevation="low" padding={4}>
-            <div className="flex items-center justify-between">
-              <IconButton
-                label="Previous day"
-                icon={<ChevronLeft size={16} />}
-                variant="secondary"
-                size="sm"
-                onClick={() => handleDateChange(-1)}
-              />
-
-              <div className="text-center">
-                <Heading level={4} weight="semibold">{formatDate(selectedDate)}</Heading>
-                <Text type="supporting" color="secondary">{selectedDate}</Text>
-              </div>
-
-              <IconButton
-                label="Next day"
-                icon={<ChevronRight size={16} />}
-                variant="secondary"
-                size="sm"
-                isDisabled={selectedDate >= new Date().toISOString().split('T')[0]}
+            <div className="life-plain-row">
+              <button type="button" className="life-text-btn" aria-label="Previous day" onClick={() => handleDateChange(-1)}>
+                <ChevronLeft size={16} />
+              </button>
+              <strong>{formatDate(selectedDate)}</strong>
+              <button
+                type="button"
+                className="life-text-btn"
+                aria-label="Next day"
+                disabled={selectedDate >= new Date().toISOString().split('T')[0]}
                 onClick={() => handleDateChange(1)}
-              />
+              >
+                <ChevronRight size={16} />
+              </button>
             </div>
-          </Card>
         )}
-
-        <JournalStats stats={stats} />
       </div>
 
       {/* Main Content */}
@@ -258,24 +228,22 @@ const DailyJournal = () => {
       )}
 
       {viewMode === 'insights' && (
-        <div className="space-y-6">
-          {/* Mood Filter */}
-          <div className="flex gap-2 mb-4">
+        <div className="space-y-4">
+          <JournalStats stats={stats} />
+          <div className="life-chips">
             <button
+              type="button"
               onClick={() => setFilterMood('all')}
-              className={`px-3 py-1.5 rounded-lg text-sm ${
-                filterMood === 'all' ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-700'
-              }`}
+              className={`life-chip${filterMood === 'all' ? ' is-active' : ''}`}
             >
-              All Moods
+              All moods
             </button>
             {['amazing', 'good', 'okay', 'bad', 'terrible'].map(mood => (
               <button
                 key={mood}
+                type="button"
                 onClick={() => setFilterMood(mood)}
-                className={`px-3 py-1.5 rounded-lg text-sm ${
-                  filterMood === mood ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-700'
-                }`}
+                className={`life-chip${filterMood === mood ? ' is-active' : ''}`}
               >
                 {mood.charAt(0).toUpperCase() + mood.slice(1)}
               </button>
@@ -292,91 +260,54 @@ const DailyJournal = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ delay: index * 0.05 }}
-                  className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-200 dark:border-gray-700"
+                  className="life-plain-block"
                 >
-                  <div className="flex justify-between items-start mb-3">
+                  <div className="life-plain-row">
                     <div>
-                      <h3 className="font-semibold text-lg">
-                        {formatDate(entry.date)}
-                      </h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        {entry.mood && (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400">
-                            {getMoodIcon(entry.mood)}
-                            <span className="capitalize">{entry.mood}</span>
-                          </span>
-                        )}
-                        {entry.weather && (
-                          <span className="text-sm text-gray-500">{entry.weather}</span>
-                        )}
-                      </div>
+                      <strong>{formatDate(entry.date)}</strong>
+                      <p className="life-quiet">
+                        {[entry.mood, entry.weather].filter(Boolean).join(' · ') || 'No mood logged'}
+                      </p>
                     </div>
                     <button
+                      type="button"
                       onClick={() => {
                         setSelectedDate(entry.date);
                         setViewMode('write');
                       }}
-                      className="text-blue-600 hover:text-blue-700"
+                      className="life-text-btn"
                     >
                       Edit
                     </button>
                   </div>
 
                   {entry.content && (
-                    <p className="text-gray-700 dark:text-gray-300 mb-3 line-clamp-3">
-                      {entry.content}
+                    <p className="life-quiet">{entry.content}</p>
+                  )}
+
+                  {entry.gratitude && entry.gratitude.filter(Boolean).length > 0 && (
+                    <p className="life-quiet">
+                      Grateful for: {entry.gratitude.filter(Boolean).join(' · ')}
                     </p>
                   )}
 
-                  {entry.gratitude && entry.gratitude.length > 0 && (
-                    <div className="mb-3">
-                      <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
-                        Grateful for:
-                      </p>
-                      <ul className="list-disc list-inside text-sm text-gray-600 dark:text-gray-400">
-                        {entry.gratitude.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
                   {entry.tags && entry.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {entry.tags.map((tag, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs"
-                        >
-                          #{tag}
-                        </span>
-                      ))}
-                    </div>
+                    <p className="life-quiet">{entry.tags.map((tag) => `#${tag}`).join(' ')}</p>
                   )}
                 </motion.div>
               ))
             ) : (
-              <div className="text-center py-12 text-gray-400">
-                <p className="text-lg">No entries found</p>
-              </div>
+              <p className="life-quiet">
+                {searchTerm || filterMood !== 'all'
+                  ? 'No journal entries match this search. Clear the search, or write today’s page.'
+                  : 'No journal entries yet. Write today’s page and it will show up here.'}
+              </p>
             )}
           </AnimatePresence>
         </div>
       )}
-    </div>
+    </Screen>
   );
-};
-
-const getMoodIcon = (mood) => {
-  const cls = "w-4 h-4";
-  const moods = {
-    amazing: <SmilePlus className={cls} />,
-    good: <Smile className={cls} />,
-    okay: <Meh className={cls} />,
-    bad: <Frown className={cls} />,
-    terrible: <AlertCircle className={cls} />
-  };
-  return moods[mood] || <Meh className={cls} />;
 };
 
 export default DailyJournal;

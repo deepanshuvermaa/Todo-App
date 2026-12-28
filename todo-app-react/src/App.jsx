@@ -1,10 +1,6 @@
 import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { Theme } from '@astryxdesign/core/theme';
-import { AppShell } from '@astryxdesign/core/AppShell';
-import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
-import { Button } from '@astryxdesign/core/Button';
-import { IconButton } from '@astryxdesign/core/IconButton';
 import { Text } from '@astryxdesign/core/Text';
 import { themes, defaultThemeSlug } from '@/astryx-themes';
 import useAppStore from '@/store/useAppStore';
@@ -18,15 +14,15 @@ import GlobalVoiceButton from './components/GlobalVoiceButton';
 import LivePushBanner from './components/LivePushBanner';
 import InteractiveOnboarding from './components/Onboarding/InteractiveOnboarding';
 import LoadingScreen from './components/LoadingScreen';
-import BrandMark from './components/BrandMark';
 import { consumeAndRunPendingGoogleSync } from './services/googleConnectorsService';
 import { pushLiveNotification } from './services/notificationService';
 import AuthModal from '@/features/auth/AuthModal';
 import LandingPage from '@/pages/LandingPage';
 import useKeyboardShortcuts from '@/hooks/useKeyboardShortcuts';
-import { Search, Plus, Compass, Menu } from 'lucide-react';
+import NavIcon from './components/NavIcons';
 import { canvasAppRoutes, canvasPublicRoutes, configureCanvas } from '@/features/canvas';
 import './index.css';
+import './styles/life-world.css';
 
 const ExpenseManager = lazy(() => import('@/features/expenses/ExpenseManager'));
 const NotesManager = lazy(() => import('@/features/notes/NotesManager'));
@@ -46,29 +42,6 @@ const About = lazy(() => import('@/features/about/About'));
 const SundayRitual = lazy(() => import('@/features/sundayRitual/SundayRitual'));
 const AdminPanel = lazy(() => import('@/features/admin/AdminPanel'));
 
-const ROUTE_TITLES = {
-  '/': 'Daily Overview',
-  '/tasks': 'Tasks & Focus',
-  '/expenses': 'Expenses & Budget',
-  '/notes': 'Notes Vault',
-  '/canvas': 'LIFEDraw',
-  '/habits': 'Habits & Streaks',
-  '/meals': 'Nutrition & Meals',
-  '/alarms': 'Focus Timer & Alarms',
-  '/movies': 'Watchlist',
-  '/journal': 'Daily Journal',
-  '/reminders': 'Reminders',
-  '/bucket': 'Bucket List',
-  '/sunday-ritual': 'Sunday Weekly Ritual',
-  '/links': 'Saved Links',
-  '/voice': 'Voice Commands',
-  '/ocr': 'Text Extract',
-  '/history': 'Activity History',
-  '/admin': 'Admin Console',
-  '/about': 'About LIFE',
-  '/settings': 'Settings'
-};
-
 function AppContent() {
   const {
     initialize,
@@ -82,9 +55,6 @@ function AppContent() {
   const isAdmin = !isGuest && userRole === 'super_admin';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isMobileViewport, setIsMobileViewport] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  );
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
       return localStorage.getItem('life_sidebar_collapsed') === 'true';
@@ -94,17 +64,10 @@ function AppContent() {
   });
   const [searchOpen, setSearchOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
   const [showOnboarding, setShowOnboarding] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const sync = () => setIsMobileViewport(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -114,7 +77,7 @@ function AppContent() {
     setSidebarCollapsed(next);
     try {
       localStorage.setItem('life_sidebar_collapsed', String(next));
-    } catch {}
+    } catch { /* ignore */ }
   };
 
   const handleToggleSidebarMenu = () => {
@@ -200,6 +163,12 @@ function AppContent() {
     }
   }, [darkMode]);
 
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    document.documentElement.classList.add('life-app-open');
+    return () => document.documentElement.classList.remove('life-app-open');
+  }, [isAuthenticated]);
+
   useKeyboardShortcuts([
     { keys: ['ctrl+k'], handler: () => setSearchOpen(true), description: 'Open global search' },
     { keys: ['meta+k'], handler: () => setSearchOpen(true), description: 'Open global search (Mac)' },
@@ -214,7 +183,6 @@ function AppContent() {
     { keys: [','], handler: () => navigate('/settings'), description: 'Go to Settings' }
   ]);
 
-  // Canvas share links open without an account, so they sit outside the sign-in gate.
   if (location.pathname.startsWith('/canvas/s/')) {
     return (
       <Theme theme={themes[defaultThemeSlug]} mode={darkMode ? 'dark' : 'light'}>
@@ -239,11 +207,19 @@ function AppContent() {
     return (
       <>
         <LandingPage
-          onLogin={() => setShowAuthModal(true)}
+          onLogin={() => {
+            setAuthMode('login');
+            setShowAuthModal(true);
+          }}
+          onSignup={() => {
+            setAuthMode('signup');
+            setShowAuthModal(true);
+          }}
           onTryGuest={() => enterGuestMode()}
         />
         {showAuthModal && (
           <AuthModal
+            initialMode={authMode}
             onSuccess={() => {
               setShowAuthModal(false);
               initialize();
@@ -259,22 +235,10 @@ function AppContent() {
     );
   }
 
-  const pageTitle =
-    location.pathname === '/admin' && !isAdmin
-      ? 'Daily Overview'
-      : location.pathname.startsWith('/canvas/')
-      ? 'LIFEDraw'
-      : ROUTE_TITLES[location.pathname] || 'LIFE Workspace';
-  const todayLabel = new Date().toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric'
-  });
-
   return (
     <Theme theme={themes[defaultThemeSlug]} mode={darkMode ? 'dark' : 'light'}>
       <ErrorBoundary>
-        <div className="app min-h-screen">
+        <div className="app life-app min-h-screen">
           <LivePushBanner />
           <InteractiveOnboarding
             forceOpen={showOnboarding}
@@ -299,129 +263,91 @@ function AppContent() {
             }}
           />
 
-          <AppShell
-            height={isMobileViewport ? 'auto' : 'fill'}
-            variant="wash"
-            contentPadding={0}
-            topNav={
-              <TopNav
-                label="LIFE Workspace"
-                heading={
-                  <div className="flex items-center gap-2 min-w-0">
-                    <IconButton
-                      label="Toggle navigation menu"
-                      icon={<Menu size={18} />}
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleToggleSidebarMenu}
-                      aria-expanded={!sidebarCollapsed}
-                    />
-                    <TopNavHeading
-                      heading={pageTitle}
-                      subheading={todayLabel}
-                      logo={<BrandMark size={24} />}
-                      onClick={() => navigate('/')}
-                    />
-                  </div>
-                }
-                endContent={
-                  <div className="flex items-center gap-2">
-                    <div className="hidden md:block">
-                      <Button
-                        label="Guide"
-                        icon={<Compass size={16} />}
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setShowOnboarding(true)}
-                      />
-                    </div>
+          <div className={`lw-shell${sidebarCollapsed ? ' is-collapsed' : ''}`}>
+            <button
+              type="button"
+              className={`lw-nav-backdrop${mobileMenuOpen ? ' is-open' : ''}`}
+              aria-label="Close navigation"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <Sidebar
+              onClose={() => setMobileMenuOpen(false)}
+              mobileOpen={mobileMenuOpen}
+              collapsible={{
+                isCollapsed: sidebarCollapsed,
+                onCollapsedChange: handleSetSidebarCollapsed,
+                hasButton: false
+              }}
+            />
 
-                    <div className="hidden sm:block" data-tour="global-search">
-                      <Button
-                        label="Search (Ctrl+K)"
-                        icon={<Search size={16} />}
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setSearchOpen(true)}
-                      />
-                    </div>
-                    <div className="sm:hidden" data-tour="global-search">
-                      <IconButton
-                        label="Search workspace"
-                        icon={<Search size={16} />}
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setSearchOpen(true)}
-                      />
-                    </div>
+            <div className="lw-stage">
+              <header className="lw-top">
+                <button
+                  type="button"
+                  className="lw-icon-btn lw-menu-btn"
+                  aria-label="Toggle navigation menu"
+                  aria-expanded={window.innerWidth < 768 ? mobileMenuOpen : !sidebarCollapsed}
+                  onClick={handleToggleSidebarMenu}
+                >
+                  <NavIcon name="menu" />
+                </button>
+                <button
+                  type="button"
+                  className="lw-search"
+                  data-tour="global-search"
+                  onClick={() => setSearchOpen(true)}
+                >
+                  Search or capture
+                  <kbd>Ctrl K</kbd>
+                </button>
+                <button
+                  type="button"
+                  className="lw-icon-btn"
+                  aria-label="Replay setup"
+                  onClick={() => setShowOnboarding(true)}
+                >
+                  <NavIcon name="compass" />
+                </button>
+                <GlobalVoiceButton />
+              </header>
 
-                    <div className="hidden sm:block" data-tour="new-task">
-                      <Button
-                        label="New Task"
-                        icon={<Plus size={16} />}
-                        variant="primary"
-                        size="sm"
-                        onClick={() => navigate('/tasks')}
-                      />
+              <main className="lw-main">
+                <Suspense
+                  fallback={
+                    <div className="py-20 text-center">
+                      <Text type="supporting" color="secondary">
+                        Opening this page
+                      </Text>
                     </div>
-
-                    <GlobalVoiceButton />
-                  </div>
-                }
-              />
-            }
-            sideNav={
-              <Sidebar
-                onClose={() => setMobileMenuOpen(false)}
-                collapsible={{
-                  isCollapsed: sidebarCollapsed,
-                  onCollapsedChange: handleSetSidebarCollapsed,
-                  hasButton: false
-                }}
-              />
-            }
-            mobileNav={{
-              hasToggle: false,
-              isOpen: mobileMenuOpen,
-              onOpenChange: setMobileMenuOpen
-            }}
-          >
-            <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 pt-3 sm:pt-5 pb-24 md:pb-8">
-              <Suspense
-                fallback={
-                  <div className="py-20 text-center">
-                    <Text type="supporting" color="secondary">
-                      Loading workspace module...
-                    </Text>
-                  </div>
-                }
-              >
-                <Routes>
-                  <Route path="/" element={<Dashboard />} />
-                  <Route path="/tasks" element={<TaskManager />} />
-                  <Route path="/expenses" element={<ExpenseManager />} />
-                  <Route path="/notes" element={<NotesManager />} />
-                  {canvasAppRoutes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
-                  <Route path="/habits" element={<HabitTracker />} />
-                  <Route path="/meals" element={<MealTracker />} />
-                  <Route path="/alarms" element={<AlarmManager />} />
-                  <Route path="/movies" element={<SimpleMovieRecommendations />} />
-                  <Route path="/journal" element={<DailyJournal />} />
-                  <Route path="/reminders" element={<CallReminders />} />
-                  <Route path="/bucket" element={<BucketList />} />
-                  <Route path="/voice" element={<VoiceCommands />} />
-                  <Route path="/ocr" element={<TextExtraction />} />
-                  <Route path="/links" element={<LinkManager />} />
-                  <Route path="/history" element={<History />} />
-                  <Route path="/sunday-ritual" element={<SundayRitual />} />
-                  <Route path="/admin" element={isAdmin ? <AdminPanel /> : <Dashboard />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/settings" element={<Settings />} />
-                  <Route path="*" element={<Dashboard />} />
-                </Routes>
-              </Suspense>
+                  }
+                >
+                  <Routes>
+                    <Route path="/" element={<Dashboard />} />
+                    <Route path="/tasks" element={<TaskManager />} />
+                    <Route path="/expenses" element={<ExpenseManager />} />
+                    <Route path="/notes" element={<NotesManager />} />
+                    {canvasAppRoutes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
+                    <Route path="/habits" element={<HabitTracker />} />
+                    <Route path="/meals" element={<MealTracker />} />
+                    <Route path="/alarms" element={<AlarmManager />} />
+                    <Route path="/movies" element={<SimpleMovieRecommendations />} />
+                    <Route path="/journal" element={<DailyJournal />} />
+                    <Route path="/reminders" element={<CallReminders />} />
+                    <Route path="/bucket" element={<BucketList />} />
+                    <Route path="/voice" element={<VoiceCommands />} />
+                    <Route path="/ocr" element={<TextExtraction />} />
+                    <Route path="/links" element={<LinkManager />} />
+                    <Route path="/history" element={<History />} />
+                    <Route path="/sunday-ritual" element={<SundayRitual />} />
+                    <Route path="/admin" element={isAdmin ? <AdminPanel /> : <Dashboard />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/settings" element={<Settings />} />
+                    <Route path="*" element={<Dashboard />} />
+                  </Routes>
+                </Suspense>
+              </main>
             </div>
-          </AppShell>
+          </div>
 
           <MobileBottomNav onOpenMenu={() => setMobileMenuOpen(true)} />
           {showAuthModal && (

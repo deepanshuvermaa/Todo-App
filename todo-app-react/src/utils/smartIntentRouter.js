@@ -16,7 +16,7 @@ const CALL_REMIND_RE = /\b(call|phone|ring|dial|remind|reminder|follow[\s-]?up|c
 const HABIT_RE = /\b(habit|streak|meditated|meditate|workout|exercised|exercise|journaled|read \d+ pages|drank \d+l|completed habit)\b/i;
 const MOVIE_RE = /\b(watch|watched|movie|film|series|show|episode)\b/i;
 const URL_RE = /(https?:\/\/[^\s]+|www\.[^\s]+)/i;
-const NOTE_PREFIX_RE = /^(note|idea|memo|jot|draft|summary)\s*[:\-]\s*/i;
+const NOTE_PREFIX_RE = /^(note|idea|memo|jot|draft|summary)\s*[:-]\s*/i;
 
 function splitCompoundSegments(raw) {
   const cleaned = String(raw || '').trim();
@@ -143,7 +143,7 @@ function parseSingleSegment(segment, existingHabits = []) {
     let domain = rawUrl;
     try {
       domain = new URL(rawUrl).hostname.replace(/^www\./, '');
-    } catch {}
+    } catch { /* ignore */ }
     return [{
       type: 'link',
       label: `Link · ${domain}`,
@@ -261,7 +261,7 @@ function parseSingleSegment(segment, existingHabits = []) {
   }];
 
   // Whenever user includes an explicit time (e.g. "by 4pm today") OR mentions call/remind, also create a paired Reminder
-  const phoneMatch = trimmed.match(/(\+?\d[\d\s\-]{7,13}\d)/);
+  const phoneMatch = trimmed.match(/(\+?\d[\d\s-]{7,13}\d)/);
   if (parsed.time || CALL_REMIND_RE.test(trimmed)) {
     const reminderName = finalTaskText.slice(0, 64);
     actions.push({

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Users, ScrollText, Check } from 'lucide-react';
 import useAppStore from '@/store/useAppStore';
+import Screen from '@/components/Screen';
 
 export default function AdminPanel() {
   const { userEmail, userRole, isGuest } = useAppStore();
@@ -93,17 +94,22 @@ export default function AdminPanel() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-900 rounded-2xl p-6 text-white shadow-xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <Screen
+      title="Admin"
+      meta="Users, permissions, and access"
+      actions={
+        <button
+          onClick={() => setShowCreateModal(true)}
+          className="life-chip is-active"
+        >
+          Create user
+        </button>
+      }
+    >
+      <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/40 border border-indigo-400/30">SuperAdmin Root</span>
-              <span className="text-xs text-indigo-200">Cloudflare D1 Protected</span>
-            </div>
-            <h1 className="text-2xl font-bold mt-2">Enterprise Administration & RBAC</h1>
-            <p className="text-sm text-indigo-200 mt-1">Manage users, permissions, activity streams, and access credentials</p>
+            <p className="life-quiet">Signed in as {userEmail}</p>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -136,7 +142,6 @@ export default function AdminPanel() {
             <span>Activity & Audit Logs ({logs.length})</span>
           </button>
         </div>
-      </div>
 
       {message && (
         <div className="p-4 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 rounded-xl text-sm font-medium flex items-center gap-2">
@@ -350,5 +355,6 @@ export default function AdminPanel() {
         </div>
       )}
     </div>
+    </Screen>
   );
 }

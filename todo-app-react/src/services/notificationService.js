@@ -29,7 +29,7 @@ export function emitLiveBanner(payload) {
   listeners.forEach((fn) => {
     try {
       fn(notification);
-    } catch {}
+    } catch { /* ignore */ }
   });
   return notification;
 }
@@ -45,7 +45,7 @@ export async function pushLiveNotification(payload = {}) {
       const options = {
         body: osBody,
         icon: '/pwa-192x192.png?v=5',
-        badge: '/favicon.svg?v=5',
+        badge: '/favicon.svg?v=8',
         tag: payload.tag || 'life-live-push',
         renotify: true,
         requireInteraction: !!payload.requireInteraction,

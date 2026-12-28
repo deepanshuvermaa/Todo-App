@@ -82,7 +82,7 @@ class HapticAudio {
 
       osc.start(now);
       osc.stop(now + 0.04);
-    } catch {}
+    } catch { /* ignore */ }
   }
 }
 

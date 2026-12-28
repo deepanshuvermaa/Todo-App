@@ -1,35 +1,17 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { VStack } from '@astryxdesign/core/Stack';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Spinner } from '@astryxdesign/core/Spinner';
 import BrandMark from '@/components/BrandMark';
+import '@/styles/life-world.css';
 
 const LoadingScreen = () => {
   return (
     <div
       className="min-h-screen flex items-center justify-center"
-      style={{ backgroundColor: 'var(--color-background-body, #F1F4F7)' }}
+      style={{ background: 'var(--lw-bg)', color: 'var(--lw-ink)', fontFamily: 'var(--lw-font)' }}
     >
-      <VStack gap={4} hAlign="center" vAlign="center">
-        <motion.div
-          animate={{ scale: [0.96, 1.03, 0.96], opacity: [0.85, 1, 0.85] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <BrandMark size={48} />
-        </motion.div>
-        <VStack gap={1} hAlign="center">
-          <Heading level={4} weight="semibold">
-            LIFE Workspace
-          </Heading>
-          <div className="flex items-center gap-2">
-            <Spinner size="sm" />
-            <Text type="supporting" color="secondary">
-              Initializing local vault...
-            </Text>
-          </div>
-        </VStack>
-      </VStack>
+      <div style={{ textAlign: 'center' }}>
+        <BrandMark size={28} />
+        <p style={{ marginTop: 12, fontSize: 14, color: 'var(--lw-muted)' }}>Opening LIFE</p>
+      </div>
     </div>
   );
 };

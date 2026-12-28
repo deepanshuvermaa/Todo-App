@@ -1,35 +1,11 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card } from '@astryxdesign/core/Card';
-import { Button } from '@astryxdesign/core/Button';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Badge } from '@astryxdesign/core/Badge';
-import { Banner } from '@astryxdesign/core/Banner';
-import { Text } from '@astryxdesign/core/Text';
 import useAppStore from '@/store/useAppStore';
 import { planSmartIntents, executeSmartIntents } from '@/utils/smartIntentRouter';
 import { collectSpeechTranscript } from '@/utils/speechCapture';
 import { pushLiveNotification } from '@/services/notificationService';
 import { haptics } from '@/utils/haptics';
-import {
-  Mic,
-  MicOff,
-  CornerDownLeft,
-  ArrowRight,
-  RotateCcw
-} from 'lucide-react';
-
-const BADGE_VARIANTS = {
-  task: 'blue',
-  reminder: 'yellow',
-  expense: 'green',
-  meal: 'orange',
-  note: 'neutral',
-  link: 'cyan',
-  habit_toggle: 'purple',
-  habit_create: 'purple',
-  movie: 'pink'
-};
+import { Mic, MicOff } from 'lucide-react';
 
 const OmniCaptureBar = () => {
   const navigate = useNavigate();
@@ -43,7 +19,7 @@ const OmniCaptureBar = () => {
 
   useEffect(() => {
     return () => {
-      try { recognitionRef.current?.stop(); } catch {}
+      try { recognitionRef.current?.stop(); } catch { /* ignore */ }
     };
   }, []);
 
@@ -104,7 +80,7 @@ const OmniCaptureBar = () => {
 
   const toggleMic = () => {
     if (listening) {
-      try { recognitionRef.current?.stop(); } catch {}
+      try { recognitionRef.current?.stop(); } catch { /* ignore */ }
       setListening(false);
       return;
     }
@@ -149,97 +125,73 @@ const OmniCaptureBar = () => {
   };
 
   return (
-    <Card elevation="low" padding={3}>
-      <div className="space-y-2.5">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            runCapture();
-          }}
-          className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 transition ${
-            listening
-              ? 'border-[#225BFF] bg-blue-500/10 ring-2 ring-[#225BFF]/20'
-              : 'border-black/10 dark:border-white/[0.12] focus-within:border-[#225BFF]'
-          }`}
+    <div className="life-capture">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          runCapture();
+        }}
+        className={listening ? 'is-listening' : undefined}
+      >
+        <button
+          type="button"
+          className="life-text-btn"
+          aria-label={listening ? 'Stop listening' : 'Speak naturally'}
+          onClick={toggleMic}
         >
-          <IconButton
-            label={listening ? 'Stop listening' : 'Speak naturally'}
-            icon={listening ? <MicOff size={16} /> : <Mic size={16} />}
-            variant={listening ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={toggleMic}
-          />
+          {listening ? <MicOff size={16} /> : <Mic size={16} />}
+        </button>
 
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={
-              listening
-                ? 'Listening... speak your full note, task, or expense'
-                : 'Capture a task, expense, reminder, meal, or note...'
-            }
-            className="flex-1 bg-transparent text-sm focus:outline-none min-w-0 px-1 placeholder:text-zinc-400"
-          />
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={
+            listening
+              ? 'Listening...'
+              : 'Capture a task, expense, or note...'
+          }
+        />
 
-          {input.trim() && (
-            <Button
-              type="submit"
-              label={submitting ? 'Routing...' : 'Add'}
-              icon={<CornerDownLeft size={15} />}
-              variant="primary"
-              size="sm"
-              isDisabled={submitting}
-              isLoading={submitting}
-              onClick={() => runCapture()}
-            />
-          )}
-        </form>
-
-        {plannedActions.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <Text type="supporting" color="secondary">Routes to:</Text>
-            {plannedActions.map((act, idx) => (
-              <Badge
-                key={idx}
-                label={`${act.label} · ${act.summary}`}
-                variant={BADGE_VARIANTS[act.type] || 'neutral'}
-              />
-            ))}
-          </div>
+        {input.trim() && (
+          <button
+            type="submit"
+            className="lw-btn lw-btn-primary lw-btn-small"
+            disabled={submitting}
+          >
+            {submitting ? 'Saving…' : 'Add'}
+          </button>
         )}
+      </form>
 
-        {lastResult && (
-          <Banner
-            status="success"
-            container="card"
-            title={`Sorted into ${lastResult.saved.map((s) => s.label).join(' + ')}`}
-            endContent={
-              <div className="flex items-center gap-2">
-                {lastResult.saved[0]?.targetPath && (
-                  <Button
-                    label="Open"
-                    icon={<ArrowRight size={16} />}
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => navigate(lastResult.saved[0].targetPath)}
-                  />
-                )}
-                <Button
-                  label="Undo"
-                  icon={<RotateCcw size={16} />}
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleUndo}
-                />
-              </div>
-            }
-          />
-        )}
+      {plannedActions.length > 0 && (
+        <p className="life-quiet">
+          Saves to {plannedActions.map((act) => act.label).join(', ')}
+        </p>
+      )}
 
-        {voiceError && <Banner status="error" container="card" title={voiceError} />}
-      </div>
-    </Card>
+      {lastResult && (
+        <div className="life-plain-row">
+          <span>Saved to {lastResult.saved.map((s) => s.label).join(', ')}</span>
+          <span>
+            {lastResult.saved[0]?.targetPath && (
+              <button
+                type="button"
+                className="life-text-btn"
+                onClick={() => navigate(lastResult.saved[0].targetPath)}
+              >
+                Open
+              </button>
+            )}
+            <button type="button" className="life-text-btn" onClick={handleUndo}>
+              Undo
+            </button>
+          </span>
+        </div>
+      )}
+
+      {voiceError && <p className="life-quiet">{voiceError}</p>}
+    </div>
   );
 };
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, Timer, Watch, Play, Pause, RotateCcw, Flag, VolumeX } from 'lucide-react';
 import AlarmSoundManager from './AlarmSoundManager';
 
 const DigitalTimer = ({ currentTime }) => {
@@ -106,34 +105,30 @@ const DigitalTimer = ({ currentTime }) => {
         initial={{ scale: 1 }}
         animate={{ scale: [1, 1.02, 1] }}
         transition={{ duration: 0.5 }}
-        className="text-6xl md:text-8xl font-mono font-bold mb-4"
-        style={{
-          color: '#3b82f6',
-          textShadow: '0 2px 4px rgba(0, 0, 0, 0.1)'
-        }}
+        className="text-5xl md:text-6xl font-mono font-semibold mb-2"
       >
         {currentTime.toLocaleTimeString()}
       </motion.div>
-      <div className="text-xl text-gray-500 dark:text-gray-400">
+      <p className="life-quiet">
         {currentTime.toLocaleDateString('en-US', {
           weekday: 'long',
           year: 'numeric',
           month: 'long',
           day: 'numeric'
         })}
-      </div>
+      </p>
     </div>
   );
 
   const renderCountdown = () => (
     <div className="text-center">
       <div className="mb-6">
-        <h3 className="text-2xl font-bold mb-4">Countdown Timer</h3>
+        <h2>Timer</h2>
 
         {!countdownActive && countdownTime === 0 && (
           <div className="grid grid-cols-3 gap-4 max-w-xs mx-auto mb-4">
             <div>
-              <label className="block text-sm text-gray-500 mb-1">Hours</label>
+              <label className="life-quiet">Hours</label>
               <input
                 type="number"
                 min="0"
@@ -144,7 +139,7 @@ const DigitalTimer = ({ currentTime }) => {
               />
             </div>
             <div>
-              <label className="block text-sm text-gray-500 mb-1">Minutes</label>
+              <label className="life-quiet">Minutes</label>
               <input
                 type="number"
                 min="0"
@@ -155,7 +150,7 @@ const DigitalTimer = ({ currentTime }) => {
               />
             </div>
             <div>
-              <label className="block text-sm text-gray-500 mb-1">Seconds</label>
+              <label className="life-quiet">Seconds</label>
               <input
                 type="number"
                 min="0"
@@ -173,10 +168,7 @@ const DigitalTimer = ({ currentTime }) => {
             scale: countdownActive && countdownTime <= 10 && countdownTime > 0 ? [1, 1.1, 1] : 1
           }}
           transition={{ duration: 0.5, repeat: countdownTime <= 10 && countdownTime > 0 ? Infinity : 0 }}
-          className="text-6xl md:text-8xl font-mono font-bold mb-4"
-          style={{
-            color: countdownTime <= 10 && countdownTime > 0 ? '#ef4444' : 'inherit'
-          }}
+          className="text-5xl md:text-6xl font-mono font-semibold mb-2"
         >
           {formatTime(countdownTime)}
         </motion.div>
@@ -185,36 +177,32 @@ const DigitalTimer = ({ currentTime }) => {
           {isRinging && (
             <button
               onClick={stopRinging}
-              className="px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold flex items-center gap-2 animate-pulse"
+              className="lw-btn lw-btn-primary lw-btn-small"
             >
-              <VolumeX className="w-4 h-4" />
-              Stop Alarm
+              Stop alarm
             </button>
           )}
           {!countdownActive ? (
             <button
               onClick={startCountdown}
-              className="btn-primary flex items-center gap-2"
+              className="lw-btn lw-btn-primary lw-btn-small"
               disabled={countdownInput.hours === 0 && countdownInput.minutes === 0 && countdownInput.seconds === 0}
             >
-              <Play className="w-4 h-4" />
               Start
             </button>
           ) : (
             <button
               onClick={() => setCountdownActive(false)}
-              className="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 transition-colors flex items-center gap-2"
+              className="lw-btn lw-btn-secondary lw-btn-small"
             >
-              <Pause className="w-4 h-4" />
               Pause
             </button>
           )}
 
           <button
             onClick={resetCountdown}
-            className="btn-secondary flex items-center gap-2"
+            className="lw-btn lw-btn-secondary lw-btn-small"
           >
-            <RotateCcw className="w-4 h-4" />
             Reset
           </button>
         </div>
@@ -225,20 +213,16 @@ const DigitalTimer = ({ currentTime }) => {
   const renderStopwatch = () => (
     <div className="text-center">
       <div className="mb-6">
-        <h3 className="text-2xl font-bold mb-4">Stopwatch</h3>
+        <h2>Stopwatch</h2>
 
-        <div className="text-6xl md:text-8xl font-mono font-bold mb-4">
+        <div className="text-5xl md:text-6xl font-mono font-semibold mb-2">
           {formatTime(stopwatchTime / 100, true)}
         </div>
 
-        <div className="flex gap-4 justify-center mb-6">
+        <div className="flex gap-2 justify-center mb-6">
           <button
             onClick={startStopwatch}
-            className={`px-6 py-2 rounded-lg transition-colors ${
-              stopwatchActive
-                ? 'bg-red-500 text-white hover:bg-red-600'
-                : 'bg-green-500 text-white hover:bg-green-600'
-            }`}
+            className="lw-btn lw-btn-primary lw-btn-small"
           >
             {stopwatchActive ? 'Stop' : 'Start'}
           </button>
@@ -246,7 +230,7 @@ const DigitalTimer = ({ currentTime }) => {
           {stopwatchActive && (
             <button
               onClick={addLap}
-              className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+              className="lw-btn lw-btn-secondary lw-btn-small"
             >
               Lap
             </button>
@@ -254,7 +238,7 @@ const DigitalTimer = ({ currentTime }) => {
 
           <button
             onClick={resetStopwatch}
-            className="btn-secondary"
+            className="lw-btn lw-btn-secondary lw-btn-small"
           >
             Reset
           </button>
@@ -262,8 +246,8 @@ const DigitalTimer = ({ currentTime }) => {
 
         {lapTimes.length > 0 && (
           <div className="max-w-md mx-auto">
-            <h4 className="font-semibold mb-2">Lap Times</h4>
-            <div className="max-h-40 overflow-y-auto bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+            <p className="life-quiet">Lap times</p>
+            <div className="max-h-40 overflow-y-auto">
               {lapTimes.map((lap, index) => (
                 <div key={index} className="flex justify-between py-1">
                   <span>Lap {index + 1}</span>
@@ -279,59 +263,31 @@ const DigitalTimer = ({ currentTime }) => {
 
   return (
     <div className="digital-timer">
-      <div className="mb-6">
-        <div className="flex justify-center gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1 max-w-md mx-auto">
-          <button
-            onClick={() => setTimerMode('clock')}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded text-sm font-medium transition-colors ${
-              timerMode === 'clock'
-                ? 'bg-white dark:bg-gray-600 shadow-sm'
-                : 'hover:bg-gray-200 dark:hover:bg-gray-600'
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span>Clock</span>
-          </button>
-          <button
-            onClick={() => setTimerMode('countdown')}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded text-sm font-medium transition-colors ${
-              timerMode === 'countdown'
-                ? 'bg-white dark:bg-gray-600 shadow-sm'
-                : 'hover:bg-gray-200 dark:hover:bg-gray-600'
-            }`}
-          >
-            <Timer className="w-4 h-4" />
-            <span>Timer</span>
-          </button>
-          <button
-            onClick={() => setTimerMode('stopwatch')}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded text-sm font-medium transition-colors ${
-              timerMode === 'stopwatch'
-                ? 'bg-white dark:bg-gray-600 shadow-sm'
-                : 'hover:bg-gray-200 dark:hover:bg-gray-600'
-            }`}
-          >
-            <Watch className="w-4 h-4" />
-            <span>Stopwatch</span>
-          </button>
-        </div>
+      <div className="life-chips">
+        <button type="button" className={`life-chip${timerMode === 'clock' ? ' is-active' : ''}`} onClick={() => setTimerMode('clock')}>
+          Clock
+        </button>
+        <button type="button" className={`life-chip${timerMode === 'countdown' ? ' is-active' : ''}`} onClick={() => setTimerMode('countdown')}>
+          Timer
+        </button>
+        <button type="button" className={`life-chip${timerMode === 'stopwatch' ? ' is-active' : ''}`} onClick={() => setTimerMode('stopwatch')}>
+          Stopwatch
+        </button>
       </div>
 
-      <div className="bg-gray-900 text-white p-8 rounded-2xl shadow-2xl border border-gray-700">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={timerMode}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-          >
-            {timerMode === 'clock' && renderClock()}
-            {timerMode === 'countdown' && renderCountdown()}
-            {timerMode === 'stopwatch' && renderStopwatch()}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={timerMode}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.16 }}
+        >
+          {timerMode === 'clock' && renderClock()}
+          {timerMode === 'countdown' && renderCountdown()}
+          {timerMode === 'stopwatch' && renderStopwatch()}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };

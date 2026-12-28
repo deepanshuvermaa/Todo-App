@@ -204,6 +204,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
   const [errorMsg, setErrorMsg] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [showImageUrlBar, setShowImageUrlBar] = useState(false);
+  const [showInsert, setShowInsert] = useState(false);
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [lightboxImage, setLightboxImage] = useState(null);
   const [activeFormats, setActiveFormats] = useState({});
@@ -261,7 +262,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
 
     try {
       savedRangeRef.current = sel.getRangeAt(0).cloneRange();
-    } catch {}
+    } catch { /* ignore */ }
 
     let cur = anchor.nodeType === 1 ? anchor : anchor.parentElement;
     let heading = '';
@@ -293,7 +294,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
       strike = document.queryCommandState('strikeThrough');
       bullet = document.queryCommandState('insertUnorderedList');
       ordered = document.queryCommandState('insertOrderedList');
-    } catch {}
+    } catch { /* ignore */ }
 
     setActiveFormats({
       bold,
@@ -1126,18 +1127,17 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center z-50 p-0 sm:p-4"
+      className="life-note-overlay"
       onClick={onClose}
     >
       <motion.div
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.96, opacity: 0 }}
-        className="bg-white dark:bg-[#121215] border-0 sm:border sm:border-gray-200 dark:border-white/[0.1] rounded-none sm:rounded-2xl shadow-2xl max-w-4xl w-full h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden"
+        className="life-note-panel"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-5 py-3 sm:py-4 border-b border-gray-200/80 dark:border-white/[0.08] shrink-0">
+        <div className="life-note-head shrink-0">
           <input
             type="text"
             value={noteData.title}
@@ -1145,122 +1145,126 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
               setNoteData((prev) => ({ ...prev, title: e.target.value }));
               if (errorMsg) setErrorMsg('');
             }}
-            placeholder="Note Title..."
-            className="text-xl font-bold bg-transparent text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none flex-1 min-w-0"
+            placeholder="Note title"
+            className="life-field"
           />
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <select
-              onChange={(e) => {
-                if (e.target.value) applyTemplate(e.target.value);
-                e.target.value = '';
-              }}
-              defaultValue=""
-              className="hidden sm:block px-2.5 py-1.5 text-xs font-medium rounded-lg bg-gray-100 dark:bg-[#1A1A1D] text-gray-700 dark:text-gray-200 border border-gray-200/70 dark:border-white/[0.08]"
-            >
-              <option value="">Templates...</option>
-              <option value="meeting">Meeting Notes</option>
-              <option value="project">Project Plan</option>
-              <option value="technical">Technical Spec</option>
-            </select>
-
-            <button
-              type="button"
-              onClick={handleCopyMarkdown}
-              className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:text-[#225BFF] dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
-              title="Copy Markdown to share"
-            >
-              {copiedShare ? <Check size={16} className="text-emerald-500" /> : <Share2 size={16} />}
-            </button>
-
+          <div className="life-note-row">
             <button
               type="button"
               onClick={() => setNoteData((prev) => ({ ...prev, isPinned: !prev.isPinned }))}
-              className={`p-2 rounded-lg transition ${
-                noteData.isPinned
-                  ? 'text-amber-500 bg-amber-50 dark:bg-amber-500/10'
-                  : 'text-gray-400 hover:text-amber-500 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
-              }`}
-              title={noteData.isPinned ? 'Unpin note' : 'Pin note'}
+              className={`life-text-btn${noteData.isPinned ? ' is-on' : ''}`}
             >
-              <Bookmark size={16} className={noteData.isPinned ? 'fill-amber-500' : ''} />
+              {noteData.isPinned ? 'Unpin' : 'Pin'}
             </button>
-
             <button
               type="button"
               onClick={() => setNoteData((prev) => ({ ...prev, archived: !prev.archived }))}
-              className={`p-2 rounded-lg transition ${
-                noteData.archived
-                  ? 'text-[#225BFF] bg-blue-50 dark:bg-blue-500/15'
-                  : 'text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
-              }`}
-              title={noteData.archived ? 'Unarchive note' : 'Archive note'}
+              className={`life-text-btn${noteData.archived ? ' is-on' : ''}`}
             >
-              <Archive size={16} />
+              {noteData.archived ? 'Unarchive' : 'Archive'}
             </button>
-
+            <button
+              type="button"
+              onClick={handleCopyMarkdown}
+              className="life-text-btn"
+            >
+              {copiedShare ? 'Copied' : 'Copy'}
+            </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
+              className="life-text-btn"
               aria-label="Close editor"
             >
-              <X size={18} />
+              Close
             </button>
           </div>
         </div>
 
-        {/* Unified Rich Formatting + Media Toolbar (horizontally scrollable on mobile) */}
-        <div className="px-3.5 sm:px-5 py-2 border-b border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#0B0B0D] space-y-2 shrink-0">
-          <div className="flex items-center flex-nowrap gap-1 overflow-x-auto touch-pan-x pb-1.5">
-            <div className="flex items-center flex-nowrap gap-0.5 pr-2 border-r border-gray-200 dark:border-white/[0.08] shrink-0">
-              {formatButtons.map((btn) => {
-                const IconComp = btn.icon;
-                return (
-                  <button
-                    key={btn.id}
-                    type="button"
-                    aria-label={btn.label}
-                    aria-pressed={btn.active}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => applyRichFormatting(btn.id)}
-                    className={`p-2 rounded-lg transition shrink-0 ${
-                      btn.active
-                        ? 'bg-[#225BFF]/15 text-[#225BFF] dark:bg-blue-500/20 dark:text-blue-400 ring-1 ring-[#225BFF]/25'
-                        : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-white/[0.08]'
-                    }`}
-                    title={btn.label}
-                  >
-                    <IconComp size={15} />
-                  </button>
-                );
-              })}
-            </div>
+        <div className="life-note-toolbar shrink-0">
+          <div className="life-note-row" role="toolbar" aria-label="Formatting">
+            {formatButtons.map((btn) => {
+              const IconComp = btn.icon;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  aria-label={btn.label}
+                  aria-pressed={btn.active}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => applyRichFormatting(btn.id)}
+                  className={`life-text-btn${btn.active ? ' is-on' : ''}`}
+                  title={btn.label}
+                >
+                  <IconComp size={15} />
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="flex items-center flex-nowrap gap-1 px-1.5 border-r border-gray-200 dark:border-white/[0.08] shrink-0">
+          <div className="life-note-row is-split">
+            <div className="life-note-row">
               <button
                 type="button"
-                aria-label="Upload Image"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => imageInputRef.current?.click()}
-                className="p-2 rounded-lg shrink-0 text-gray-600 dark:text-gray-300 hover:text-[#225BFF] dark:hover:text-blue-400 hover:bg-gray-200/70 dark:hover:bg-white/[0.08]"
-                title="Upload Image (or paste / drag & drop)"
+                className={`life-text-btn${showInsert ? ' is-on' : ''}`}
+                aria-expanded={showInsert}
+                onClick={() => setShowInsert((open) => !open)}
               >
-                <ImagePlus size={16} />
+                Insert
+              </button>
+              <select
+                value={noteData.folder}
+                onChange={(e) => setNoteData((prev) => ({ ...prev, folder: e.target.value }))}
+                className="life-select"
+                aria-label="Folder"
+              >
+                {folders.map((f) => (
+                  <option key={f} value={f}>{f}</option>
+                ))}
+              </select>
+            </div>
+            <div className="life-chips">
+              <button
+                type="button"
+                onClick={() => switchMode('rich')}
+                className={`life-chip${mode === 'rich' ? ' is-active' : ''}`}
+              >
+                Rich
               </button>
               <button
                 type="button"
-                aria-label="Insert Image from URL"
+                onClick={() => switchMode('markdown')}
+                className={`life-chip${mode === 'markdown' ? ' is-active' : ''}`}
+              >
+                Markdown
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode('preview')}
+                className={`life-chip${mode === 'preview' ? ' is-active' : ''}`}
+              >
+                Preview
+              </button>
+            </div>
+          </div>
+
+          {showInsert && (
+            <div className="life-note-row" role="toolbar" aria-label="Insert">
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => imageInputRef.current?.click()}
+                className="life-text-btn"
+              >
+                Image
+              </button>
+              <button
+                type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setShowImageUrlBar((v) => !v)}
-                className={`p-2 rounded-lg shrink-0 transition ${
-                  showImageUrlBar
-                    ? 'bg-[#225BFF]/15 text-[#225BFF] dark:text-blue-400'
-                    : 'text-gray-600 dark:text-gray-300 hover:text-[#225BFF] dark:hover:text-blue-400 hover:bg-gray-200/70 dark:hover:bg-white/[0.08]'
-                }`}
-                title="Insert Image URL"
+                className={`life-text-btn${showImageUrlBar ? ' is-on' : ''}`}
               >
-                <LinkIcon size={15} />
+                Image URL
               </button>
               <input
                 ref={imageInputRef}
@@ -1274,10 +1278,10 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
                 }}
                 className="hidden"
               />
-
               <ScreenshotCapture onCapture={handleScreenshot} />
-
               <VoiceButton
+                className="life-text-btn"
+                label="Voice"
                 onResult={(transcript) => {
                   if (mode === 'rich' && editorRef.current) {
                     const el = editorRef.current;
@@ -1292,76 +1296,41 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
                   }));
                 }}
               />
-
               <LinkEmbed onLinkEmbed={handleLinkEmbed} />
-            </div>
-
-            <div className="shrink-0">
               <OCRCapture compact onTextExtracted={handleOCRResult} />
+              <select
+                onChange={(e) => {
+                  if (e.target.value) applyTemplate(e.target.value);
+                  e.target.value = '';
+                }}
+                defaultValue=""
+                className="life-select"
+                aria-label="Template"
+              >
+                <option value="">Template</option>
+                <option value="meeting">Meeting notes</option>
+                <option value="project">Project plan</option>
+                <option value="technical">Technical spec</option>
+              </select>
             </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 overflow-x-auto scrollbar-hide">
-            <select
-              value={noteData.folder}
-              onChange={(e) => setNoteData((prev) => ({ ...prev, folder: e.target.value }))}
-              className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#1A1A1D] border border-gray-200 dark:border-white/[0.1] text-gray-800 dark:text-gray-200 shrink-0"
-            >
-              {folders.map((f) => (
-                <option key={f} value={f}>{f}</option>
-              ))}
-            </select>
-
-            <div className="inline-flex bg-gray-200/80 dark:bg-[#1A1A1D] rounded-lg p-0.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => switchMode('rich')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  mode === 'rich' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
-                }`}
-              >
-                <Edit3 size={12} />
-                <span>Rich</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => switchMode('markdown')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  mode === 'markdown' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
-                }`}
-              >
-                <FileText size={12} />
-                <span>Markdown</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => switchMode('preview')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  mode === 'preview' ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs' : 'text-gray-500'
-                }`}
-              >
-                <Eye size={12} />
-                <span>Preview</span>
-              </button>
-            </div>
-          </div>
+          )}
 
           {showImageUrlBar && (
-            <form onSubmit={handleInsertImageUrl} className="flex flex-wrap items-center gap-2 pt-1">
+            <form onSubmit={handleInsertImageUrl} className="life-toolbar">
               <input
                 type="url"
                 value={imageUrlInput}
                 onChange={(e) => setImageUrlInput(e.target.value)}
-                placeholder="Paste image URL (https://example.com/photo.jpg)"
-                className="flex-1 min-w-[220px] px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-white/15 bg-white dark:bg-[#1A1A1D] text-gray-900 dark:text-white focus:outline-none focus:border-[#225BFF]"
+                placeholder="Paste image URL"
+                className="input-field"
                 autoFocus
               />
               <button
                 type="submit"
                 disabled={!imageUrlInput.trim()}
-                className="px-3 py-1.5 rounded-lg bg-[#225BFF] text-white text-xs font-semibold hover:opacity-95 disabled:opacity-50"
+                className="lw-btn lw-btn-primary lw-btn-small"
               >
-                Insert Image
+                Insert
               </button>
               <button
                 type="button"
@@ -1369,7 +1338,7 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
                   setShowImageUrlBar(false);
                   setImageUrlInput('');
                 }}
-                className="px-2.5 py-1.5 rounded-lg text-xs text-gray-500 hover:text-gray-800 dark:hover:text-white"
+                className="life-text-btn"
               >
                 Cancel
               </button>
@@ -1431,19 +1400,15 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
           )}
 
           {mode === 'preview' && (
-            <div className="min-h-[260px] p-4 rounded-xl bg-gray-50/70 dark:bg-[#0B0B0D] border border-gray-200/70 dark:border-white/[0.06]">
+            <div className="min-h-[260px]">
               {renderMarkdownPreview(noteData.content)}
             </div>
           )}
 
           {/* Uploaded / Pasted Images Strip with Click-to-Preview Lightbox */}
           {noteData.images.length > 0 && (
-            <div className="space-y-2 pt-3 border-t border-gray-100 dark:border-white/[0.06]">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                  Attached Images ({noteData.images.length}) — click any image to preview full size
-                </h4>
-              </div>
+            <div className="life-section">
+              <p className="life-quiet">Images · {noteData.images.length}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                 {noteData.images.map((img) => (
                   <div
@@ -1484,10 +1449,8 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
 
           {/* Embedded Links */}
           {noteData.links.length > 0 && (
-            <div className="space-y-2 pt-3 border-t border-gray-100 dark:border-white/[0.06]">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Embedded Links ({noteData.links.length})
-              </h4>
+            <div className="life-section">
+              <p className="life-quiet">Links · {noteData.links.length}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {noteData.links.map((link, idx) => (
                   <LinkPreview
@@ -1506,12 +1469,12 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
           )}
 
           {/* Tags */}
-          <div className="pt-3 border-t border-gray-100 dark:border-white/[0.06]">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="life-section">
+            <div className="life-note-row">
               {noteData.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-white/[0.08] text-xs font-medium text-gray-700 dark:text-gray-200"
+                  className="life-chip"
                 >
                   #{tag}
                   <button type="button" onClick={() => handleRemoveTag(tag)} className="text-gray-400 hover:text-rose-500">
@@ -1530,23 +1493,23 @@ const NoteEditor = ({ note, folders = ['Personal', 'Work', 'Ideas', 'Archive'], 
                   }
                 }}
                 placeholder="Add tag + Enter"
-                className="px-2.5 py-1 text-xs bg-transparent border border-dashed border-gray-300 dark:border-white/15 rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:border-[#225BFF] w-36"
+                className="life-field"
               />
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#0B0B0D] flex items-center justify-between gap-3">
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+        <div className="life-note-foot flex items-center justify-between gap-3">
+          <span className="life-quiet">
             Ctrl+B bold · Ctrl+I italic · Paste or drop images · Ctrl+S save
           </span>
           <div className="flex items-center gap-2.5 shrink-0">
-            <button type="button" onClick={onClose} className="btn-secondary">
+            <button type="button" onClick={onClose} className="lw-btn lw-btn-secondary lw-btn-small">
               Cancel
             </button>
-            <button type="button" onClick={handleSave} className="btn-primary">
-              Save Note
+            <button type="button" onClick={handleSave} className="lw-btn lw-btn-primary lw-btn-small">
+              Save note
             </button>
           </div>
         </div>

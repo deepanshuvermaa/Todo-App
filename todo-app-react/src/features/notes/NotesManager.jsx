@@ -1,20 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Button } from '@astryxdesign/core/Button';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { TabList, Tab } from '@astryxdesign/core/TabList';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { Selector } from '@astryxdesign/core/Selector';
-import { Card } from '@astryxdesign/core/Card';
-import { EmptyState } from '@astryxdesign/core/EmptyState';
 import useAppStore from '@/store/useAppStore';
 import NoteEditor from './NoteEditor';
 import NoteCard from './NoteCard';
-import NoteSidebar from './NoteSidebar';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import Screen, { ScreenAction, ScreenChips, ScreenSearch } from '@/components/Screen';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, LayoutGrid, List, Search, Plus, RotateCcw, Trash2, FileText, FolderOpen, Code2, Calendar } from 'lucide-react';
 
 const NotesManager = () => {
   const {
@@ -32,10 +22,8 @@ const NotesManager = () => {
   const [selectedFolder, setSelectedFolder] = useState('all');
   const [selectedTag, setSelectedTag] = useState(null);
   const [activeView, setActiveView] = useState('all'); // all | pinned | archive | trash
-  const [viewMode, setViewMode] = useState('grid');
-  const [sortBy, setSortBy] = useState('updated');
+  const [sortBy] = useState('updated');
   const [showEditor, setShowEditor] = useState(false);
-  const [showSidebar, setShowSidebar] = useState(false);
   const [confirmState, setConfirmState] = useState(null);
 
   const activeNotes = useMemo(() => notes.filter((n) => !n.archived), [notes]);
@@ -55,6 +43,14 @@ const NotesManager = () => {
 
   const allFolders = useMemo(() => {
     const folders = new Set(['Personal', 'Work', 'Ideas', 'OCR Extracts', 'Voice Notes']);
+    notes.forEach((note) => {
+      if (note.folder) folders.add(note.folder);
+    });
+    return Array.from(folders).sort();
+  }, [notes]);
+
+  const usedFolders = useMemo(() => {
+    const folders = new Set();
     notes.forEach((note) => {
       if (note.folder) folders.add(note.folder);
     });
@@ -128,7 +124,7 @@ const NotesManager = () => {
   const handleDeleteNote = (id) => {
     setConfirmState({
       message: 'Move note to trash?',
-      detail: 'You can restore it anytime from the Trash view in the notes sidebar.',
+      detail: 'You can restore it from Trash.',
       confirmLabel: 'Move to Trash',
       danger: true,
       onConfirm: async () => {
@@ -153,227 +149,105 @@ const NotesManager = () => {
       : selectedFolder;
 
   return (
-    <div className="notes-manager max-w-[1440px] mx-auto flex flex-col md:flex-row min-h-[calc(100vh-9rem)] md:h-[calc(100vh-7.5rem)] life-panel md:overflow-hidden">
+    <Screen
+      title="Notes"
+      meta={selectedTag ? `${viewTitle} · #${selectedTag}` : viewTitle}
+      actions={
+        <ScreenAction label="New note" primary onClick={handleCreateNote} />
+      }
+    >
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
 
-      {showSidebar && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
-          onClick={() => setShowSidebar(false)}
-        />
+      <ScreenChips
+        items={[
+          { id: 'all', label: 'All' },
+          { id: 'pinned', label: 'Pinned' },
+          { id: 'archive', label: 'Archive' },
+          { id: 'trash', label: 'Trash' }
+        ]}
+        value={activeView}
+        onChange={(id) => {
+          setActiveView(id);
+          if (id !== 'all') setSelectedFolder('all');
+        }}
+        label="Note views"
+      />
+
+      {activeView === 'all' && usedFolders.length > 0 && (
+        <div className="life-chips">
+          <button
+            type="button"
+            className={`life-chip${selectedFolder === 'all' ? ' is-active' : ''}`}
+            onClick={() => setSelectedFolder('all')}
+          >
+            All folders
+          </button>
+          {usedFolders.map((folder) => (
+            <button
+              key={folder}
+              type="button"
+              className={`life-chip${selectedFolder === folder ? ' is-active' : ''}`}
+              onClick={() => setSelectedFolder(folder)}
+            >
+              {folder}
+            </button>
+          ))}
+        </div>
       )}
 
-      <div
-        className={`fixed md:relative left-0 md:left-auto top-0 md:top-auto h-full z-50 md:z-auto transform transition-transform duration-200 ${
-          showSidebar ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-        }`}
-      >
-        <button
-          onClick={() => setShowSidebar(false)}
-          className="absolute top-3 right-3 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.08] md:hidden"
-        >
-          <X size={18} />
-        </button>
+      {allTags.length > 0 && (
+        <div className="life-chips">
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              className={`life-chip${selectedTag === tag ? ' is-active' : ''}`}
+              onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
 
-        <NoteSidebar
-          folders={allFolders}
-          tags={allTags}
-          selectedFolder={selectedFolder}
-          selectedTag={selectedTag}
-          activeView={activeView}
-          onSelectView={(v) => {
-            setActiveView(v);
-            setShowSidebar(false);
-          }}
-          onFolderSelect={(folder) => {
-            setSelectedFolder(folder);
-            setActiveView('all');
-            setShowSidebar(false);
-          }}
-          onTagSelect={(tag) => {
-            setSelectedTag(tag);
-            setShowSidebar(false);
-          }}
-          notesCount={filteredNotes.length}
-          pinnedCount={pinnedNotes.length}
-          archivedCount={archivedNotes.length}
-          trashCount={trashedNotes.length}
-          onCreateNote={() => {
-            handleCreateNote();
-            setShowSidebar(false);
-          }}
+      <div className="life-toolbar">
+        <ScreenSearch
+          label="Search notes"
+          placeholder="Search notes"
+          value={searchQuery}
+          onChange={setSearchQuery}
         />
       </div>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 md:min-h-0">
-        <div
-          className="border-b border-black/[0.08] dark:border-white/[0.08] p-3 sm:p-4 space-y-2.5 sm:space-y-3"
-          style={{ backgroundColor: 'var(--color-background-surface)' }}
-        >
-          <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-3">
-            <div className="flex items-start gap-2.5 min-w-0 flex-1">
-              <div className="md:hidden pt-0.5 shrink-0">
-                <IconButton
-                  label="Open folders"
-                  icon={<Menu size={16} />}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowSidebar(true)}
-                />
-              </div>
-              <div className="space-y-1.5 min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <Heading level={3} weight="bold">{viewTitle}</Heading>
-                  {selectedTag && (
-                    <Text type="supporting" color="accent">#{selectedTag}</Text>
-                  )}
-                </div>
-                <div className="overflow-x-auto max-w-full scrollbar-hide touch-pan-x">
-                  <TabList value={activeView} onChange={(val) => setActiveView(val)} size="sm">
-                    <Tab value="all" label={`Documents (${activeNotes.length})`} />
-                    <Tab value="pinned" label={`Pinned (${pinnedNotes.length})`} />
-                    <Tab value="archive" label={`Archive (${archivedNotes.length})`} />
-                    <Tab value="trash" label={`Trash (${trashedNotes.length})`} />
-                  </TabList>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
-              <SegmentedControl
-                label="Layout mode"
-                value={viewMode}
-                size="sm"
-                onChange={(val) => setViewMode(val)}
-              >
-                <SegmentedControlItem value="grid" label="Grid" icon={<LayoutGrid size={16} />} />
-                <SegmentedControlItem value="list" label="List" icon={<List size={16} />} />
-              </SegmentedControl>
-
-              <div className="flex-1 sm:flex-none sm:w-40 min-w-[120px]">
-                <Selector
-                  label="Sort notes"
-                  isLabelHidden
-                  value={sortBy}
-                  onChange={(val) => setSortBy(val || 'updated')}
-                  size="sm"
-                  options={[
-                    { value: 'updated', label: 'Last Modified' },
-                    { value: 'created', label: 'Date Created' },
-                    { value: 'title', label: 'Title' }
-                  ]}
-                />
-              </div>
-
-              <Button
-                label="New Note"
-                icon={<Plus size={16} />}
-                variant="primary"
-                size="sm"
-                onClick={handleCreateNote}
-              />
-            </div>
-          </div>
-
-          <TextInput
-            label="Search notes"
-            isLabelHidden
-            placeholder="Search notes, code blocks, tags..."
-            value={searchQuery}
-            onChange={(val) => setSearchQuery(val)}
-            startIcon={Search}
-            size="sm"
-            hasClear
-          />
-
-          <div className="hidden sm:flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
-            <Button label="Blank Document" icon={<FileText size={16} />} variant="secondary" size="sm" onClick={handleCreateNote} />
-            <Button
-              label="Meeting Notes"
-              icon={<Calendar size={16} />}
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setSelectedNote({
-                  title: 'Meeting Notes',
-                  folder: 'Work',
-                  content: '## Agenda\n- [ ] Key decisions\n- [ ] Action items\n\n## Summary\n',
-                  tags: ['meeting']
-                });
-                setShowEditor(true);
-              }}
-            />
-            <Button
-              label="Code Architecture"
-              icon={<Code2 size={16} />}
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setSelectedNote({
-                  title: 'System Design',
-                  folder: 'Ideas',
-                  content: '## Overview\n\n```ts\n// Core flow\n```\n',
-                  tags: ['architecture']
-                });
-                setShowEditor(true);
-              }}
-            />
-            <Button
-              label="All Folders"
-              icon={<FolderOpen size={16} />}
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSelectedFolder('all');
-                setActiveView('all');
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Notes Feed */}
-        <div className="flex-1 md:overflow-y-auto p-3 sm:p-4">
+      <div>
           {filteredNotes.length === 0 ? (
-            <EmptyState
-              title={activeView === 'trash' ? 'Trash is empty' : 'No notes found'}
-              description={activeView === 'trash' ? 'Deleted notes appear here.' : 'Click New Note to start writing.'}
-              icon={<FileText size={24} />}
-              actions={
-                activeView !== 'trash' ? (
-                  <Button label="New Note" icon={<Plus size={16} />} variant="primary" size="sm" onClick={handleCreateNote} />
-                ) : null
-              }
-            />
+            <div>
+              <p className="life-quiet">
+                {activeView === 'trash' ? 'Trash is empty.' : 'No notes yet. Write one, and it stays in this folder.'}
+              </p>
+              {activeView !== 'trash' && (
+                <button type="button" className="life-text-btn" onClick={handleCreateNote}>
+                  New note
+                </button>
+              )}
+            </div>
           ) : activeView === 'trash' ? (
             <div className="space-y-3">
               {filteredNotes.map((note) => (
-                <Card key={note.id} elevation="low" padding={4}>
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <Heading level={5} weight="semibold">
-                        {note.title || 'Untitled Note'}
-                      </Heading>
-                      <Text type="supporting" color="secondary" maxLines={1}>
-                        {getNoteSearchText(note)}
-                      </Text>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Button label="Restore" icon={<RotateCcw size={16} />} variant="primary" size="sm" onClick={() => restoreFromTrash(note.id)} />
-                      <Button label="Delete Forever" icon={<Trash2 size={16} />} variant="destructive" size="sm" onClick={() => permanentlyDelete(note.id)} />
-                    </div>
+                <div key={note.id} className="life-plain-row">
+                  <div className="min-w-0">
+                    <strong>{note.title || 'Untitled Note'}</strong>
+                    <p className="life-quiet">{getNoteSearchText(note)}</p>
                   </div>
-                </Card>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button type="button" className="life-text-btn" onClick={() => restoreFromTrash(note.id)}>Restore</button>
+                    <button type="button" className="life-text-btn" onClick={() => permanentlyDelete(note.id)}>Delete forever</button>
+                  </div>
+                </div>
               ))}
             </div>
           ) : (
-            <div
-              className={
-                viewMode === 'grid'
-                  ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
-                  : 'space-y-3'
-              }
-            >
+            <div className="space-y-1">
               <AnimatePresence>
                 {filteredNotes.map((note) => (
                   <motion.div
@@ -384,7 +258,7 @@ const NotesManager = () => {
                   >
                     <NoteCard
                       note={note}
-                      viewMode={viewMode}
+                      viewMode="list"
                       onEdit={() => handleEditNote(note)}
                       onDelete={() => handleDeleteNote(note.id)}
                     />
@@ -393,10 +267,8 @@ const NotesManager = () => {
               </AnimatePresence>
             </div>
           )}
-        </div>
       </div>
 
-      {/* Unified Editor Modal */}
       <AnimatePresence>
         {showEditor && (
           <NoteEditor
@@ -410,7 +282,7 @@ const NotesManager = () => {
           />
         )}
       </AnimatePresence>
-    </div>
+    </Screen>
   );
 };
 

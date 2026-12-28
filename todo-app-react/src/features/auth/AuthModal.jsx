@@ -1,23 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Check, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
-import { Theme } from '@astryxdesign/core/theme';
-import { themes, defaultThemeSlug } from '@/astryx-themes';
-import { Card } from '@astryxdesign/core/Card';
-import { Button } from '@astryxdesign/core/Button';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { Banner } from '@astryxdesign/core/Banner';
-import { Divider } from '@astryxdesign/core/Divider';
-import { Heading, Text } from '@astryxdesign/core/Text';
+import { X } from 'lucide-react';
 import { cloudflareSyncService as syncService } from '../../services/CloudflareSyncService';
 import BrandMark from '@/components/BrandMark';
+import '@/styles/life-world.css';
 import {
   GOOGLE_CONNECTORS,
   DEFAULT_CONNECTOR_IDS,
   authorizeGoogleScopes,
   queuePendingGoogleSync
 } from '@/services/googleConnectorsService';
+import '@/pages/landing.css';
 
 function GoogleMark() {
   return (
@@ -42,8 +34,8 @@ function GoogleMark() {
   );
 }
 
-export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'signup'
+export default function AuthModal({ onSuccess, onClose, onTryGuest, initialMode = 'login' }) {
+  const [mode, setMode] = useState(initialMode === 'signup' ? 'signup' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
@@ -59,6 +51,14 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
   });
   const [selectedApps, setSelectedApps] = useState(DEFAULT_CONNECTOR_IDS);
   const googleBtnRef = useRef(null);
+  const dialogRef = useRef(null);
+  const emailRef = useRef(null);
+  const googleClientIdRef = useRef(googleClientId);
+  googleClientIdRef.current = googleClientId;
+
+  useEffect(() => {
+    setMode(initialMode === 'signup' ? 'signup' : 'login');
+  }, [initialMode]);
 
   const toggleApp = (id) => {
     setSelectedApps((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -103,11 +103,13 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
     fetch('/api/auth/google')
       .then((r) => r.json())
       .then((data) => {
-        if (mounted && data?.clientId && !googleClientId) {
+        if (mounted && data?.clientId && !googleClientIdRef.current) {
           setGoogleClientId(data.clientId);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        // Keep the build-time client id when the auth endpoint is unreachable.
+      });
     return () => {
       mounted = false;
     };
@@ -173,21 +175,53 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
     document.head.appendChild(script);
   }, [googleClientId, mode, onSuccess]);
 
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    emailRef.current?.focus();
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && onClose) {
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = [...dialogRef.current.querySelectorAll('button, input, [href], [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.hasAttribute('disabled'));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose]);
+
   const handleSignUp = async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
 
     if (!email || !password || !passwordConfirm) {
-      setError('Please fill all fields');
+      setError('Fill in every field to create the account.');
       return;
     }
     if (password !== passwordConfirm) {
-      setError('Passwords do not match');
+      setError('Passwords do not match. Enter the same password twice.');
       return;
     }
     if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+      setError('Use a password with at least 6 characters.');
       return;
     }
 
@@ -210,7 +244,7 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
     setSuccess('');
 
     if (!email || !password) {
-      setError('Please fill all fields');
+      setError('Enter the email and password for this account.');
       return;
     }
 
@@ -228,191 +262,186 @@ export default function AuthModal({ onSuccess, onClose, onTryGuest }) {
   };
 
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode="light">
+    <div className="life-public">
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#090C12]/65 backdrop-blur-md p-4 overflow-y-auto"
+        className="auth-overlay"
         onClick={(e) => {
           if (e.target === e.currentTarget && onClose) onClose();
         }}
       >
-        <div className="relative z-10 w-full max-w-[440px] my-auto">
-          <Card elevation="high" padding={6}>
-            <div className="space-y-5">
-              {/* Integrated header with corner dismiss button */}
-              <div className="relative flex flex-col items-center text-center pt-1">
-                {onClose && (
-                  <div className="absolute -top-1 -right-1">
-                    <IconButton
-                      label="Close dialog"
-                      icon={<X size={16} />}
-                      variant="ghost"
-                      size="sm"
-                      onClick={onClose}
-                    />
-                  </div>
-                )}
-                <div className="w-11 h-11 rounded-2xl bg-[#EEF3FF] flex items-center justify-center mb-3 border border-[#225BFF]/15">
-                  <BrandMark size={26} />
-                </div>
-                <Heading level={3} weight="bold">
-                  {mode === 'login' ? 'Sign in to LIFE' : 'Create your LIFE account'}
-                </Heading>
-                <div className="mt-1 max-w-[300px]">
-                  <Text type="supporting" color="secondary">
-                    {mode === 'login'
-                      ? 'Sync your tasks, LIFEDraw boards, notes & habits across devices.'
-                      : 'Start a synced workspace across web, desktop & mobile.'}
-                  </Text>
-                </div>
-              </div>
-
-              {/* Google Sign-In (shown when workspace OAuth client ID is configured) */}
-              {googleClientId && (
-                <>
-                  <div className="space-y-2.5">
-                    {selectedApps.length > 0 ? (
-                      <Button
-                        label={
-                          loading
-                            ? 'Connecting Google...'
-                            : mode === 'signup'
-                            ? 'Sign up with Google'
-                            : 'Continue with Google'
-                        }
-                        icon={<GoogleMark />}
-                        variant="secondary"
-                        width="100%"
-                        isDisabled={loading}
-                        onClick={handleOneClickGoogleConnect}
-                      />
-                    ) : (
-                      <div ref={googleBtnRef} className="w-full min-h-[40px] flex items-center justify-center" />
-                    )}
-
-                    <div className="flex items-center justify-between px-1">
-                      <button
-                        type="button"
-                        onClick={() => setShowGoogleOptions((prev) => !prev)}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#445564] hover:text-[#0A1317] transition"
-                      >
-                        <Sparkles size={12} className="text-[#225BFF]" />
-                        <span>Google sync apps ({selectedApps.length} selected)</span>
-                        {showGoogleOptions ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                      </button>
-                    </div>
-
-                    {showGoogleOptions && (
-                      <div className="rounded-xl bg-[#F4F6FA] p-2.5 border border-black/[0.06] flex flex-wrap gap-1.5">
-                        {GOOGLE_CONNECTORS.map((c) => {
-                          const picked = selectedApps.includes(c.id);
-                          return (
-                            <button
-                              key={c.id}
-                              type="button"
-                              onClick={() => toggleApp(c.id)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition border ${
-                                picked
-                                  ? 'bg-[#225BFF] text-white border-[#225BFF]'
-                                  : 'bg-white text-[#445564] border-black/10 hover:border-black/25'
-                              }`}
-                            >
-                              {picked && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
-                              <span>
-                                {c.name
-                                  .replace('Google ', '')
-                                  .replace(' Vault', '')
-                                  .replace(' Liked / Watchlist', '')
-                                  .replace(' Action Triage', '')}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  <Divider label="or with email" />
-                </>
-              )}
-
-              <SegmentedControl
-                label="Authentication mode"
-                value={mode}
-                layout="fill"
-                size="sm"
-                onChange={(val) => {
-                  setMode(val);
-                  setError('');
-                }}
-              >
-                <SegmentedControlItem value="login" label="Sign In" />
-                <SegmentedControlItem value="signup" label="Sign Up" />
-              </SegmentedControl>
-
-              <form onSubmit={mode === 'login' ? handleSignIn : handleSignUp} className="space-y-3.5">
-                <TextInput
-                  label="Email"
-                  type="email"
-                  value={email}
-                  onChange={(val) => setEmail(val)}
-                  placeholder="name@domain.com"
-                  isDisabled={loading}
-                  isRequired
-                />
-
-                <TextInput
-                  label="Password"
-                  type="password"
-                  value={password}
-                  onChange={(val) => setPassword(val)}
-                  placeholder="Enter your password"
-                  isDisabled={loading}
-                  isRequired
-                />
-
-                {mode === 'signup' && (
-                  <TextInput
-                    label="Confirm Password"
-                    type="password"
-                    value={passwordConfirm}
-                    onChange={(val) => setPasswordConfirm(val)}
-                    placeholder="Re-enter your password"
-                    isDisabled={loading}
-                    isRequired
-                  />
-                )}
-
-                {error && <Banner status="error" title={error} container="card" />}
-                {success && <Banner status="success" title={success} container="card" />}
-
-                <div className="pt-1">
-                  <Button
-                    type="submit"
-                    label={loading ? 'Signing in...' : mode === 'login' ? 'Continue with Email' : 'Create Account'}
-                    variant="primary"
-                    size="lg"
-                    width="100%"
-                    isLoading={loading}
-                  />
-                </div>
-              </form>
-
-              {onTryGuest && (
-                <div className="pt-3 border-t border-black/[0.08]">
-                  <Button
-                    label="Try Live Workspace without an account"
-                    variant="secondary"
-                    size="sm"
-                    width="100%"
-                    isDisabled={loading}
-                    onClick={onTryGuest}
-                  />
-                </div>
-              )}
+        <div
+          ref={dialogRef}
+          className="auth-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="auth-title"
+        >
+          <div className="auth-dialog-top">
+            <div className="lp-brand">
+              <BrandMark size={22} />
+              <span className="lp-wordmark">LIFE</span>
             </div>
-          </Card>
+            {onClose && (
+              <button type="button" className="auth-close" aria-label="Close sign-in dialog" onClick={onClose}>
+                <X size={16} />
+              </button>
+            )}
+          </div>
+
+          <h2 id="auth-title">{mode === 'login' ? 'Sign in to LIFE' : 'Create a LIFE account'}</h2>
+          <p>
+            {mode === 'login'
+              ? 'Sign in to open the same workspace on desktop and phone.'
+              : 'Create an account so this workspace can sync after today.'}
+          </p>
+
+          <div className="auth-modes" role="group" aria-label="Account action">
+            <button
+              type="button"
+              aria-pressed={mode === 'login'}
+              onClick={() => {
+                setMode('login');
+                setError('');
+              }}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === 'signup'}
+              onClick={() => {
+                setMode('signup');
+                setError('');
+              }}
+            >
+              Create account
+            </button>
+          </div>
+
+          {googleClientId && (
+            <div className="auth-stack">
+              {selectedApps.length > 0 ? (
+                <button
+                  type="button"
+                  className="lp-pill lp-pill-secondary"
+                  disabled={loading}
+                  onClick={handleOneClickGoogleConnect}
+                >
+                  <GoogleMark />
+                  <span style={{ marginLeft: 8 }}>
+                    {loading
+                      ? 'Connecting Google…'
+                      : mode === 'signup'
+                        ? 'Create account with Google'
+                        : 'Sign in with Google'}
+                  </span>
+                </button>
+              ) : (
+                <div ref={googleBtnRef} className="auth-google" />
+              )}
+
+              <button
+                type="button"
+                className="lp-text-btn"
+                onClick={() => setShowGoogleOptions((prev) => !prev)}
+              >
+                Google apps to sync ({selectedApps.length} selected)
+              </button>
+
+              {showGoogleOptions && (
+                <div className="auth-connectors">
+                  {GOOGLE_CONNECTORS.map((c) => {
+                    const picked = selectedApps.includes(c.id);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className="auth-connector"
+                        aria-pressed={picked}
+                        onClick={() => toggleApp(c.id)}
+                      >
+                        {c.name
+                          .replace('Google ', '')
+                          .replace(' Vault', '')
+                          .replace(' Liked / Watchlist', '')
+                          .replace(' Action Triage', '')}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="auth-divider">or use email</div>
+            </div>
+          )}
+
+          <form className="auth-stack" onSubmit={mode === 'login' ? handleSignIn : handleSignUp}>
+            <div className="auth-field">
+              <label htmlFor="life-auth-email">Email</label>
+              <input
+                ref={emailRef}
+                id="life-auth-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                disabled={loading}
+                required
+              />
+            </div>
+
+            <div className="auth-field">
+              <label htmlFor="life-auth-password">Password</label>
+              <input
+                id="life-auth-password"
+                type="password"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                disabled={loading}
+                required
+              />
+            </div>
+
+            {mode === 'signup' && (
+              <div className="auth-field">
+                <label htmlFor="life-auth-password-confirm">Confirm password</label>
+                <input
+                  id="life-auth-password-confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  value={passwordConfirm}
+                  onChange={(event) => setPasswordConfirm(event.target.value)}
+                  disabled={loading}
+                  required
+                />
+              </div>
+            )}
+
+            {error && <p className="auth-error" role="alert">{error}</p>}
+            {success && <p className="auth-success">{success}</p>}
+
+            <button type="submit" className="lp-pill lp-pill-primary" disabled={loading}>
+              {loading ? (mode === 'login' ? 'Signing in…' : 'Creating account…') : mode === 'login' ? 'Sign in with email' : 'Create account'}
+            </button>
+          </form>
+
+          {onTryGuest && (
+            <div className="auth-guest">
+              <p>No account yet? Try the workspace on this device. It will not sync until you sign in.</p>
+              <button
+                type="button"
+                className="lp-pill lp-pill-secondary"
+                style={{ width: '100%', marginTop: 12 }}
+                disabled={loading}
+                onClick={onTryGuest}
+              >
+                Try without an account
+              </button>
+            </div>
+          )}
         </div>
       </div>
-    </Theme>
+    </div>
   );
 }

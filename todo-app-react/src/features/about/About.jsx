@@ -1,7 +1,4 @@
 import React from 'react';
-import { Card } from '@astryxdesign/core/Card';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Badge } from '@astryxdesign/core/Badge';
 import {
   CheckSquare,
   Cloud,
@@ -21,86 +18,87 @@ import {
   Lock
 } from 'lucide-react';
 import useAppStore from '@/store/useAppStore';
+import Screen from '@/components/Screen';
 
 const FEATURES = [
   {
     Icon: CheckSquare,
-    title: 'Smart Task Management',
+    title: 'Tasks',
     description: 'Track daily tasks with automatic rollover for unfinished items and drag-and-drop time blocking.'
   },
   {
     Icon: Cloud,
-    title: 'Cloudflare Edge Sync',
-    description: 'Instant local writes paired with authenticated sync across all your devices via Cloudflare D1.'
+    title: 'Sync',
+    description: 'Writes stay on this device first. Sign in to sync them across desktop and phone.'
   },
   {
     Icon: DollarSign,
-    title: 'Expense Tracking & OCR',
-    description: 'Comprehensive expense tracking with category budgets, OCR receipt scanning, and spend analytics.'
+    title: 'Money',
+    description: 'Log spend, set category budgets, and scan a receipt into an expense.'
   },
   {
     Icon: Utensils,
-    title: 'Meal & Nutrition Logging',
+    title: 'Meals',
     description: 'Log daily meals and track calories with weekly meal plans.'
   },
   {
     Icon: Target,
-    title: 'Atomic Habit Formation',
-    description: 'Build lasting habits with consistency heatmaps, streaks, and visual momentum indicators.'
+    title: 'Habits',
+    description: 'Build lasting habits with daily check-ins and streaks.'
   },
   {
     Icon: FileText,
-    title: 'Structured Notes Vault',
+    title: 'Notes',
     description: 'Rich Markdown and code notes with folders, tags, and instant Ctrl+K command search.'
   },
   {
     Icon: BookOpen,
-    title: 'Daily Journaling',
+    title: 'Journal',
     description: 'Reflect daily with mood check-ins, structured prompts, and personal growth timelines.'
   },
   {
     Icon: Phone,
-    title: 'Call Reminders',
+    title: 'Reminders',
     description: 'Follow up reliably with contacts via prioritized call schedules and Google Contacts sync.'
   },
   {
     Icon: Trophy,
-    title: 'Bucket List Goals',
+    title: 'Bucket list',
     description: 'Track long-term milestones, itineraries, and life goals with step-by-step progress.'
   },
   {
     Icon: ScanText,
-    title: 'On-Device OCR Extract',
+    title: 'Scan text',
     description: 'Extract structured tasks, notes, and receipts directly in the browser without external uploads.'
   },
   {
     Icon: Link2,
-    title: 'Saved Links & Share Target',
+    title: 'Links',
     description: 'Organize bookmarks and share articles directly into LIFE from mobile.'
   },
   {
     Icon: Film,
-    title: 'Watchlist Curation',
+    title: 'Movies',
     description: 'Discover tailored films and maintain a focused personal watchlist.'
   },
   {
     Icon: Smartphone,
-    title: 'Installable PWA',
+    title: 'Install',
     description: 'Install on desktop or mobile with full offline resilience and fast startup.'
   },
   {
     Icon: Moon,
-    title: 'Carbon Dark Mode',
-    description: 'Balanced light and pure carbon dark surfaces engineered for long daily sessions.'
+    title: 'Dark mode',
+    description: 'Light canvas by day, dark canvas at night. Switch from the header.'
   },
   {
     Icon: BellRing,
-    title: 'Alarms & Focus Timer',
+    title: 'Focus',
     description: 'Pomodoro timers, customizable chimes, and desktop notifications built in.'
   },
   {
     Icon: Lock,
-    title: 'Privacy First',
+    title: 'Privacy',
     description: 'User-isolated local IndexedDB vault with explicit export and optional Google connectors.'
   }
 ];
@@ -111,110 +109,52 @@ const About = () => {
     expenses = [],
     notes = [],
     habits = [],
-    isAuthenticated,
-    userEmail
+    isAuthenticated
   } = useAppStore();
 
   const completedTasks = tasks.filter((t) => t.completed).length;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div className="text-center space-y-2 py-2">
-        <div className="flex justify-center">
-          <Badge label="LIFE Personal OS · v2.0" variant="blue" />
-        </div>
-        <Heading level={1} weight="bold">About LIFE</Heading>
-        <Text type="body" color="secondary">
-          A calm personal operating system engineered to unify tasks, expenses, habits, notes, and daily focus.
-        </Text>
-      </div>
+    <Screen title="About" meta="Tasks, money, habits, notes, and the rest of the day in one workspace.">
 
       {isAuthenticated && (
-        <Card elevation="low" padding={5}>
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Heading level={3} weight="semibold">Your Workspace Snapshot</Heading>
-              {userEmail && <Badge label={userEmail} variant="neutral" />}
+        <section className="life-section">
+          <h2>Workspace</h2>
+          {[
+            { label: 'Tasks', value: tasks.length },
+            { label: 'Completed', value: completedTasks },
+            { label: 'Expenses', value: expenses.length },
+            { label: 'Notes', value: notes.length },
+            { label: 'Habits', value: habits.length }
+          ].map((stat) => (
+            <div key={stat.label} className="life-plain-row">
+              <span>{stat.label}</span>
+              <strong>{stat.value}</strong>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {[
-                { label: 'Total Tasks', value: tasks.length },
-                { label: 'Completed', value: completedTasks },
-                { label: 'Expenses', value: expenses.length },
-                { label: 'Notes', value: notes.length },
-                { label: 'Habits', value: habits.length }
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="p-3 rounded-xl border border-black/[0.06] dark:border-white/[0.08] text-center"
-                >
-                  <div className="text-2xl font-bold font-mono">{stat.value}</div>
-                  <Text type="supporting" color="secondary">{stat.label}</Text>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Card>
+          ))}
+        </section>
       )}
 
-      <div className="space-y-3">
-        <Heading level={2} weight="bold">Core Capabilities</Heading>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {FEATURES.map((feature) => {
-            const FeatureIcon = feature.Icon;
-            return (
-              <Card key={feature.title} elevation="low" padding={4} height="100%">
-                <div className="space-y-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#E6F0FF] dark:bg-blue-500/15 text-[#225BFF] flex items-center justify-center">
-                    <FeatureIcon size={18} />
-                  </div>
-                  <Heading level={4} weight="semibold">{feature.title}</Heading>
-                  <Text type="supporting" color="secondary">{feature.description}</Text>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card elevation="low" padding={5}>
-          <div className="space-y-3">
-            <Heading level={3} weight="semibold">Why LIFE</Heading>
-            <Text type="supporting" color="secondary">
-              Instead of juggling disconnected to-do lists, spreadsheets, and note apps, LIFE brings your daily execution pipeline into one calm keyboard-friendly shell.
-            </Text>
-            <Text type="supporting" color="secondary">
-              Every write saves immediately in IndexedDB for zero-latency responsiveness, with optional authenticated Cloudflare D1 edge sync and Google ecosystem connectors.
-            </Text>
-          </div>
-        </Card>
-
-        <Card elevation="low" padding={5}>
-          <div className="space-y-3">
-            <Heading level={3} weight="semibold">Getting Started</Heading>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-start gap-2.5">
-                <Badge label="1" variant="blue" />
-                <Text type="supporting" color="secondary">Dictate or type natural commands in the Overview capture bar.</Text>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <Badge label="2" variant="blue" />
-                <Text type="supporting" color="secondary">Organize today&apos;s queue on Tasks and schedule time blocks cleanly.</Text>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <Badge label="3" variant="blue" />
-                <Text type="supporting" color="secondary">Press Ctrl+K anywhere to jump between tasks, notes, and receipts.</Text>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <Badge label="4" variant="blue" />
-                <Text type="supporting" color="secondary">Connect Google Calendar, Tasks, Contacts, or Drive from Settings.</Text>
-              </div>
+      <section className="life-section">
+        <h2>What this workspace holds</h2>
+        {FEATURES.map((feature) => (
+          <div key={feature.title} className="life-plain-row">
+            <div>
+              <strong>{feature.title}</strong>
+              <p className="life-quiet">{feature.description}</p>
             </div>
           </div>
-        </Card>
-      </div>
-    </div>
+        ))}
+      </section>
+
+      <section className="life-section">
+        <h2>Getting started</h2>
+        <p className="life-quiet">Capture a task, expense, reminder, meal, or note from Today.</p>
+        <p className="life-quiet">Open Tasks to plan the day and schedule time.</p>
+        <p className="life-quiet">Press Ctrl+K to jump anywhere in the workspace.</p>
+        <p className="life-quiet">Connect Google apps from Settings when you want sync.</p>
+      </section>
+    </Screen>
   );
 };
 

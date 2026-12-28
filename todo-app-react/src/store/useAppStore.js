@@ -1,6 +1,5 @@
 /**
  * Main App Store - Zustand state management
- * Mirrors the original TodoApp class functionality
  */
 
 import { create } from 'zustand';
@@ -89,7 +88,6 @@ const useAppStore = create(
           userEmail: null,
           userId: null,
           userRole: null,
-          syncStatus: 'idle', // idle, syncing, success, failed, offline
           lastSyncTime: null,
           // Race guard: prevents concurrent syncs
           _syncInProgress: false,
@@ -108,7 +106,7 @@ const useAppStore = create(
                 tasks, expenses, notes, habits, habitHistory, meals,
                 callReminders, completedCallReminders, bucketList, visionBoard,
                 journalEntries, quotes, streakData, alarms, movies, links,
-                darkMode, userEmail, sheetId, sheetUrl, budget, trash,
+                darkMode, userEmail, budget, trash,
                 engagementStats, locationReminders, onboardingCompleted, lastRolloverDate,
                 sundayRituals
               ] = await Promise.all([
@@ -130,9 +128,7 @@ const useAppStore = create(
                 storage.get('links'),
                 storage.get('darkMode'),
                 storage.get('userEmail'),
-                storage.get('userSheetId'),
-                storage.get('userSheetUrl'),
-                storage.get('expenseBudget'),   // H6: budget must be loaded here
+                storage.get('expenseBudget'),
                 storage.get('trash'),
                 storage.get('engagementStats'),
                 storage.get('locationReminders'),
@@ -329,7 +325,7 @@ const useAppStore = create(
             if (!item) return;
 
             const trash = get().trash.filter(i => i.id !== itemId);
-            const { deletedAt, deletedFrom, ...restored } = item;
+            const { deletedAt: _deletedAt, deletedFrom, ...restored } = item;
 
             if (deletedFrom === 'tasks') {
               const tasks = [...get().tasks, restored];
@@ -402,9 +398,8 @@ const useAppStore = create(
               set({ tasks: updatedTasks });
               await storage.set('tasks', updatedTasks);
 
-              // Sync if connected
-              if (get().isAuthenticated && get().sheetId) {
-                get().syncToSheets();
+              if (get().isAuthenticated && !get().isGuest) {
+                get().syncToCloud();
               }
             }
           },
@@ -549,10 +544,6 @@ const useAppStore = create(
             await storage.set('expenses', expenses);
             await get().syncToCloud();
           },
-
-          // Budget Management
-          budget: null,
-          budgetAlerts: [],
 
           setBudget: async (budgetData) => {
             set({ budget: budgetData });
@@ -934,7 +925,7 @@ const useAppStore = create(
           },
 
           queuePendingChange: () => {
-            // Debounced sync to cloud (replaces old Google Sheets queueing)
+            // Debounced sync to cloud
             // Clear existing timeout if any
             if (get()._syncDebounce) {
               clearTimeout(get()._syncDebounce);
@@ -951,565 +942,10 @@ const useAppStore = create(
             set({ _syncDebounce: timeout });
           },
 
-          // Google Sheets Authentication
-          initializeGoogleSheets: async () => {
-            try {
-              await googleSheetsService.initialize();
-              console.log('Google Sheets service initialized');
-            } catch (error) {
-              console.error('Failed to initialize Google Sheets:', error);
-            }
-          },
-
-          signInToGoogle: async () => {
-            try {
-              set({ syncStatus: 'syncing', lastSyncError: null });
-
-              const user = await googleSheetsService.signIn();
-              const authState = googleSheetsService.getAuthState();
-
-              if (!authState.isSignedIn || !authState.sheetId) {
-                throw new Error('Authentication succeeded but sheet setup failed');
-              }
-
-              set({
-                isAuthenticated: true,
-                userEmail: user?.email,
-                sheetId: authState.sheetId,
-                sheetUrl: googleSheetsService.getSheetUrl(),
-                syncStatus: 'idle'
-              });
-
-              // Save auth state to storage
-              await storage.set('userEmail', user?.email);
-              await storage.set('userSheetId', authState.sheetId);
-              await storage.set('userSheetUrl', googleSheetsService.getSheetUrl());
-
-              // Perform initial sync to upload all offline data to the sheet
-              try {
-                console.log('Starting initial sync of offline data to Google Sheets...');
-                const syncSuccess = await get().syncToSheets();
-                if (syncSuccess) {
-                  console.log('Initial sync completed - all offline data uploaded to sheet');
-                } else {
-                  console.warn('Initial sync returned false but no error thrown');
-                }
-              } catch (syncError) {
-                console.error('Initial sync failed:', syncError);
-                set({
-                  syncStatus: 'failed',
-                  lastSyncError: syncError.message
-                });
-                // Don't throw - authentication was successful, user can manually retry sync
-              }
-
-              return user;
-            } catch (error) {
-              console.error('Google sign-in failed:', error);
-              set({
-                syncStatus: 'failed',
-                lastSyncError: error.message,
-                isAuthenticated: false,
-                userEmail: null,
-                sheetId: null,
-                sheetUrl: null
-              });
-              throw error;
-            }
-          },
-
-          signOutFromGoogle: async () => {
-            try {
-              await googleSheetsService.signOut();
-
-              set({
-                isAuthenticated: false,
-                userEmail: null,
-                sheetId: null,
-                sheetUrl: null,
-                syncStatus: 'idle'
-              });
-
-              // Clear auth state from storage
-              await storage.remove('userEmail');
-              await storage.remove('userSheetId');
-              await storage.remove('userSheetUrl');
-
-            } catch (error) {
-              console.error('Google sign-out failed:', error);
-            }
-          },
-
-          // Google Sheets Sync
-          syncToSheets: async () => {
-            const authState = googleSheetsService.getAuthState();
-            if (!authState.isSignedIn) {
-              const error = 'Not authenticated with Google Sheets';
-              console.warn(error);
-              set({ lastSyncError: error });
-              return false;
-            }
-
-            try {
-              set({ syncStatus: 'syncing', lastSyncError: null });
-              const state = get();
-
-              // Define data mapping for different sheets
-              const dataMappings = [
-                {
-                  sheetName: 'Tasks',
-                  data: state.tasks,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'text', type: 'string' },
-                    { key: 'completed', type: 'boolean' },
-                    { key: 'date', type: 'string' },
-                    { key: 'priority', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Expenses',
-                  data: state.expenses,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'description', type: 'string' },
-                    { key: 'amount', type: 'number' },
-                    { key: 'category', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Notes',
-                  data: state.notes,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'title', type: 'string' },
-                    { key: 'content', type: 'string' },
-                    { key: 'folder', type: 'string' },
-                    { key: 'tags', type: 'object' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Habits',
-                  data: state.habits,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'name', type: 'string' },
-                    { key: 'description', type: 'string' },
-                    { key: 'color', type: 'string' },
-                    { key: 'streak', type: 'number' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'HabitHistory',
-                  data: Object.entries(state.habitHistory).flatMap(([habitId, dates]) =>
-                    Object.entries(dates).map(([date, completed]) => ({
-                      habitId,
-                      date,
-                      completed: completed ? 'TRUE' : 'FALSE',
-                      createdAt: new Date().toISOString()
-                    }))
-                  ),
-                  headers: [
-                    { key: 'habitId', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'completed', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Meals',
-                  data: state.meals,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'name', type: 'string' },
-                    { key: 'calories', type: 'number' },
-                    { key: 'date', type: 'string' },
-                    { key: 'type', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Reminders',
-                  data: state.callReminders,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'person', type: 'string' },
-                    { key: 'phone', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'note', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'CompletedReminders',
-                  data: state.completedCallReminders,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'person', type: 'string' },
-                    { key: 'phone', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'note', type: 'string' },
-                    { key: 'completedDate', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Journal',
-                  data: state.journalEntries,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'mood', type: 'string' },
-                    { key: 'entry', type: 'string' },
-                    { key: 'gratitude', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'BucketList',
-                  data: state.bucketList,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'title', type: 'string' },
-                    { key: 'description', type: 'string' },
-                    { key: 'status', type: 'string' },
-                    { key: 'category', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'VisionBoard',
-                  data: state.visionBoard,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'title', type: 'string' },
-                    { key: 'description', type: 'string' },
-                    { key: 'category', type: 'string' },
-                    { key: 'tags', type: 'object' },
-                    { key: 'imageData', type: 'string' },
-                    { key: 'frame', type: 'string' },
-                    { key: 'isPinned', type: 'boolean' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Quotes',
-                  data: state.quotes,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'text', type: 'string' },
-                    { key: 'author', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Alarms',
-                  data: state.alarms,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'name', type: 'string' },
-                    { key: 'time', type: 'string' },
-                    { key: 'enabled', type: 'boolean' },
-                    { key: 'repeat', type: 'object' },
-                    { key: 'days', type: 'object' },
-                    { key: 'sound', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Movies',
-                  data: state.movies,
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'title', type: 'string' },
-                    { key: 'year', type: 'string' },
-                    { key: 'rating', type: 'string' },
-                    { key: 'watched', type: 'boolean' },
-                    { key: 'poster', type: 'string' },
-                    { key: 'notes', type: 'string' },
-                    { key: 'addedAt', type: 'string' }
-                  ]
-                }
-              ];
-
-              // Sync each data type
-              console.log(`Syncing ${dataMappings.length} data types to Google Sheets...`);
-              let syncedCount = 0;
-              for (const mapping of dataMappings) {
-                const itemCount = mapping.data?.length || 0;
-                console.log(`  -> ${mapping.sheetName}: ${itemCount} items`);
-                await googleSheetsService.syncDataToSheet(
-                  mapping.sheetName,
-                  mapping.data,
-                  mapping.headers
-                );
-                syncedCount++;
-              }
-              console.log(`Synced ${syncedCount}/${dataMappings.length} sheets successfully`);
-
-              set({
-                syncStatus: 'success',
-                lastSyncTime: new Date().toISOString(),
-                lastSyncError: null
-              });
-
-              await storage.set('lastSyncTime', new Date().toISOString());
-              console.log('All data synced to Google Sheets successfully');
-              return true;
-
-            } catch (error) {
-              console.error('Failed to sync to Google Sheets:', error);
-              set({
-                syncStatus: 'failed',
-                lastSyncError: error.message || 'Unknown sync error'
-              });
-              return false;
-            }
-          },
-
-          syncFromSheets: async () => {
-            const authState = googleSheetsService.getAuthState();
-            if (!authState.isSignedIn) {
-              console.warn('Not authenticated with Google Sheets');
-              return false;
-            }
-
-            try {
-              set({ syncStatus: 'syncing' });
-
-              // Define data mapping for different sheets
-              const dataMappings = [
-                {
-                  sheetName: 'Tasks',
-                  stateKey: 'tasks',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'text', type: 'string' },
-                    { key: 'completed', type: 'boolean' },
-                    { key: 'date', type: 'string' },
-                    { key: 'priority', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Expenses',
-                  stateKey: 'expenses',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'description', type: 'string' },
-                    { key: 'amount', type: 'number' },
-                    { key: 'category', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Notes',
-                  stateKey: 'notes',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'title', type: 'string' },
-                    { key: 'content', type: 'string' },
-                    { key: 'folder', type: 'string' },
-                    { key: 'tags', type: 'object' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Habits',
-                  stateKey: 'habits',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'name', type: 'string' },
-                    { key: 'description', type: 'string' },
-                    { key: 'color', type: 'string' },
-                    { key: 'streak', type: 'number' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'HabitHistory',
-                  stateKey: 'habitHistory',
-                  headers: [
-                    { key: 'habitId', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'completed', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ],
-                  transform: (data) => {
-                    // Transform flat array back to nested object
-                    const history = {};
-                    data.forEach(item => {
-                      if (!history[item.habitId]) {
-                        history[item.habitId] = {};
-                      }
-                      history[item.habitId][item.date] = item.completed === 'TRUE';
-                    });
-                    return history;
-                  }
-                },
-                {
-                  sheetName: 'Meals',
-                  stateKey: 'meals',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'name', type: 'string' },
-                    { key: 'calories', type: 'number' },
-                    { key: 'date', type: 'string' },
-                    { key: 'type', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Reminders',
-                  stateKey: 'callReminders',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'person', type: 'string' },
-                    { key: 'phone', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'note', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'CompletedReminders',
-                  stateKey: 'completedCallReminders',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'person', type: 'string' },
-                    { key: 'phone', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'note', type: 'string' },
-                    { key: 'completedDate', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Journal',
-                  stateKey: 'journalEntries',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'date', type: 'string' },
-                    { key: 'mood', type: 'string' },
-                    { key: 'entry', type: 'string' },
-                    { key: 'gratitude', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'BucketList',
-                  stateKey: 'bucketList',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'title', type: 'string' },
-                    { key: 'description', type: 'string' },
-                    { key: 'status', type: 'string' },
-                    { key: 'category', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'VisionBoard',
-                  stateKey: 'visionBoard',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'title', type: 'string' },
-                    { key: 'description', type: 'string' },
-                    { key: 'category', type: 'string' },
-                    { key: 'tags', type: 'object' },
-                    { key: 'imageData', type: 'string' },
-                    { key: 'frame', type: 'string' },
-                    { key: 'isPinned', type: 'boolean' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Quotes',
-                  stateKey: 'quotes',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'text', type: 'string' },
-                    { key: 'author', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Alarms',
-                  stateKey: 'alarms',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'name', type: 'string' },
-                    { key: 'time', type: 'string' },
-                    { key: 'enabled', type: 'boolean' },
-                    { key: 'repeat', type: 'object' },
-                    { key: 'days', type: 'object' },
-                    { key: 'sound', type: 'string' },
-                    { key: 'createdAt', type: 'string' }
-                  ]
-                },
-                {
-                  sheetName: 'Movies',
-                  stateKey: 'movies',
-                  headers: [
-                    { key: 'id', type: 'string' },
-                    { key: 'title', type: 'string' },
-                    { key: 'year', type: 'string' },
-                    { key: 'rating', type: 'string' },
-                    { key: 'watched', type: 'boolean' },
-                    { key: 'poster', type: 'string' },
-                    { key: 'notes', type: 'string' },
-                    { key: 'addedAt', type: 'string' }
-                  ]
-                }
-              ];
-
-              const updateData = {};
-
-              // Load each data type
-              for (const mapping of dataMappings) {
-                const data = await googleSheetsService.loadDataFromSheet(
-                  mapping.sheetName,
-                  mapping.headers
-                );
-                // Apply transform if defined (for HabitHistory)
-                updateData[mapping.stateKey] = mapping.transform ? mapping.transform(data) : data;
-              }
-
-              // Update state with loaded data
-              set({
-                ...updateData,
-                syncStatus: 'success',
-                lastSyncTime: new Date().toISOString()
-              });
-
-              // Save to local storage
-              for (const [key, value] of Object.entries(updateData)) {
-                await storage.set(key, value);
-              }
-              await storage.set('lastSyncTime', new Date().toISOString());
-
-              console.log('All data loaded from Google Sheets successfully');
-              return true;
-
-            } catch (error) {
-              console.error('Failed to sync from Google Sheets:', error);
-              set({ syncStatus: 'failed' });
-              return false;
-            }
-          },
-
           // Migration from legacy app
           // IMPORTANT: This must NOT call initialize() — that would create an infinite loop.
           // Instead it writes migrated data directly and marks migration done.
           migrateFromLegacy: async () => {
-            console.log('Starting migration from legacy app...');
-
             const legacyData = {};
             const keys = [
               'tasks', 'expenses', 'notes', 'habits', 'habitHistory',
@@ -1526,9 +962,10 @@ const useAppStore = create(
               }
             }
 
-            // Migrate using storage adapter (writes to todo_ prefixed keys)
             if (Object.keys(legacyData).length > 0) {
-              await storage.migrate(legacyData);
+              for (const [key, value] of Object.entries(legacyData)) {
+                await storage.set(key, value);
+              }
 
               // Parse and apply migrated data directly to store — no re-initialization
               const parsedUpdates = {};
@@ -1536,11 +973,11 @@ const useAppStore = create(
                 'callReminders', 'completedCallReminders', 'bucketList', 'journalEntries', 'quotes'];
               for (const key of arrayKeys) {
                 if (legacyData[key]) {
-                  try { parsedUpdates[key] = JSON.parse(legacyData[key]); } catch (_) { /* skip invalid */ }
+                  try { parsedUpdates[key] = JSON.parse(legacyData[key]); } catch { /* skip invalid */ }
                 }
               }
               if (legacyData.habitHistory) {
-                try { parsedUpdates.habitHistory = JSON.parse(legacyData.habitHistory); } catch (_) { /* skip */ }
+                try { parsedUpdates.habitHistory = JSON.parse(legacyData.habitHistory); } catch { /* skip */ }
               }
               if (legacyData.darkMode) {
                 parsedUpdates.darkMode = legacyData.darkMode === 'enabled';
@@ -1550,7 +987,6 @@ const useAppStore = create(
 
               // Mark migration as complete so needsMigration() returns false
               localStorage.setItem('todo_migrationCompleted', new Date().toISOString());
-              console.log('Migration completed successfully');
             }
           },
 
@@ -1672,7 +1108,7 @@ const useAppStore = create(
             };
           },
 
-          // Supabase Auth Methods
+          // Auth methods
           signInWithEmail: async (email, password) => {
             try {
               set({ syncStatus: 'syncing' });
@@ -1712,7 +1148,7 @@ const useAppStore = create(
           signInWithMagicLink: async (email) => {
             try {
               set({ syncStatus: 'syncing' });
-              const { success, error } = await supabaseService.signInWithMagicLink(email);
+              const { error } = await supabaseService.signInWithMagicLink(email);
 
               if (error) {
                 set({ syncStatus: 'failed' });
@@ -1919,7 +1355,7 @@ const useAppStore = create(
                 sundayRituals: state.sundayRituals || {}
               };
 
-              const { success, error } = await supabaseService.pushDataToCloud(dataToSync, state.userId);
+              const { error } = await supabaseService.pushDataToCloud(dataToSync, state.userId);
 
               if (error) throw error;
 

@@ -1,8 +1,10 @@
-# LIFE - Personal Productivity App
+# LIFE - Personal Operating System
 
 ## What It Is
 
-A full-stack, offline-first Progressive Web App that consolidates 15+ daily productivity tools into one installable application. Built with **React 19**, **Zustand**, **Supabase**, and **IndexedDB** — it works without internet, syncs across devices when online, and feels like a native app.
+A full-stack, offline-first Progressive Web App that consolidates daily productivity tools into one installable application. Built with **React 19**, **Zustand**, **Cloudflare Pages Functions**, **D1**, and **IndexedDB**. It works without internet and syncs across devices when online.
+
+The React app lives in `todo-app-react/`.
 
 ---
 
@@ -13,15 +15,16 @@ A full-stack, offline-first Progressive Web App that consolidates 15+ daily prod
 | UI Framework | React 19 + JSX | Component model, Virtual DOM, hooks |
 | State Management | Zustand (devtools + subscribeWithSelector) | Minimal boilerplate, selector-based re-renders |
 | Routing | React Router v7 | Client-side SPA routing via History API |
-| Styling | Tailwind CSS v3 | Utility-first, dark mode (`class` strategy), purged CSS |
-| Animation | Framer Motion | Declarative spring-physics animations |
-| Accessible UI | Headless UI | Unstyled ARIA-compliant components |
+| Styling | Tailwind CSS v3 + Astryx | Utility-first styling and shared components |
+| Animation | Framer Motion | Declarative motion |
 | Icons | Lucide React | Tree-shakeable SVG icon library |
-| Local Storage | IndexedDB via Dexie.js | 50MB+ async offline storage |
-| Backend/Auth | Supabase (PostgreSQL + Auth + Realtime) | Open-source BaaS with RLS, JWT, WebSocket sync |
-| Build Tool | Vite + Rollup | ES module dev server, tree-shaking, code-splitting |
-| PWA | vite-plugin-pwa + Workbox | Service worker, manifest, caching strategies |
-| OCR | Tesseract.js (WebAssembly) | Client-side text extraction from images |
+| Local Storage | IndexedDB via Dexie.js | Offline persistence |
+| Backend/Auth | Cloudflare Pages Functions + D1 | Session auth and `/api/sync` |
+| Files | Cloudflare R2 (`life-canvas`) | Canvas files and images |
+| Collaboration | Worker `life-canvas-collab` | Live canvas rooms |
+| Build Tool | Vite | ES module dev server, tree-shaking, code-splitting |
+| PWA | vite-plugin-pwa + Workbox | Service worker, manifest, caching |
+| OCR | Tesseract.js | Client-side text extraction |
 | Voice | Web Speech API | SpeechRecognition + SpeechSynthesis |
 | CSV Parsing | PapaParse | IMDB dataset for movie recommendations |
 
@@ -36,82 +39,75 @@ Browser
   │     ├── reads/writes ──→ StorageAdapter
   │     │                      ├── In-memory Map cache (hot reads)
   │     │                      └── IndexedDB via Dexie (persistence)
-  │     └── syncs ──→ Supabase
-  │                    ├── Auth (JWT + RLS)
-  │                    ├── PostgreSQL (user_data table)
-  │                    └── Realtime (WebSocket push on changes)
+  │     └── syncs ──→ Cloudflare D1 through /api/sync
+  │                    ├── Session auth
+  │                    └── user_data document per account
   └── Service Worker (Workbox)
-        ├── Asset caching (CacheFirst for fonts, NetworkFirst for APIs)
+        ├── Asset caching
         └── Offline fallback
 ```
 
-**Data flow**: User action → Zustand `set()` (instant UI update) → IndexedDB persist → debounced cloud sync → Supabase upsert. Incoming changes arrive via Realtime WebSocket → merge with local data using timestamp-based conflict resolution (Last-Write-Wins).
+**Data flow**: User action → Zustand `set()` → IndexedDB persist → debounced POST to `/api/sync`. Incoming changes are pulled and merged with last-write-wins by `updatedAt`.
+
+The store still imports `supabaseService` from `src/services/CloudflareSyncService.js`. That export name is legacy. The service talks to Cloudflare, not Supabase.
 
 ---
 
-## Features (15 Modules)
+## Features
 
 | Module | Key Capabilities |
 |--------|-----------------|
 | **Dashboard** | Aggregated view of today's tasks, habits, expenses, streaks |
-| **Tasks** | CRUD, priorities, tags, categories, due dates, recurring tasks (daily/weekly/monthly/weekdays/custom), overdue detection, daily rollover, 15-min pre-task notifications |
-| **Expenses** | Add/edit/delete, date range filters, budget tracking with alerts, category breakdown |
+| **Tasks** | CRUD, priorities, tags, due dates, recurring tasks, rollover, schedule |
+| **Expenses** | Add/edit/delete, filters, budget tracking, category breakdown |
 | **Notes** | Rich text notes with search |
-| **Habits** | Daily check-ins, streak tracking, history visualization |
-| **Meals** | Nutrition tracking with optimized nutrition service |
+| **Canvas** | LIFEDraw boards, sharing, optional live collaboration |
+| **Habits** | Daily check-ins, streaks, history |
+| **Meals** | Nutrition tracking |
 | **Journal** | Daily journal entries |
-| **Movies** | IMDB-powered recommendations, parsed from CSV with PapaParse |
-| **Bucket List** | Vision board (Pinterest-style image grid) + goal list |
-| **Call Reminders** | Track calls to make, mark completed |
-| **Alarms** | In-app alarm management |
+| **Movies** | IMDB-powered recommendations from CSV |
+| **Bucket List** | Vision board and goal list |
+| **Call Reminders** | Track calls to make |
+| **Alarms** | In-app alarms and timers |
 | **Links** | Bookmark manager |
-| **OCR** | Extract text from images using Tesseract.js, convert to tasks/notes |
-| **Voice** | Voice commands via Web Speech API — add tasks, notes, navigate by voice |
-| **Settings** | Theme toggle, data export, account management |
+| **OCR** | Extract text from images and convert to tasks or notes |
+| **Voice** | Voice commands |
+| **Settings** | Theme, export, account, Google connectors |
 
-**Cross-cutting**: Global search (Ctrl+K), keyboard shortcuts, soft delete with trash/restore, onboarding flow, engagement analytics, error boundaries.
+**Cross-cutting**: Global search (Ctrl+K), keyboard shortcuts, soft delete with trash/restore, onboarding, error boundaries.
 
 ---
 
 ## Key Engineering Decisions
 
-**Offline-First** — Local IndexedDB is the source of truth, not the cloud. The app works fully offline; cloud sync is eventual and asynchronous. This means the UI never waits for network round-trips (optimistic updates).
+**Offline-First** — IndexedDB is the local source of truth. Cloud sync is eventual.
 
-**Single Zustand Store** — All app state lives in one store with `devtools` and `subscribeWithSelector` middleware. Components subscribe to specific slices, so only affected components re-render. Async actions use `get()` to read current state inside action handlers.
+**Single Zustand Store** — App state lives in one store. Components subscribe to slices.
 
-**StorageAdapter Facade** — A unified `get`/`set`/`remove` interface with an in-memory cache layer over IndexedDB. The cache eliminates redundant async I/O; the observer pattern (`subscribe`/`notifyListeners`) decouples storage events from consumers.
+**StorageAdapter** — In-memory cache over IndexedDB.
 
-**Parallel Initialization** — App boot loads 26 storage keys via `Promise.all()`, reducing sequential I/O to a single concurrent batch. Session restore and cloud pull happen after local state is hydrated.
+**Conflict Resolution** — `mergeById()` keeps both sides and prefers the newer `updatedAt`.
 
-**Conflict Resolution** — `mergeById()` performs a union merge of local and cloud arrays. For items with the same `id`, the one with the newer `updatedAt` timestamp wins (LWW strategy). A `_syncInProgress` flag prevents concurrent sync races.
+**Recurring Tasks** — Master tasks generate today's instances on load.
 
-**Recurring Tasks** — Master tasks define recurrence rules. On each app load, `processRecurringTasks()` generates today's instances (with `parentTaskId` linking back to the master), skipping if an instance already exists. Supports daily, weekly, monthly, weekdays, weekends, and custom day-of-week patterns.
+**Soft Delete** — Deleted items move to `trash` and can be restored.
 
-**Soft Delete** — Deleted items move to a `trash` array with `deletedAt` and `deletedFrom` metadata, enabling restore. Permanent deletion is a separate explicit action.
-
-**PWA** — `vite-plugin-pwa` with Workbox handles service worker generation, asset pre-caching (`globPatterns`), and runtime caching with per-origin strategies. `display: standalone` + manifest makes the app installable.
+**PWA** — `vite-plugin-pwa` with Workbox makes the app installable.
 
 ---
 
 ## Project Structure
 
 ```
-src/
-  ├── store/          Zustand store (single file, all state + actions)
-  ├── core/storage/   StorageAdapter → IndexedDBProvider → Dexie
-  ├── config/         Supabase client, theme config
-  ├── services/       SupabaseService, MovieService, NutritionService
-  ├── features/       15 feature modules (tasks/, expenses/, habits/, ...)
-  ├── components/     Shared UI (Sidebar, ErrorBoundary, GlobalSearch)
-  ├── hooks/          Custom hooks (useKeyboardShortcuts)
-  ├── pages/          Landing page
-  └── shared/         Shared utilities, components, hooks
+todo-app-react/
+  ├── src/store/          Zustand store
+  ├── src/core/storage/   StorageAdapter → IndexedDB
+  ├── src/services/       Cloudflare sync, notifications, Google connectors
+  ├── src/features/       Feature modules
+  ├── src/components/     Shared UI
+  ├── functions/          Pages Functions (/api/*)
+  ├── workers/            Canvas collaboration Worker
+  └── schema/             D1 schema files
 ```
 
-Feature-based (vertical slice) architecture — each feature is self-contained and can be added or removed independently.
-
----
-
-## How to Explain This in 60 Seconds
-
-> "I built LIFE, a productivity PWA that combines 15 tools — tasks, expenses, habits, journal, voice commands, OCR, and more — into one installable app. It's offline-first: data lives in IndexedDB, renders instantly via Zustand, and syncs to Supabase when online using a last-write-wins merge strategy over WebSocket. The app is built with React 19, styled with Tailwind, animated with Framer Motion, and bundled with Vite. The service worker (Workbox) caches assets for offline use, and the whole thing is installable as a standalone PWA."
+Deploy: `todo-app-react/DEPLOY.md`.

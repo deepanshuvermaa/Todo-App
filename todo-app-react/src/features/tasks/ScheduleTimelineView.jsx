@@ -9,14 +9,8 @@ import {
 import {
   ChevronLeft,
   ChevronRight,
-  Plus,
-  Play,
-  Square,
   Check,
-  Calendar as CalendarIcon,
-  Clock,
-  GripVertical,
-  UploadCloud
+  Calendar as CalendarIcon
 } from 'lucide-react';
 
 const MONTH_NAMES = [
@@ -166,61 +160,58 @@ const ScheduleTimelineView = ({
   });
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-      {/* Left: Month Calendar Grid OR Bold Vertical Week Spine (Images 2, 3, 4) */}
-      <div className="xl:col-span-5 space-y-4">
-        <div className="bg-white dark:bg-[#121215] border border-gray-200/90 dark:border-white/[0.1] rounded-2xl p-4 shadow-xs space-y-3">
+    <div className="life-schedule">
+      <div>
+        <div className="life-schedule-pane">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => shiftMonth(-1)}
-                className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.08] text-gray-600 dark:text-zinc-300"
+                className="life-text-btn"
+                aria-label="Previous month"
               >
                 <ChevronLeft size={16} />
               </button>
-              <span className="text-sm font-bold text-gray-900 dark:text-white">
+              <strong>
                 {MONTH_NAMES[calMonth.month]} {calMonth.year}
-              </span>
+              </strong>
               <button
+                type="button"
                 onClick={() => shiftMonth(1)}
-                className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.08] text-gray-600 dark:text-zinc-300"
+                className="life-text-btn"
+                aria-label="Next month"
               >
                 <ChevronRight size={16} />
               </button>
             </div>
 
-            <div className="inline-flex bg-gray-100 dark:bg-[#1A1A1D] rounded-lg p-0.5 text-[11px] font-semibold">
+            <div className="life-chips">
               <button
+                type="button"
                 onClick={() => setLeftView('month')}
-                className={`px-2.5 py-1 rounded-md transition ${
-                  leftView === 'month'
-                    ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs'
-                    : 'text-gray-500 dark:text-zinc-400'
-                }`}
+                className={`life-chip${leftView === 'month' ? ' is-active' : ''}`}
               >
                 Month
               </button>
               <button
+                type="button"
                 onClick={() => setLeftView('week')}
-                className={`px-2.5 py-1 rounded-md transition ${
-                  leftView === 'week'
-                    ? 'bg-white dark:bg-[#121215] text-gray-900 dark:text-white shadow-xs'
-                    : 'text-gray-500 dark:text-zinc-400'
-                }`}
+                className={`life-chip${leftView === 'week' ? ' is-active' : ''}`}
               >
-                Week Stack
+                Week
               </button>
             </div>
           </div>
 
           {leftView === 'month' ? (
             <div>
-              <div className="grid grid-cols-7 text-center text-[10px] font-semibold uppercase text-gray-400 dark:text-zinc-400 pb-2">
+              <div className="life-cal-weekdays">
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
                   <div key={d}>{d}</div>
                 ))}
               </div>
-              <div className="grid grid-cols-7 gap-1">
+              <div className="life-cal-grid">
                 {monthCells.map((cell) => {
                   const items = tasksByDate[cell.dateStr] || [];
                   const isSelected = cell.dateStr === activeDate;
@@ -230,32 +221,13 @@ const ScheduleTimelineView = ({
                     <button
                       key={cell.dateStr}
                       onClick={() => onSelectDate(cell.dateStr)}
-                      className={`min-h-[54px] rounded-xl p-1 flex flex-col items-center justify-start border transition ${
-                        isSelected
-                          ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 border-gray-900 dark:border-white shadow-xs'
-                          : isToday
-                          ? 'bg-indigo-50/70 dark:bg-indigo-500/15 border-indigo-300 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-200'
-                          : cell.outside
-                          ? 'border-transparent text-gray-300 dark:text-zinc-600'
-                          : 'border-gray-100 dark:border-white/[0.06] text-gray-800 dark:text-zinc-200 hover:bg-gray-50 dark:hover:bg-white/[0.05]'
-                      }`}
+                      className={`life-cal-day${isSelected ? ' is-active' : ''}${isToday ? ' is-today' : ''}${cell.outside ? ' is-outside' : ''}`}
                     >
-                      <span className="text-xs font-bold">{cell.dayNum}</span>
+                      <span>{cell.dayNum}</span>
                       {items.length > 0 && (
-                        <div className="mt-1 flex flex-wrap justify-center gap-0.5 max-w-full">
+                        <div className="life-cal-dots">
                           {items.slice(0, 3).map((it, i) => (
-                            <span
-                              key={i}
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                isSelected
-                                  ? 'bg-indigo-400 dark:bg-indigo-600'
-                                  : it.isGoogleEvent
-                                  ? 'bg-emerald-500'
-                                  : it.priority === 'high'
-                                  ? 'bg-rose-500'
-                                  : 'bg-indigo-500'
-                              }`}
-                            />
+                            <i key={i} />
                           ))}
                         </div>
                       )}
@@ -266,53 +238,31 @@ const ScheduleTimelineView = ({
             </div>
           ) : (
             /* Bold Black Date Spine Week View (Image 4 Left) */
-            <div className="border border-gray-200/80 dark:border-white/[0.08] rounded-xl overflow-hidden divide-y divide-gray-200/60 dark:divide-white/[0.06]">
+            <div>
               {stackedWeekDays.map((day) => {
                 const isSel = day.dateStr === activeDate;
                 return (
-                  <div
+                  <button
                     key={day.dateStr}
+                    type="button"
                     onClick={() => onSelectDate(day.dateStr)}
-                    className="flex cursor-pointer hover:bg-gray-50/70 dark:hover:bg-white/[0.03] transition"
+                    className={`life-plain-row${isSel ? ' is-active' : ''}`}
+                    style={{ alignItems: 'flex-start' }}
                   >
-                    <div
-                      className={`w-14 shrink-0 py-3 px-2 flex flex-col items-center justify-center ${
-                        isSel
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-gray-900 dark:bg-[#09090B] text-white'
-                      }`}
-                    >
-                      <span className="text-[10px] font-semibold tracking-wider opacity-75">{day.dow}</span>
-                      <span className="text-sm font-bold leading-tight">{day.num}</span>
-                    </div>
-                    <div className="flex-1 p-2.5 space-y-1.5 min-w-0">
+                    <div>
+                      <strong>{day.dow} {day.num}</strong>
                       {day.items.length > 0 ? (
                         day.items.map((item) => (
-                          <div key={item.id} className="flex items-center gap-2 text-xs">
-                            <span
-                              className={`w-1 h-4 rounded-full shrink-0 ${
-                                item.isGoogleEvent
-                                  ? 'bg-emerald-500'
-                                  : item.priority === 'high'
-                                  ? 'bg-rose-500'
-                                  : 'bg-indigo-500'
-                              }`}
-                            />
-                            <span className={`font-medium truncate text-gray-900 dark:text-zinc-100 ${item.completed ? 'line-through opacity-55' : ''}`}>
-                              {item.text}
-                            </span>
-                            {item.time && (
-                              <span className="ml-auto text-[10px] font-mono text-gray-500 dark:text-zinc-400 shrink-0">
-                                {item.time}
-                              </span>
-                            )}
-                          </div>
+                          <p key={item.id} className="life-quiet">
+                            {item.text}
+                            {item.time ? ` · ${item.time}` : ''}
+                          </p>
                         ))
                       ) : (
-                        <span className="text-[11px] text-gray-400 dark:text-zinc-500 italic">Open day</span>
+                        <p className="life-quiet">Open day</p>
                       )}
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -320,12 +270,12 @@ const ScheduleTimelineView = ({
         </div>
 
         {/* Unscheduled / Day Agenda */}
-        <div className="bg-white dark:bg-[#121215] border border-gray-200/90 dark:border-white/[0.1] rounded-2xl p-4 space-y-2.5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-300">
-              All-day & Unscheduled · {selectedLabel}
-            </h4>
-            <span className="text-[11px] font-mono text-gray-400 dark:text-zinc-400">
+        <div className="life-block">
+          <div className="life-block-head">
+            <h2>
+              All-day and unscheduled · {selectedLabel}
+            </h2>
+            <span className="life-quiet">
               {unscheduled.length} items
             </span>
           </div>
@@ -346,53 +296,38 @@ const ScheduleTimelineView = ({
                     setDragOverHour(null);
                   }}
                   onClick={() => !t.isGoogleEvent && onSelectTask(t.id)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs cursor-pointer transition ${
-                    dragTaskId === t.id
-                      ? 'opacity-50 border-indigo-400'
-                      : selectedTaskId === t.id
-                      ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-200'
-                      : 'border-gray-200/70 dark:border-white/[0.08] bg-gray-50/70 dark:bg-[#18181B] text-gray-900 dark:text-zinc-100'
-                  }`}
+                  className={`life-plain-row${selectedTaskId === t.id ? ' is-active' : ''}${dragTaskId === t.id ? ' is-dragging' : ''}`}
                 >
-                  {!t.isGoogleEvent && onUpdateTask && (
-                    <GripVertical size={12} className="text-gray-400 dark:text-zinc-500 shrink-0 cursor-grab" />
-                  )}
                   {!t.isGoogleEvent ? (
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onToggleTask(t.id);
                       }}
-                      className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                        t.completed
-                          ? 'bg-emerald-500 border-emerald-500 text-white'
-                          : 'border-gray-400 dark:border-zinc-500'
-                      }`}
+                      className={`life-check${t.completed ? ' is-on' : ''}`}
+                      aria-label={t.completed ? 'Mark incomplete' : 'Mark complete'}
                     >
                       {t.completed && <Check size={10} strokeWidth={3} />}
                     </button>
                   ) : (
-                    <CalendarIcon size={13} className="text-emerald-500 shrink-0" />
+                    <CalendarIcon size={13} className="shrink-0" />
                   )}
-                  <span className={`font-medium truncate ${t.completed ? 'line-through opacity-55' : ''}`}>
+                  <span className={t.completed ? 'line-through' : ''}>
                     {t.text}
                   </span>
                   {t.isGoogleEvent ? (
-                    <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">
-                      Google
-                    </span>
+                    <span className="life-quiet">Google</span>
                   ) : (
                     onUpdateTask && (
-                      <span className="ml-auto text-[10px] text-gray-400 dark:text-zinc-500 hidden sm:inline shrink-0">
-                        Drag to slot
-                      </span>
+                      <span className="life-quiet">Drag to slot</span>
                     )
                   )}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-xs text-gray-500 dark:text-zinc-400">
+            <p className="life-quiet">
               Click any hour slot on the right timeline to drop a scheduled block.
             </p>
           )}
@@ -400,13 +335,10 @@ const ScheduleTimelineView = ({
       </div>
 
       {/* Right: Structured Vertical Time-Blocking Timeline + Sticky "I'm working on..." Bar */}
-      <div className="xl:col-span-7 bg-[#FCFBF8] dark:bg-[#121215] border border-gray-200/90 dark:border-white/[0.1] rounded-2xl overflow-hidden shadow-xs flex flex-col">
-        <div className="px-4 py-3 border-b border-gray-200/70 dark:border-white/[0.08] flex items-center justify-between bg-white/80 dark:bg-[#16161A]">
-          <div className="flex items-center gap-2">
-            <Clock size={15} className="text-indigo-600 dark:text-indigo-400" />
-            <span className="text-sm font-bold text-gray-900 dark:text-white">{selectedLabel}</span>
-          </div>
-          <span className="text-xs text-gray-500 dark:text-zinc-400">
+      <div className="life-schedule-pane">
+        <div className="life-block-head">
+          <h2>{selectedLabel}</h2>
+          <span className="life-quiet">
             Click or drop tasks onto any hour
           </span>
         </div>
@@ -419,13 +351,6 @@ const ScheduleTimelineView = ({
             const isCurrentHour = new Date().getHours() === hourNum && activeDate === todayStr;
             const hourItems = scheduled.filter((t) => t.time && t.time.startsWith(`${hourStr}:`));
             const isDropTarget = dragOverHour === hourNum;
-            const blockBg = [
-              'bg-emerald-100/90 dark:bg-emerald-500/20 border-l-emerald-500 text-emerald-950 dark:text-emerald-100',
-              'bg-amber-100/90 dark:bg-amber-500/20 border-l-amber-500 text-amber-950 dark:text-amber-100',
-              'bg-sky-100/90 dark:bg-sky-500/20 border-l-sky-500 text-sky-950 dark:text-sky-100',
-              'bg-indigo-100/90 dark:bg-indigo-500/20 border-l-indigo-500 text-indigo-950 dark:text-indigo-100'
-            ];
-
             return (
               <div
                 key={hourNum}
@@ -455,24 +380,14 @@ const ScheduleTimelineView = ({
                   setQuickHour(hourNum);
                   setQuickTitle('');
                 }}
-                className={`relative flex min-h-[54px] px-4 cursor-pointer group transition ${
-                  isDropTarget
-                    ? 'bg-indigo-50/80 dark:bg-indigo-500/15 ring-2 ring-inset ring-indigo-500/60'
-                    : 'hover:bg-black/[0.015] dark:hover:bg-white/[0.025]'
-                }`}
+                className={`life-hour${isDropTarget ? ' is-target' : ''}${isCurrentHour ? ' is-now' : ''}`}
               >
-                {isCurrentHour && (
-                  <div className="absolute left-16 right-0 top-1/2 h-[1.5px] bg-fuchsia-500 z-10 pointer-events-none">
-                    <span className="absolute -left-1.5 -top-[3.5px] w-2 h-2 rounded-full bg-fuchsia-500" />
-                  </div>
-                )}
-
-                <div className="w-16 shrink-0 py-2.5 text-[11px] font-mono text-gray-500 dark:text-zinc-400 select-none">
+                <div className="life-quiet life-hour-label">
                   {displayHour}
                 </div>
 
                 <div className="flex-1 py-1.5 space-y-1.5">
-                  {hourItems.map((t, ti) => {
+                  {hourItems.map((t) => {
                     const gcalState = gcalSyncMap[t.id];
                     return (
                     <div
@@ -493,34 +408,26 @@ const ScheduleTimelineView = ({
                         e.stopPropagation();
                         if (!t.isGoogleEvent) onSelectTask(t.id);
                       }}
-                      className={`rounded-xl border-l-4 px-3 py-2 flex items-center justify-between gap-2 transition hover:brightness-95 ${
-                        t.isGoogleEvent
-                          ? 'bg-emerald-50 dark:bg-emerald-500/15 border-l-emerald-500 text-emerald-950 dark:text-emerald-100'
-                          : blockBg[ti % blockBg.length]
-                      } ${t.completed ? 'opacity-55 line-through' : ''}`}
+                      className={`life-plain-row${t.completed ? ' is-done' : ''}`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold truncate">{t.text}</div>
-                        <div className="text-[10px] opacity-80 font-mono flex flex-wrap items-center gap-1.5 mt-0.5">
-                          <span>{t.time}</span>
-                          {t.duration && <span>· {t.duration}m</span>}
-                          {t.isGoogleEvent && <span>· Google Calendar</span>}
-                        </div>
+                        <strong>{t.text}</strong>
+                        <p className="life-quiet">
+                          {t.time}
+                          {t.duration ? ` · ${t.duration}m` : ''}
+                          {t.isGoogleEvent ? ' · Google Calendar' : ''}
+                        </p>
                       </div>
                       {!t.isGoogleEvent && (
                         <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                           {onUpdateTask && (
-                            <div className="hidden sm:flex items-center gap-0.5 rounded-md bg-black/5 dark:bg-white/10 p-0.5">
+                            <div className="life-chips">
                               {DURATION_OPTIONS.map((mins) => (
                                 <button
                                   key={mins}
                                   type="button"
                                   onClick={() => onUpdateTask(t.id, { duration: mins })}
-                                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition ${
-                                    Number(t.duration) === mins
-                                      ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white font-semibold shadow-2xs'
-                                      : 'text-current/70 hover:text-current'
-                                  }`}
+                                  className={`life-chip${Number(t.duration) === mins ? ' is-active' : ''}`}
                                 >
                                   {mins}m
                                 </button>
@@ -541,28 +448,25 @@ const ScheduleTimelineView = ({
                                 }
                               }}
                               title="Push block to Google Calendar"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/75 dark:bg-black/30 text-[10px] font-medium hover:bg-white transition"
+                              className="life-text-btn"
                             >
-                              <UploadCloud size={10} />
-                              <span>
-                                {gcalState === 'syncing'
-                                  ? 'Pushing'
-                                  : gcalState === 'synced'
-                                  ? 'Synced'
-                                  : gcalState === 'error'
-                                  ? 'Retry'
-                                  : 'GCal'}
-                              </span>
+                              {gcalState === 'syncing'
+                                ? 'Pushing'
+                                : gcalState === 'synced'
+                                ? 'Synced'
+                                : gcalState === 'error'
+                                ? 'Retry'
+                                : 'GCal'}
                             </button>
                           )}
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               onToggleTask(t.id);
                             }}
-                            className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center ${
-                              t.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-current/40 bg-white/60 dark:bg-black/20'
-                            }`}
+                            className={`life-check${t.completed ? ' is-on' : ''}`}
+                            aria-label={t.completed ? 'Mark incomplete' : 'Mark complete'}
                           >
                             {t.completed && <Check size={10} strokeWidth={3} />}
                           </button>
@@ -588,19 +492,19 @@ const ScheduleTimelineView = ({
                         onChange={(e) => setQuickTitle(e.target.value)}
                         onKeyDown={(e) => e.key === 'Escape' && setQuickHour(null)}
                         placeholder={`Block ${displayHour}...`}
-                        className="flex-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#1A1A1D] border border-indigo-400 text-xs text-gray-900 dark:text-white focus:outline-none"
+                        className="input-field"
                       />
                       <button
                         type="submit"
-                        className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold"
+                        className="lw-btn lw-btn-primary lw-btn-small"
                       >
                         Add
                       </button>
                     </form>
                   ) : (
                     hourItems.length === 0 && (
-                      <div className="h-full flex items-center opacity-0 group-hover:opacity-100 transition text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
-                        <Plus size={12} className="mr-1" /> Add block at {displayHour}
+                      <div className="life-hour-add">
+                        Add block at {displayHour}
                       </div>
                     )
                   )}
@@ -611,26 +515,22 @@ const ScheduleTimelineView = ({
         </div>
 
         {/* Sticky "I'm working on..." Focus Dock (Image 3 Bottom Right) */}
-        <div className="p-3 bg-white dark:bg-[#16161A] border-t border-gray-200/80 dark:border-white/[0.08] flex items-center gap-2.5">
-          <div className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-[#1F1F24] text-xs font-mono font-semibold text-gray-800 dark:text-zinc-200">
-            {formatTimer(workingSeconds)}
-          </div>
+        <div className="life-toolbar">
+          <span className="life-quiet">{formatTimer(workingSeconds)}</span>
           <input
             type="text"
             value={workingText}
             onChange={(e) => setWorkingText(e.target.value)}
             placeholder="I'm working on..."
-            className="flex-1 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1A1A1D] border border-gray-200/80 dark:border-white/[0.1] text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500"
+            className="input-field"
           />
           <button
             type="button"
             onClick={() => setTimerRunning((r) => !r)}
-            className={`w-9 h-9 rounded-full flex items-center justify-center text-white transition shrink-0 ${
-              timerRunning ? 'bg-rose-600 hover:bg-rose-500' : 'bg-fuchsia-600 hover:bg-fuchsia-500'
-            }`}
+            className="lw-btn lw-btn-secondary lw-btn-small"
             title={timerRunning ? 'Pause timer' : 'Start focus timer'}
           >
-            {timerRunning ? <Square size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+            {timerRunning ? 'Pause' : 'Start'}
           </button>
         </div>
       </div>

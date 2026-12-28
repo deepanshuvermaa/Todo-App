@@ -18,6 +18,7 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
   });
 
   const [tagInput, setTagInput] = useState('');
+  const [showMore, setShowMore] = useState(Boolean(reminder));
 
   const priorities = [
     { value: 'high', label: 'High', color: 'text-red-600' },
@@ -59,6 +60,7 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
         ...reminder,
         tags: reminder.tags || []
       });
+      setShowMore(true);
     }
   }, [reminder]);
 
@@ -125,18 +127,14 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       onSubmit={handleSubmit}
-      className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700"
+      className="life-form"
     >
-      <h3 className="text-lg font-semibold mb-4">
-        {reminder ? 'Edit Call Reminder' : 'New Call Reminder'}
-      </h3>
+      <h2>{reminder ? 'Edit reminder' : 'New reminder'}</h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="life-form-grid">
         {/* Name */}
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Name/Title <span className="text-red-500">*</span>
-          </label>
+          <label>Name</label>
           <input
             type="text"
             value={formData.name}
@@ -149,9 +147,7 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
 
         {/* Phone */}
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Phone Number
-          </label>
+          <label>Phone number</label>
           <input
             type="tel"
             value={formData.phone}
@@ -166,9 +162,7 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
 
         {/* Date */}
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Date <span className="text-red-500">*</span>
-          </label>
+          <label>Date</label>
           <input
             type="date"
             value={formData.date}
@@ -181,9 +175,7 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
 
         {/* Time */}
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Time
-          </label>
+          <label>Time</label>
           <input
             type="time"
             value={formData.time}
@@ -192,41 +184,8 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
           />
         </div>
 
-        {/* Category */}
         <div>
-          <label className="block text-sm font-medium mb-2">Category</label>
-          <select
-            value={formData.category}
-            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-            className="input-field"
-          >
-            {categories.map(cat => (
-              <option key={cat.value} value={cat.value}>
-                {cat.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Priority */}
-        <div>
-          <label className="block text-sm font-medium mb-2">Priority</label>
-          <select
-            value={formData.priority}
-            onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-            className="input-field"
-          >
-            {priorities.map(priority => (
-              <option key={priority.value} value={priority.value}>
-                {priority.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Reminder Before */}
-        <div>
-          <label className="block text-sm font-medium mb-2">Remind Me</label>
+          <label>Remind me</label>
           <select
             value={formData.reminderBefore}
             onChange={(e) => setFormData({ ...formData, reminderBefore: parseInt(e.target.value) })}
@@ -239,135 +198,151 @@ const ReminderForm = ({ reminder, onSave, onCancel }) => {
             ))}
           </select>
         </div>
-
-        {/* Recurring */}
-        <div>
-          <label className="block text-sm font-medium mb-2">Repeat</label>
-          <select
-            value={formData.recurring}
-            onChange={(e) => setFormData({ ...formData, recurring: e.target.value })}
-            className="input-field"
-          >
-            {recurringOptions.map(option => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Email */}
-        <div>
-          <label className="block text-sm font-medium mb-2">
-            Email <span className="text-xs text-gray-500">(optional)</span>
-          </label>
-          <input
-            type="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className="input-field"
-            placeholder="contact@example.com"
-          />
-        </div>
-
-        {/* Company */}
-        <div>
-          <label className="block text-sm font-medium mb-2">
-            Company/Organization <span className="text-xs text-gray-500">(optional)</span>
-          </label>
-          <input
-            type="text"
-            value={formData.company}
-            onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-            className="input-field"
-            placeholder="Company name"
-          />
-        </div>
       </div>
 
-      {/* Tags */}
-      <div className="mt-4">
-        <label className="block text-sm font-medium mb-2">Tags</label>
-        <div className="flex gap-2 mb-2">
-          <input
-            type="text"
-            value={tagInput}
-            onChange={(e) => setTagInput(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                handleAddTag();
-              }
-            }}
-            className="input-field flex-1"
-            placeholder="Add a tag..."
-          />
-          <button
-            type="button"
-            onClick={handleAddTag}
-            className="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600"
-          >
-            Add
-          </button>
-        </div>
-        
-        {formData.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {formData.tags.map((tag, index) => (
-              <span
-                key={index}
-                className="px-3 py-1 bg-blue-100 dark:bg-blue-900 rounded-full text-sm flex items-center gap-1"
+      <button
+        type="button"
+        className="life-text-btn"
+        aria-expanded={showMore}
+        onClick={() => setShowMore((open) => !open)}
+      >
+        {showMore ? 'Hide extra details' : 'More details'}
+      </button>
+
+      {showMore && (
+        <>
+          <div className="life-form-grid">
+            <div>
+              <label>Category</label>
+              <select
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                className="input-field"
               >
-                {tag}
-                <button
-                  type="button"
-                  onClick={() => handleRemoveTag(tag)}
-                  className="text-red-500 hover:text-red-700 ml-1"
-                >
-                  ×
-                </button>
-              </span>
-            ))}
+                {categories.map(cat => (
+                  <option key={cat.value} value={cat.value}>
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label>Priority</label>
+              <select
+                value={formData.priority}
+                onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
+                className="input-field"
+              >
+                {priorities.map(priority => (
+                  <option key={priority.value} value={priority.value}>
+                    {priority.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label>Repeat</label>
+              <select
+                value={formData.recurring}
+                onChange={(e) => setFormData({ ...formData, recurring: e.target.value })}
+                className="input-field"
+              >
+                {recurringOptions.map(option => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label>Email</label>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="input-field"
+                placeholder="contact@example.com"
+              />
+            </div>
+
+            <div>
+              <label>Company</label>
+              <input
+                type="text"
+                value={formData.company}
+                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                className="input-field"
+                placeholder="Company name"
+              />
+            </div>
           </div>
-        )}
-      </div>
 
-      {/* Notes */}
-      <div className="mt-4">
-        <label className="block text-sm font-medium mb-2">
-          Notes <span className="text-xs text-gray-500">(optional)</span>
-        </label>
-        <textarea
-          value={formData.notes}
-          onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-          className="input-field"
-          rows="3"
-          placeholder="Additional notes or talking points..."
-        />
-      </div>
+          <div>
+            <label>Tags</label>
+            <div className="life-toolbar">
+              <input
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddTag();
+                  }
+                }}
+                className="input-field"
+                placeholder="Add a tag"
+              />
+              <button
+                type="button"
+                onClick={handleAddTag}
+                className="life-text-btn"
+              >
+                Add
+              </button>
+            </div>
 
-      {/* Priority Indicator */}
-      {formData.priority === 'high' && (
-        <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-700">
-          <p className="text-sm text-red-700 dark:text-red-300 font-medium">
-            High priority reminder
-          </p>
-        </div>
+            {formData.tags.length > 0 && (
+              <div className="life-chips">
+                {formData.tags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    className="life-chip"
+                    onClick={() => handleRemoveTag(tag)}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label>Notes</label>
+            <textarea
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              className="input-field"
+              rows="3"
+              placeholder="Talking points"
+            />
+          </div>
+        </>
       )}
 
-      {/* Actions */}
-      <div className="flex gap-3 mt-6">
-        <button
-          type="submit"
-          className="flex-1 btn-primary"
-        >
-          {reminder ? 'Update Reminder' : 'Create Reminder'}
+      {formData.priority === 'high' && (
+        <p className="life-quiet">High priority reminder.</p>
+      )}
+
+      <div className="life-form-actions">
+        <button type="submit" className="lw-btn lw-btn-primary">
+          {reminder ? 'Update reminder' : 'Create reminder'}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 btn-secondary"
-        >
+        <button type="button" onClick={onCancel} className="lw-btn lw-btn-secondary">
           Cancel
         </button>
       </div>

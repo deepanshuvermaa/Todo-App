@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Card } from '@astryxdesign/core/Card';
-import { Selector } from '@astryxdesign/core/Selector';
-import { Button } from '@astryxdesign/core/Button';
-import { EmptyState } from '@astryxdesign/core/EmptyState';
+import Screen, { ScreenChips } from '@/components/Screen';
 import { motion } from 'framer-motion';
 import {
   BarChart3,
@@ -15,8 +11,7 @@ import {
   Utensils,
   Phone,
   Trophy,
-  BookOpen,
-  Download
+  BookOpen
 } from 'lucide-react';
 import useAppStore from '@/store/useAppStore';
 
@@ -75,8 +70,6 @@ const History = () => {
 
   const generateHistoryData = () => {
     const history = [];
-    const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
 
     // Process tasks
     tasks.forEach(task => {
@@ -329,128 +322,67 @@ const History = () => {
   const stats = getActivityStats();
 
   return (
-    <div className="history space-y-6">
-      <div className="space-y-1">
-        <div className="flex items-center gap-2.5">
-          <BarChart3 className="w-6 h-6 text-[#225BFF]" />
-          <Heading level={1} weight="bold">Activity History</Heading>
-        </div>
-        <Text type="supporting" color="secondary">
-          Track your productivity and see all your activities in one place.
-        </Text>
+    <Screen title="History" meta={`${stats.total} activities · ${stats.today} today · ${stats.week} this week`}>
+      <div className="life-toolbar">
+        <select
+          className="life-select"
+          aria-label="Filter by type"
+          value={selectedFilter}
+          onChange={(e) => setSelectedFilter(e.target.value)}
+        >
+          {filters.map((item) => (
+            <option key={item.value} value={item.value}>{item.label}</option>
+          ))}
+        </select>
+        <ScreenChips
+          items={timeframes.map((item) => ({ id: item.value, label: item.label }))}
+          value={selectedTimeframe}
+          onChange={setSelectedTimeframe}
+          label="Timeframe"
+        />
+        <button type="button" className="life-text-btn" onClick={exportHistory}>
+          Export JSON
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="lg:col-span-4 grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card elevation="low" padding={4}>
-            <div className="text-2xl font-bold font-mono text-[#225BFF]">{stats.total}</div>
-            <Text type="supporting" color="secondary">Total Activities</Text>
-          </Card>
-          <Card elevation="low" padding={4}>
-            <div className="text-2xl font-bold font-mono text-emerald-500">{stats.today}</div>
-            <Text type="supporting" color="secondary">Today</Text>
-          </Card>
-          <Card elevation="low" padding={4}>
-            <div className="text-2xl font-bold font-mono text-purple-500">{stats.week}</div>
-            <Text type="supporting" color="secondary">This Week</Text>
-          </Card>
-          <Card elevation="low" padding={4}>
-            <div className="text-2xl font-bold font-mono text-amber-500">{stats.month}</div>
-            <Text type="supporting" color="secondary">This Month</Text>
-          </Card>
-        </div>
+      <p className="life-quiet">
+        Showing {filteredData.length} activities
+        {lastSyncTime ? ` · Last sync: ${new Date(lastSyncTime).toLocaleString()}` : ''}
+      </p>
 
-        <div className="lg:col-span-4">
-          <Card elevation="low" padding={5}>
-            <div className="flex flex-col md:flex-row gap-4 items-end">
-              <div className="flex-1 w-full">
-                <Selector
-                  label="Filter by Type"
-                  value={selectedFilter}
-                  onChange={(val) => setSelectedFilter(val || 'all')}
-                  options={filters}
-                />
-              </div>
-              <div className="flex-1 w-full">
-                <Selector
-                  label="Timeframe"
-                  value={selectedTimeframe}
-                  onChange={(val) => setSelectedTimeframe(val || 'all')}
-                  options={timeframes}
-                />
-              </div>
-              <Button
-                label="Export JSON"
-                icon={<Download size={16} />}
-                variant="primary"
-                onClick={exportHistory}
-              />
-            </div>
-          </Card>
-        </div>
-
-        <div className="lg:col-span-4">
-          <Card elevation="low" padding={0}>
-            <div className="p-5 border-b border-black/[0.06] dark:border-white/[0.08]">
-              <Heading level={4} weight="semibold">Activity Timeline</Heading>
-              <Text type="supporting" color="secondary">
-                Showing {filteredData.length} activities
-                {lastSyncTime ? ` · Last sync: ${new Date(lastSyncTime).toLocaleString()}` : ''}
-              </Text>
-            </div>
-
-            <div className="p-5">
-              {filteredData.length === 0 ? (
-                <EmptyState
-                  title="No activities found"
-                  description={
-                    selectedFilter !== 'all' || selectedTimeframe !== 'all'
-                      ? 'Try adjusting your filters to see more activities.'
-                      : 'Start using the app to see your activity history here.'
-                  }
-                  icon={<BarChart3 size={16} />}
-                  isCompact
-                />
-              ) : (
-                <div className="space-y-4 max-h-96 overflow-y-auto">
-                  {filteredData.map((item, index) => {
-                    const ItemIcon = HISTORY_ICONS[item.iconKey || item.type] || BarChart3;
-                    return (
-                    <motion.div
-                      key={item.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      className="flex items-start gap-4 p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50"
-                    >
-                      <div className="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-indigo-500">
-                        <ItemIcon className="w-5 h-5" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-gray-900 dark:text-white">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-                          {item.description}
-                        </p>
-                        <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
-                          <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
-                            {item.type}
-                          </span>
-                          <span>•</span>
-                          <span>{new Date(item.timestamp).toLocaleString()}</span>
-                        </div>
-                      </div>
-                    </motion.div>
-                    );
-                  })}
+      {filteredData.length === 0 ? (
+        <p className="life-quiet">
+          {selectedFilter !== 'all' || selectedTimeframe !== 'all'
+            ? 'No activities match these filters.'
+            : 'No activity yet. Completing a task, logging spend, or writing a note will show up here.'}
+        </p>
+      ) : (
+        <div>
+          {filteredData.map((item, index) => {
+            const ItemIcon = HISTORY_ICONS[item.iconKey || item.type] || BarChart3;
+            return (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(index, 8) * 0.03 }}
+                className="life-plain-row"
+                style={{ alignItems: 'flex-start', padding: '10px 0' }}
+              >
+                <ItemIcon className="w-4 h-4 opacity-60 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <strong>{item.title}</strong>
+                  <p className="life-quiet">{item.description}</p>
+                  <p className="life-quiet">
+                    {item.type} · {new Date(item.timestamp).toLocaleString()}
+                  </p>
                 </div>
-              )}
-            </div>
-          </Card>
+              </motion.div>
+            );
+          })}
         </div>
-      </div>
-    </div>
+      )}
+    </Screen>
   );
 };
 

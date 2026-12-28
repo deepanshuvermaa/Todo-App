@@ -8,8 +8,7 @@ db.version(2).stores({
 
 // Cleanup hook to handle schema changes
 db.on('versionchange', () => {
-  console.log('IndexedDB schema changed, clearing old data');
-  db.delete().catch(() => {});
+  db.close();
 });
 
 // Table structure: { key (primary), value }

@@ -1,4 +1,4 @@
-import { Copy, Download, Ellipsis, Pencil, Plus, RotateCcw, Search, Shapes, Trash2, Upload } from "lucide-react";
+import { Copy, Download, Ellipsis, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -96,24 +96,24 @@ export default function CanvasListPage() {
   };
 
   return (
-    <div className="lc-page">
-      <header className="lc-page-header">
+    <div className="lc-page life-screen">
+      <header className="lc-page-header life-screen-head">
         <div>
-          <h1 className="lc-page-title">LIFEDraw</h1>
+          <h1 className="lc-page-title">Canvas</h1>
           <p className="lc-muted">
             {drawings.length - trashCount === 0
-              ? "Sketch, diagram and think on an infinite LIFEDraw whiteboard."
+              ? "Boards stay on this device until you sign in."
               : `${drawings.length - trashCount} board${drawings.length - trashCount === 1 ? "" : "s"}`}
           </p>
         </div>
-        <div className="lc-page-actions">
+        <div className="lc-page-actions life-screen-actions">
           <SyncBadge pending={drawings.some((d) => d.dirty || d.metaDirty)} />
           <InstallAppButton />
-          <button type="button" className="lc-button" onClick={() => fileInput.current?.click()}>
-            <Upload size={16} /> Import
+          <button type="button" className="life-text-btn" onClick={() => fileInput.current?.click()}>
+            Import
           </button>
-          <button type="button" className="lc-button lc-button-primary" onClick={() => void create()}>
-            <Plus size={16} /> New canvas
+          <button type="button" className="lw-btn lw-btn-primary lw-btn-small" onClick={() => void create()}>
+            New canvas
           </button>
           <input
             ref={fileInput}
@@ -134,7 +134,7 @@ export default function CanvasListPage() {
           <span>
             {guestCount} canvas{guestCount === 1 ? "" : "es"} from guest mode {guestCount === 1 ? "is" : "are"} on this device.
           </span>
-          <button type="button" className="lc-button" onClick={() => void adoptGuestDrawings().then((n) => setNotice(`Moved ${n} to your account.`))}>
+          <button type="button" className="lw-btn lw-btn-secondary lw-btn-small" onClick={() => void adoptGuestDrawings().then((n) => setNotice(`Moved ${n} to your account.`))}>
             Move to my account
           </button>
         </div>
@@ -148,34 +148,36 @@ export default function CanvasListPage() {
         </div>
       )}
 
-      <div className="lc-toolbar">
-        <div className="lc-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === "all"} className="lc-tab" onClick={() => setTab("all")}>
+      <div className="life-toolbar">
+        <div className="life-chips" role="tablist" aria-label="Canvas views">
+          <button type="button" role="tab" aria-selected={tab === "all"} className={`life-chip${tab === "all" ? " is-active" : ""}`} onClick={() => setTab("all")}>
             All
           </button>
-          <button type="button" role="tab" aria-selected={tab === "trash"} className="lc-tab" onClick={() => setTab("trash")}>
-            Trash{trashCount ? ` · ${trashCount}` : ""}
+          <button type="button" role="tab" aria-selected={tab === "trash"} className={`life-chip${tab === "trash" ? " is-active" : ""}`} onClick={() => setTab("trash")}>
+            Trash{trashCount ? ` ${trashCount}` : ""}
           </button>
         </div>
-        <label className="lc-search">
-          <Search size={16} aria-hidden />
-          <input type="search" placeholder="Search titles and text in canvases" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <label className="life-filter life-add">
+          <input
+            type="search"
+            placeholder="Search canvases"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </label>
       </div>
 
       {visible.length === 0 ? (
-        <div className="lc-empty">
-          <Shapes size={36} strokeWidth={1.5} aria-hidden />
+        <div>
           {query ? (
-            <p className="lc-muted">No canvases match "{query}".</p>
+            <p className="life-quiet">No canvases match "{query}".</p>
           ) : tab === "trash" ? (
-            <p className="lc-muted">Trash is empty.</p>
+            <p className="life-quiet">Trash is empty.</p>
           ) : (
             <>
-              <h2>No canvases yet</h2>
-              <p className="lc-muted">Diagrams, mind maps, wireframes, quick sketches. Everything saves as you draw.</p>
-              <button type="button" className="lc-button lc-button-primary" onClick={() => void create()}>
-                <Plus size={16} /> New canvas
+              <p className="life-quiet">No canvases yet. Start a board, or import a LIFEDraw file.</p>
+              <button type="button" className="life-text-btn" onClick={() => void create()}>
+                New canvas
               </button>
             </>
           )}
@@ -264,27 +266,27 @@ function DrawingCard({ drawing, onOpen, onRename, onDuplicate, onExport, onTrash
   );
 
   return (
-    <li className="lc-card">
-      <button type="button" className="lc-card-preview" onClick={trashed ? undefined : onOpen} disabled={trashed} aria-label={`Open ${drawing.title}`}>
+    <li className="life-plain-row">
+      <button
+        type="button"
+        className="life-canvas-row"
+        onClick={trashed ? undefined : onOpen}
+        disabled={trashed}
+        aria-label={`Open ${drawing.title}`}
+      >
         {thumb ? (
           <img src={thumb} alt="" loading="lazy" />
         ) : (
-          <span className="lc-card-placeholder">
-            <Shapes size={28} strokeWidth={1.25} aria-hidden />
-            {drawing.elementCount === 0 && <span>Empty</span>}
-          </span>
+          <span className="life-canvas-thumb" aria-hidden />
         )}
-      </button>
-      <div className="lc-card-meta">
-        <div className="lc-card-text">
-          <span className="lc-card-title" title={drawing.title}>
-            {drawing.title}
-          </span>
-          <span className="lc-card-sub">
+        <span>
+          <strong>{drawing.title}</strong>
+          <em>
             {trashed ? `Trashed ${relativeTime(drawing.deletedAt!)}` : `Edited ${relativeTime(drawing.updatedAt)}`}
             {unsynced && " · not synced yet"}
-          </span>
-        </div>
+          </em>
+        </span>
+      </button>
         <div className="lc-menu" ref={menuRef}>
           <button
             type="button"
@@ -314,7 +316,6 @@ function DrawingCard({ drawing, onOpen, onRename, onDuplicate, onExport, onTrash
             </div>
           )}
         </div>
-      </div>
     </li>
   );
 }

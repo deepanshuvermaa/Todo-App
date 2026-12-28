@@ -1,12 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Card } from '@astryxdesign/core/Card';
-import { Selector } from '@astryxdesign/core/Selector';
-import { Button } from '@astryxdesign/core/Button';
-import { Spinner } from '@astryxdesign/core/Spinner';
-import { motion } from 'framer-motion';
+import Screen from '@/components/Screen';
 import SmartMovieService from '@/services/SmartMovieService';
-import { Film, Star, Heart, Search, RefreshCw } from 'lucide-react';
 
 const SimpleMovieRecommendations = () => {
   const [movies, setMovies] = useState([]);
@@ -106,21 +100,6 @@ const SimpleMovieRecommendations = () => {
     await searchMovies();
   };
 
-  const loadRecommendations = async () => {
-    setLoading(true);
-    try {
-      const result = await SmartMovieService.getRecommendations(filters);
-      if (result.success) {
-        setMovies(result.movies);
-        setMessage(result.message);
-      }
-    } catch (error) {
-      console.error('Error loading recommendations:', error);
-      setMessage('Unable to load recommendations');
-    }
-    setLoading(false);
-  };
-
   const loadFavorites = async () => {
     try {
       const favs = await SmartMovieService.getFavorites();
@@ -155,167 +134,87 @@ const SimpleMovieRecommendations = () => {
   };
 
   return (
-    <div className="movie-recommendations space-y-6">
-      {/* Header */}
-      <div className="space-y-1">
-        <Heading level={1} weight="bold">Movie Recommendations</Heading>
-        <Text type="supporting" color="secondary">
-          {hasSearched ? message : "Select your preferences and we'll curate movies for you"}
-        </Text>
+    <Screen title="Movies" meta={hasSearched ? message : 'Pick a genre, year, and language.'}>
+
+      <div className="life-toolbar">
+        <select className="life-select" aria-label="Genre" value={filters.genre} onChange={(e) => handleGenreSelect(e.target.value)}>
+          {genres.map((item) => (
+            <option key={item.value || 'genre'} value={item.value}>{item.label}</option>
+          ))}
+        </select>
+        <select className="life-select" aria-label="Year range" value={filters.year} onChange={(e) => handleYearSelect(e.target.value)}>
+          {years.map((item) => (
+            <option key={item.value || 'year'} value={item.value}>{item.label}</option>
+          ))}
+        </select>
+        <select className="life-select" aria-label="Language" value={filters.language} onChange={(e) => handleLanguageSelect(e.target.value)}>
+          {languages.map((item) => (
+            <option key={item.value || 'language'} value={item.value}>{item.label}</option>
+          ))}
+        </select>
+        <button type="button" className="lw-btn lw-btn-primary lw-btn-small" disabled={loading} onClick={searchMovies}>
+          {loading ? 'Finding…' : 'Find movies'}
+        </button>
       </div>
 
-      {/* Filter Section */}
-      <Card elevation="low" padding={5}>
-        <div className="space-y-4">
-          <Heading level={4} weight="semibold">Select Preferences</Heading>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Selector
-              label="Genre"
-              value={filters.genre || null}
-              onChange={(val) => handleGenreSelect(val || '')}
-              placeholder="Select Genre"
-              options={genres.filter((g) => g.value)}
-            />
-            <Selector
-              label="Year Range"
-              value={filters.year || null}
-              onChange={(val) => handleYearSelect(val || '')}
-              placeholder="Select Year Range"
-              options={years.filter((y) => y.value)}
-            />
-            <Selector
-              label="Language"
-              value={filters.language || null}
-              onChange={(val) => handleLanguageSelect(val || '')}
-              placeholder="Select Language"
-              options={languages.filter((l) => l.value)}
-            />
-          </div>
-
-          <div className="pt-1">
-            <Button
-              label={loading ? 'Curating...' : 'Find Movies'}
-              icon={<Search size={16} />}
-              variant="primary"
-              isLoading={loading}
-              isDisabled={loading}
-              onClick={searchMovies}
-            />
-          </div>
-        </div>
-      </Card>
-
-      {/* Loading State */}
-      {loading && (
-        <div className="flex flex-col items-center justify-center py-12 gap-3">
-          <Spinner size="lg" />
-          <Text type="supporting" color="secondary">Curating recommendations...</Text>
-        </div>
-      )}
+      {loading && <p className="life-quiet">Finding movies…</p>}
 
       {/* Movies Grid */}
       {!loading && hasSearched && movies.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {movies.map((movie, index) => (
-            <motion.div
-              key={movie.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.04 }}
-              className="life-panel overflow-hidden group cursor-pointer"
-            >
-              <div className="relative aspect-[2/3] bg-gray-200 dark:bg-[#1A1A1D]">
-                <img
-                  src={movie.poster}
-                  alt={movie.title}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  loading="lazy"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                  }}
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-end p-4">
-                  <div className="w-full">
-                    <p className="text-white text-xs mb-3 line-clamp-3">{movie.overview}</p>
-                    <button
-                      onClick={() => toggleFavorite(movie)}
-                      className="w-full py-2 bg-white/15 backdrop-blur-xs rounded-lg flex items-center justify-center gap-2 hover:bg-white/25 transition text-white text-xs font-semibold"
-                    >
-                      <Heart size={14} className={favorites.includes(movie.title) ? 'fill-rose-500 text-rose-500' : 'text-white'} />
-                      <span>{favorites.includes(movie.title) ? 'Favorited' : 'Add to Favorites'}</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="absolute top-3 right-3 bg-black/75 backdrop-blur-xs text-white px-2.5 py-1 rounded-full font-semibold text-xs flex items-center gap-1">
-                  <Star size={12} className="fill-amber-400 text-amber-400" />
-                  <span>{movie.rating}</span>
-                </div>
+        <div>
+          {movies.map((movie) => (
+            <div key={movie.id} className="life-movie-row">
+              <img
+                src={movie.poster}
+                alt=""
+                loading="lazy"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                }}
+              />
+              <div>
+                <strong>{movie.title}</strong>
+                <p className="life-quiet">
+                  {[movie.year, movie.runtime, movie.rating ? `${movie.rating}` : null]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                {movie.overview ? <p className="life-quiet">{movie.overview}</p> : null}
               </div>
-
-              <div className="p-4">
-                <h4 className="font-semibold text-base mb-2 line-clamp-2 text-gray-900 dark:text-white leading-snug">
-                  {movie.title}
-                </h4>
-                <div className="flex items-center gap-2 text-xs mb-2">
-                  <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 rounded-md font-medium">
-                    {movie.year}
-                  </span>
-                  <span className="px-2 py-0.5 bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 rounded-md font-medium">
-                    {movie.runtime}
-                  </span>
-                </div>
-                {Array.isArray(movie.genres) && movie.genres.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {movie.genres.slice(0, 2).map((genre, idx) => (
-                      <span key={idx} className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 rounded-md">
-                        {genre.trim()}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </motion.div>
+              <button
+                type="button"
+                className="life-text-btn"
+                onClick={() => toggleFavorite(movie)}
+              >
+                {favorites.includes(movie.title) ? 'Saved' : 'Save'}
+              </button>
+            </div>
           ))}
         </div>
       )}
 
       {!loading && hasSearched && movies.length > 0 && (
         <div className="flex justify-center pt-2">
-          <button
-            onClick={searchAgain}
-            className="btn-secondary inline-flex items-center gap-2"
-          >
-            <RefreshCw size={15} />
-            <span>Load More Recommendations</span>
+          <button type="button" onClick={searchAgain} className="life-text-btn">
+            Load more
           </button>
         </div>
       )}
 
       {!loading && hasSearched && movies.length === 0 && (
-        <div className="life-panel p-12 text-center">
-          <Film size={32} className="mx-auto text-gray-400 mb-3" />
-          <p className="text-base font-medium text-gray-700 dark:text-gray-300">No movies found matching your criteria</p>
-          <p className="text-sm text-gray-500 mt-1">Try adjusting your filters and searching again.</p>
-        </div>
+        <p className="life-quiet">No movies match those filters.</p>
       )}
 
       {!loading && !hasSearched && (
-        <div className="life-panel p-12 text-center">
-          <Film size={32} className="mx-auto text-gray-400 mb-3" />
-          <p className="text-base font-medium text-gray-700 dark:text-gray-300">Select your preferences above</p>
-          <p className="text-sm text-gray-500 mt-1">Choose Genre, Year Range, and Language to generate curated picks.</p>
-        </div>
+        <p className="life-quiet">Choose a genre, year, and language, then find movies.</p>
       )}
 
       {hasSearched && favorites.length > 0 && (
-        <div className="p-4 life-panel flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">
-          <Heart size={15} className="fill-rose-500 text-rose-500" />
-          <span>You have {favorites.length} favorite movie{favorites.length > 1 ? 's' : ''} saved</span>
-        </div>
+        <p className="life-quiet">
+          {favorites.length} favorite{favorites.length > 1 ? 's' : ''} saved
+        </p>
       )}
-    </div>
+    </Screen>
   );
 };
 

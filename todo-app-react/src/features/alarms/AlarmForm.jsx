@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { BellRing } from 'lucide-react';
 
 const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
   const [formData, setFormData] = useState({
@@ -99,35 +98,28 @@ const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       onSubmit={handleSubmit}
-      className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700"
+      className="life-form"
     >
-      <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-        <BellRing className="w-5 h-5 text-indigo-500" />
-        <span>{alarm ? 'Edit Alarm' : 'Create New Alarm'}</span>
-      </h3>
+      <h2>{alarm ? 'Edit alarm' : 'New alarm'}</h2>
 
-      <div className="space-y-6">
-        {/* Time Selection */}
+      <div className="life-form">
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Time <span className="text-red-500">*</span>
-          </label>
+          <label>Time</label>
           <input
             type="time"
             value={formData.time}
             onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-            className="input-field text-lg font-mono"
+            className="input-field"
             required
           />
 
-          {/* Quick Time Buttons */}
-          <div className="flex flex-wrap gap-2 mt-2">
+          <div className="life-chips">
             {generateQuickTimes().map((quickTime, index) => (
               <button
                 key={index}
                 type="button"
                 onClick={() => setFormData({ ...formData, time: quickTime.time })}
-                className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                className={`life-chip${formData.time === quickTime.time ? ' is-active' : ''}`}
               >
                 {quickTime.label}
               </button>
@@ -135,9 +127,8 @@ const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
           </div>
         </div>
 
-        {/* Label */}
         <div>
-          <label className="block text-sm font-medium mb-2">Label</label>
+          <label>Label</label>
           <input
             type="text"
             value={formData.label}
@@ -149,7 +140,7 @@ const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
 
         {/* Message */}
         <div>
-          <label className="block text-sm font-medium mb-2">Message</label>
+          <label>Message</label>
           <textarea
             value={formData.message}
             onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -161,18 +152,14 @@ const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
 
         {/* Repeat Options */}
         <div>
-          <label className="block text-sm font-medium mb-2">Repeat</label>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+          <label>Repeat</label>
+          <div className="life-chips">
             {repeatOptions.map(option => (
               <button
                 key={option.value}
                 type="button"
                 onClick={() => setFormData({ ...formData, repeat: option.value })}
-                className={`p-3 rounded-lg border text-center transition-colors ${
-                  formData.repeat === option.value
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
-                    : 'border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700'
-                }`}
+                className={`life-chip${formData.repeat === option.value ? ' is-active' : ''}`}
               >
                 {option.label}
               </button>
@@ -187,18 +174,14 @@ const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
             animate={{ opacity: 1, height: 'auto' }}
             className="overflow-hidden"
           >
-            <label className="block text-sm font-medium mb-2">Select Days</label>
-            <div className="flex gap-2">
+            <label>Days</label>
+            <div className="life-chips">
               {days.map(day => (
                 <button
                   key={day.value}
                   type="button"
                   onClick={() => toggleCustomDay(day.value)}
-                  className={`w-12 h-12 rounded-full text-sm font-medium transition-colors ${
-                    formData.customDays.includes(day.value)
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600'
-                  }`}
+                  className={`life-chip${formData.customDays.includes(day.value) ? ' is-active' : ''}`}
                 >
                   {day.label}
                 </button>
@@ -209,7 +192,7 @@ const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
 
         {/* Sound Selection */}
         <div>
-          <label className="block text-sm font-medium mb-2">Alarm Sound</label>
+          <label>Alarm sound</label>
           <select
             value={formData.sound}
             onChange={(e) => setFormData({ ...formData, sound: e.target.value })}
@@ -224,45 +207,20 @@ const AlarmForm = ({ onSave, onCancel, alarm = null }) => {
         </div>
 
         {/* Preview */}
-        <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
-          <h4 className="font-medium mb-2">Preview</h4>
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            {formData.time && (
-              <div>
-                <strong>Time:</strong> {new Date(`2000-01-01T${formData.time}`).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}
-              </div>
-            )}
-            {formData.label && (
-              <div><strong>Label:</strong> {formData.label}</div>
-            )}
-            {formData.message && (
-              <div><strong>Message:</strong> {formData.message}</div>
-            )}
-            <div><strong>Repeat:</strong> {repeatOptions.find(r => r.value === formData.repeat)?.label}</div>
-            {formData.repeat === 'custom' && formData.customDays.length > 0 && (
-              <div>
-                <strong>Days:</strong> {formData.customDays
-                  .map(d => days.find(day => day.value === d)?.label)
-                  .join(', ')}
-              </div>
-            )}
-          </div>
-        </div>
+        <p className="life-quiet">
+          {formData.time
+            ? new Date(`2000-01-01T${formData.time}`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+            : 'Set a time'}
+          {formData.label ? ` · ${formData.label}` : ''}
+          {` · ${repeatOptions.find(r => r.value === formData.repeat)?.label || 'Once'}`}
+        </p>
       </div>
 
-      {/* Actions */}
-      <div className="flex gap-3 mt-6">
-        <button
-          type="submit"
-          className="flex-1 btn-primary"
-        >
-          {alarm ? 'Update Alarm' : 'Create Alarm'}
+      <div className="life-form-actions">
+        <button type="submit" className="lw-btn lw-btn-primary">
+          {alarm ? 'Update alarm' : 'Create alarm'}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 btn-secondary"
-        >
+        <button type="button" onClick={onCancel} className="lw-btn lw-btn-secondary">
           Cancel
         </button>
       </div>

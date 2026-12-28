@@ -1,19 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { Banner } from '@astryxdesign/core/Banner';
-import { EmptyState } from '@astryxdesign/core/EmptyState';
 import useAppStore from '@/store/useAppStore';
+import Screen, { ScreenAction, ScreenChips, ScreenSearch } from '@/components/Screen';
 import ReminderForm from './ReminderForm';
 import ReminderCard from './ReminderCard';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getLocalDateStr, addLocalDaysStr } from '@/utils/dateUtils';
 import { loadConnectorCache } from '@/services/googleConnectorsService';
-import { Phone, Plus, Users, Search } from 'lucide-react';
 
 const CallReminders = () => {
   const { callReminders, completedCallReminders, addCallReminder, updateCallReminder, deleteCallReminder, completeCallReminder } = useAppStore();
@@ -140,111 +133,62 @@ const CallReminders = () => {
   };
 
   return (
-    <div className="call-reminders space-y-6">
-      <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <Heading level={1} weight="bold">Reminders</Heading>
-          <Text type="supporting" color="secondary">
-            {stats.total} active · {stats.overdue} overdue · {stats.today} due today
-          </Text>
-        </div>
-
-        <Button
-          label="Add Reminder"
-          icon={<Plus size={16} />}
-          variant="primary"
-          size="md"
+    <Screen
+      title="Reminders"
+      meta={`${stats.total} active · ${stats.overdue} overdue · ${stats.today} due today`}
+      actions={
+        <ScreenAction
+          label="Add reminder"
+          primary
           onClick={() => {
             setEditingReminder(null);
             setShowForm(true);
           }}
         />
-      </div>
+      }
+    >
+      <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
 
-      {/* Filter & Search Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <SegmentedControl
-          label="Reminder status"
+      <div className="life-toolbar">
+        <ScreenChips
+          items={[
+            { id: 'pending', label: 'Pending', count: callReminders.length },
+            { id: 'completed', label: 'Completed', count: completedCallReminders.length },
+            { id: 'all', label: 'All' }
+          ]}
           value={filter}
-          size="sm"
-          onChange={(val) => setFilter(val)}
-        >
-          <SegmentedControlItem value="pending" label={`Pending (${callReminders.length})`} />
-          <SegmentedControlItem value="completed" label={`Completed (${completedCallReminders.length})`} />
-          <SegmentedControlItem value="all" label="All" />
-        </SegmentedControl>
-
-        <div className="w-full sm:w-72">
-          <TextInput
-            label="Search reminders"
-            isLabelHidden
-            placeholder="Search by name, phone, or notes..."
-            value={searchTerm}
-            onChange={(val) => setSearchTerm(val)}
-            startIcon={Search}
-            size="sm"
-            hasClear
-          />
-        </div>
-      </div>
-
-      {/* Stats Overview */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card elevation="low" padding={4}>
-          <Text type="supporting" color="secondary">Total Pending</Text>
-          <p className="text-2xl font-bold font-mono mt-1">{stats.total}</p>
-        </Card>
-
-        <Card elevation="low" padding={4}>
-          <Text type="supporting" color="secondary">Overdue</Text>
-          <p className={`text-2xl font-bold font-mono mt-1 ${stats.overdue > 0 ? 'text-rose-500' : ''}`}>
-            {stats.overdue}
-          </p>
-        </Card>
-
-        <Card elevation="low" padding={4}>
-          <Text type="supporting" color="secondary">Due Today</Text>
-          <p className="text-2xl font-bold font-mono text-[#225BFF] mt-1">{stats.today}</p>
-        </Card>
-
-        <Card elevation="low" padding={4}>
-          <Text type="supporting" color="secondary">Completed</Text>
-          <p className="text-2xl font-bold font-mono text-emerald-500 mt-1">{stats.completed}</p>
-        </Card>
+          onChange={setFilter}
+          label="Reminder status"
+        />
+        <ScreenSearch
+          label="Search reminders"
+          placeholder="Search reminders"
+          value={searchTerm}
+          onChange={setSearchTerm}
+        />
       </div>
 
       {/* Synced Google Contacts Quick-Call Strip */}
       {googleContacts.length > 0 && (
-        <Card elevation="low" padding={3}>
-          <div className="flex items-center gap-2 overflow-x-auto">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 mr-1">
-              <Users size={14} className="text-[#225BFF]" />
-              Google Contacts:
-            </span>
-            {googleContacts.slice(0, 8).map((c, idx) => (
-              <Button
-                key={idx}
-                label={c.name}
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setEditingReminder({ name: `Call ${c.name}`, phone: c.phone, date: todayStr, time: '10:00', priority: 'medium' });
-                  setShowForm(true);
-                }}
-              />
-            ))}
-          </div>
-        </Card>
+        <div className="life-chips">
+          {googleContacts.slice(0, 8).map((c, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className="life-chip"
+              onClick={() => {
+                setEditingReminder({ name: `Call ${c.name}`, phone: c.phone, date: todayStr, time: '10:00', priority: 'medium' });
+                setShowForm(true);
+              }}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
       )}
 
       {overdueReminders.length > 0 && filter !== 'completed' && (
-        <Banner
-          status="error"
-          container="card"
-          title={`You have ${overdueReminders.length} overdue reminder${overdueReminders.length !== 1 ? 's' : ''}`}
-        />
+        <p className="life-quiet">{overdueReminders.length} overdue</p>
       )}
 
       {/* Add/Edit Form */}
@@ -292,28 +236,20 @@ const CallReminders = () => {
               </motion.div>
             ))
           ) : (
-            <Card elevation="low" padding={6}>
-              <EmptyState
-                title={searchTerm ? 'No reminders found matching your search' : 'No call reminders yet'}
-                description='Dictate on Home ("Call Rahul at 5pm") or create a reminder below.'
-                icon={<Phone size={24} />}
-                actions={
-                  !searchTerm ? (
-                    <Button
-                      label="Create your first reminder"
-                      icon={<Plus size={16} />}
-                      variant="primary"
-                      size="sm"
-                      onClick={() => setShowForm(true)}
-                    />
-                  ) : null
-                }
-              />
-            </Card>
+            <div>
+              <p className="life-quiet">
+                {searchTerm ? 'No reminders match this search.' : 'No reminders yet. Add a person and a time, and LIFE will remind you to call.'}
+              </p>
+              {!searchTerm && (
+                <button type="button" className="life-text-btn" onClick={() => setShowForm(true)}>
+                  Add a reminder
+                </button>
+              )}
+            </div>
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </Screen>
   );
 };
 

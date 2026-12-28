@@ -108,18 +108,14 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       onSubmit={handleSubmit}
-      className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700"
+      className="life-form"
     >
-      <h3 className="text-lg font-semibold mb-4">
-        {item ? 'Edit Dream' : 'Add New Dream'}
-      </h3>
+      <h2>{item ? 'Edit dream' : 'New dream'}</h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="life-form-grid">
         {/* Title */}
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">
-            Dream Title <span className="text-red-500">*</span>
-          </label>
+        <div className="life-form-span">
+          <label>Dream title</label>
           <input
             type="text"
             value={formData.title}
@@ -131,10 +127,8 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
         </div>
 
         {/* Description */}
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">
-            Description
-          </label>
+        <div className="life-form-span">
+          <label>Description</label>
           <textarea
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -146,7 +140,7 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
 
         {/* Category */}
         <div>
-          <label className="block text-sm font-medium mb-2">Category</label>
+          <label>Category</label>
           <select
             value={formData.category}
             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
@@ -162,7 +156,7 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
 
         {/* Priority */}
         <div>
-          <label className="block text-sm font-medium mb-2">Priority</label>
+          <label>Priority</label>
           <select
             value={formData.priority}
             onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
@@ -178,9 +172,7 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
 
         {/* Deadline */}
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Target Date <span className="text-xs text-gray-500">(optional)</span>
-          </label>
+          <label>Target date</label>
           <input
             type="date"
             value={formData.deadline}
@@ -192,9 +184,7 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
 
         {/* Estimated Cost */}
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Estimated Cost <span className="text-xs text-gray-500">(optional)</span>
-          </label>
+          <label>Estimated cost</label>
           <input
             type="text"
             value={formData.estimatedCost}
@@ -205,10 +195,8 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
         </div>
 
         {/* Location */}
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">
-            Location <span className="text-xs text-gray-500">(optional)</span>
-          </label>
+        <div className="life-form-span">
+          <label>Location</label>
           <input
             type="text"
             value={formData.location}
@@ -219,10 +207,8 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
         </div>
 
         {/* Image URL */}
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">
-            Inspiration Image URL <span className="text-xs text-gray-500">(optional)</span>
-          </label>
+        <div className="life-form-span">
+          <label>Inspiration image URL</label>
           <input
             type="url"
             value={formData.imageUrl}
@@ -233,10 +219,8 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
         </div>
 
         {/* Motivation */}
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">
-            Why This Matters <span className="text-xs text-gray-500">(motivation)</span>
-          </label>
+        <div className="life-form-span">
+          <label>Why this matters</label>
           <textarea
             value={formData.motivation}
             onChange={(e) => setFormData({ ...formData, motivation: e.target.value })}
@@ -248,9 +232,9 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
       </div>
 
       {/* Action Steps */}
-      <div className="mt-6">
-        <label className="block text-sm font-medium mb-2">Action Steps</label>
-        <div className="flex gap-2 mb-3">
+      <div>
+        <label>Action steps</label>
+        <div className="life-toolbar">
           <input
             type="text"
             value={stepInput}
@@ -261,40 +245,36 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
                 handleAddStep();
               }
             }}
-            className="input-field flex-1"
+            className="input-field"
             placeholder="Add a step to achieve this dream..."
           />
           <button
             type="button"
             onClick={handleAddStep}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="lw-btn lw-btn-secondary lw-btn-small"
           >
             Add
           </button>
         </div>
         
         {formData.steps.length > 0 && (
-          <div className="space-y-2 max-h-48 overflow-y-auto">
+          <div>
             {formData.steps.map(step => (
-              <div
-                key={step.id}
-                className="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-900 rounded"
-              >
+              <div key={step.id} className="life-plain-row">
                 <input
                   type="checkbox"
                   checked={step.completed}
                   onChange={() => handleToggleStep(step.id)}
-                  className="w-4 h-4 text-blue-600"
                 />
-                <span className={`flex-1 ${step.completed ? 'line-through text-gray-500' : ''}`}>
+                <span className={step.completed ? 'life-quiet' : undefined}>
                   {step.text}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleRemoveStep(step.id)}
-                  className="text-red-500 hover:text-red-700"
+                  className="life-text-btn"
                 >
-                  ×
+                  Remove
                 </button>
               </div>
             ))}
@@ -302,10 +282,9 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
         )}
       </div>
 
-      {/* Resources */}
-      <div className="mt-6">
-        <label className="block text-sm font-medium mb-2">Resources & Links</label>
-        <div className="flex gap-2 mb-3">
+      <div>
+        <label>Resources and links</label>
+        <div className="life-toolbar">
           <input
             type="text"
             value={resourceInput}
@@ -316,69 +295,52 @@ const BucketListForm = ({ item, onSave, onCancel }) => {
                 handleAddResource();
               }
             }}
-            className="input-field flex-1"
+            className="input-field"
             placeholder="Add a helpful resource or link..."
           />
           <button
             type="button"
             onClick={handleAddResource}
-            className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+            className="lw-btn lw-btn-secondary lw-btn-small"
           >
             Add
           </button>
         </div>
         
         {formData.resources.length > 0 && (
-          <div className="flex flex-wrap gap-2">
+          <div className="life-chips">
             {formData.resources.map((resource, index) => (
-              <span
+              <button
                 key={index}
-                className="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm flex items-center gap-1"
+                type="button"
+                className="life-chip"
+                onClick={() => handleRemoveResource(index)}
               >
                 {resource}
-                <button
-                  type="button"
-                  onClick={() => handleRemoveResource(index)}
-                  className="text-red-500 hover:text-red-700 ml-1"
-                >
-                  ×
-                </button>
-              </span>
+              </button>
             ))}
           </div>
         )}
       </div>
 
-      {/* Progress (only for editing) */}
       {item && (
-        <div className="mt-6">
-          <label className="block text-sm font-medium mb-2">
-            Progress: {formData.progress}%
-          </label>
+        <div>
+          <label>Progress · {formData.progress}%</label>
           <input
             type="range"
             min="0"
             max="100"
             value={formData.progress}
             onChange={(e) => setFormData({ ...formData, progress: parseInt(e.target.value) })}
-            className="w-full"
           />
         </div>
       )}
 
-      {/* Actions */}
-      <div className="flex gap-3 mt-6">
-        <button
-          type="submit"
-          className="flex-1 btn-primary"
-        >
-          {item ? 'Update Dream' : 'Add Dream'}
+      <div className="life-form-actions">
+        <button type="submit" className="lw-btn lw-btn-primary">
+          {item ? 'Update dream' : 'Add dream'}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 btn-secondary"
-        >
+        <button type="button" onClick={onCancel} className="lw-btn lw-btn-secondary">
           Cancel
         </button>
       </div>

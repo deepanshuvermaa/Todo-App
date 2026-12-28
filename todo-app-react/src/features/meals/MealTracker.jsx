@@ -1,37 +1,19 @@
 import React, { useState, useMemo } from 'react';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Button } from '@astryxdesign/core/Button';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { Card } from '@astryxdesign/core/Card';
-import { ProgressBar } from '@astryxdesign/core/ProgressBar';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import useAppStore from '@/store/useAppStore';
+import Screen, { ScreenAction, ScreenChips, ScreenSearch } from '@/components/Screen';
 import MealForm from './MealForm';
 import MealCard from './MealCard';
 import MealCalendar from './MealCalendar';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { getLocalDateStr } from '@/utils/dateUtils';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Plus,
-  Sunrise,
-  Sun,
-  Moon,
-  Coffee,
-  Search,
-  ChevronLeft,
-  ChevronRight,
-  Pencil,
-  Trash2,
-  Copy
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const MEAL_GROUPS = [
-  { key: 'breakfast', label: 'Breakfasts', Icon: Sunrise, badgeBg: 'bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400' },
-  { key: 'lunch', label: 'Lunch', Icon: Sun, badgeBg: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' },
-  { key: 'dinner', label: 'Dinner', Icon: Moon, badgeBg: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400' },
-  { key: 'snack', label: 'Snacks', Icon: Coffee, badgeBg: 'bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400' }
+  { key: 'breakfast', label: 'Breakfast' },
+  { key: 'lunch', label: 'Lunch' },
+  { key: 'dinner', label: 'Dinner' },
+  { key: 'snack', label: 'Snacks' }
 ];
 
 const MealTracker = () => {
@@ -145,96 +127,86 @@ const MealTracker = () => {
   };
 
   return (
-    <div className="meal-tracker space-y-6 pb-10">
-      <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
-
-      {/* Clean Meal Plan Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <Heading level={1} weight="bold">Meal Plan</Heading>
-          <div className="flex items-center gap-1.5">
-            <IconButton label="Previous week" icon={<ChevronLeft size={16} />} variant="ghost" size="sm" onClick={() => shiftWeek(-7)} />
-            <Text type="supporting" weight="medium">{weekSpanLabel}</Text>
-            <IconButton label="Next week" icon={<ChevronRight size={16} />} variant="ghost" size="sm" onClick={() => shiftWeek(7)} />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 flex-wrap">
-          <SegmentedControl
-            label="Meal view mode"
-            value={viewMode}
-            size="sm"
-            onChange={(val) => setViewMode(val)}
-          >
-            <SegmentedControlItem value="today" label="Day" />
-            <SegmentedControlItem value="week" label="Week" />
-            <SegmentedControlItem value="calendar" label="Calendar" />
-          </SegmentedControl>
-
-          <Button
-            label="Log Meal"
-            icon={<Plus size={16} />}
-            variant="primary"
-            size="md"
+    <Screen
+      title="Meals"
+      meta={weekSpanLabel}
+      actions={
+        <>
+          <button type="button" className="life-text-btn" aria-label="Previous week" onClick={() => shiftWeek(-7)}>
+            <ChevronLeft size={16} />
+          </button>
+          <button type="button" className="life-text-btn" aria-label="Next week" onClick={() => shiftWeek(7)}>
+            <ChevronRight size={16} />
+          </button>
+          <ScreenAction
+            label="Log meal"
+            primary
             onClick={() => {
               setEditingMeal(null);
               setDefaultMealType('lunch');
               setShowForm(true);
             }}
           />
-        </div>
-      </div>
+        </>
+      }
+    >
+      <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
+      <ScreenChips
+        items={[
+          { id: 'today', label: 'Day' },
+          { id: 'week', label: 'Week' },
+          { id: 'calendar', label: 'Calendar' }
+        ]}
+        value={viewMode}
+        onChange={setViewMode}
+        label="Meal views"
+      />
 
-      {/* 7-Day Horizontal Strip + Compact Macro Bar */}
-      {viewMode !== 'calendar' && (
+      {viewMode === 'today' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-7 gap-2 p-1.5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08]" style={{ backgroundColor: 'var(--color-background-surface)' }}>
+          <div className="life-day-strip">
             {weekDays.map((day) => (
               <button
                 key={day.dateStr}
                 type="button"
                 onClick={() => setSelectedDate(day.dateStr)}
-                className={`py-2.5 rounded-xl flex flex-col items-center justify-center transition ${
-                  day.isSelected
-                    ? 'bg-[#225BFF] text-white shadow-sm'
-                    : 'opacity-75 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
-                }`}
+                className={`life-chip${day.isSelected ? ' is-active' : ''}`}
               >
-                <span className="text-[11px] font-medium uppercase">{day.letter}</span>
-                <span className="text-sm font-bold mt-0.5">{day.num}</span>
+                {day.letter} {day.num}
               </button>
             ))}
           </div>
 
-          <Card elevation="low" padding={4}>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {[
-                { label: 'Calories', val: `${dailyStats.totalCalories}`, target: `${dailyStats.calorieGoal} kcal`, pct: (dailyStats.totalCalories / dailyStats.calorieGoal) * 100, variant: 'accent' },
-                { label: 'Protein', val: `${dailyStats.totalProtein}g`, target: `${dailyStats.proteinGoal}g`, pct: (dailyStats.totalProtein / dailyStats.proteinGoal) * 100, variant: 'success' },
-                { label: 'Carbs', val: `${dailyStats.totalCarbs}g`, target: `${dailyStats.carbGoal}g`, pct: (dailyStats.totalCarbs / dailyStats.carbGoal) * 100, variant: 'warning' },
-                { label: 'Fat', val: `${dailyStats.totalFat}g`, target: `${dailyStats.fatGoal}g`, pct: (dailyStats.totalFat / dailyStats.fatGoal) * 100, variant: 'error' }
-              ].map((m) => (
-                <div key={m.label} className="space-y-1.5">
-                  <div className="flex items-baseline justify-between text-xs">
-                    <Text type="supporting" color="secondary">{m.label}</Text>
-                    <span className="font-mono font-semibold">
-                      {m.val} <span className="opacity-55 font-normal">/ {m.target}</span>
-                    </span>
-                  </div>
-                  <ProgressBar label={m.label} value={Math.min(100, Math.round(m.pct))} max={100} variant={m.variant} isLabelHidden />
-                </div>
-              ))}
-            </div>
-          </Card>
+          <p className="life-quiet">
+            {dailyStats.totalCalories} / {dailyStats.calorieGoal} kcal
+            {' · '}
+            {dailyStats.totalProtein}g protein
+            {' · '}
+            {dailyStats.totalCarbs}g carbs
+            {' · '}
+            {dailyStats.totalFat}g fat
+          </p>
 
-          <TextInput
-            label="Search meals"
-            isLabelHidden
-            placeholder="Search meals or ingredients..."
+          {filteredMeals.length > 0 || searchTerm ? (
+            <div className="life-toolbar">
+              <ScreenSearch
+                label="Search meals"
+                placeholder="Search meals or ingredients"
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+            </div>
+          ) : null}
+        </div>
+      )}
+
+      {viewMode === 'week' && (meals.some((meal) => weekDays.some((day) => day.dateStr === meal.date)) || searchTerm) && (
+        <div className="life-toolbar">
+          <ScreenSearch
+            label="Search this week"
+            placeholder="Search this week"
             value={searchTerm}
-            onChange={(val) => setSearchTerm(val)}
-            startIcon={Search}
-            hasClear
+            onChange={setSearchTerm}
           />
         </div>
       )}
@@ -274,124 +246,131 @@ const MealTracker = () => {
       ) : viewMode === 'today' ? (
         /* Image 5 Grouped Meal Plan Cards (Breakfasts, Lunch, Dinner, Snacks) */
         <div className="space-y-4">
-          {MEAL_GROUPS.map(({ key, label, Icon, badgeBg }) => {
+          {MEAL_GROUPS.map(({ key, label }) => {
             const groupMeals = filteredMeals.filter((m) => (m.type || 'snack') === key);
             return (
-              <div
-                key={key}
-                className="bg-white dark:bg-[#121215] border border-gray-200/85 dark:border-white/[0.08] rounded-2xl p-5 shadow-xs"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-                    {label}
-                  </span>
+              <div key={key} className="life-block">
+                <div className="life-block-head">
+                  <h2>{label}</h2>
                   <button
                     onClick={() => {
                       setEditingMeal(null);
                       setDefaultMealType(key);
                       setShowForm(true);
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                    className="life-text-btn"
                   >
-                    <Plus className="w-3.5 h-3.5" />
                     Add
                   </button>
                 </div>
 
                 {groupMeals.length > 0 ? (
-                  <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+                  <div>
                     {groupMeals.map((meal) => (
-                      <div key={meal.id} className="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-4 group">
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${badgeBg}`}>
-                            <Icon className="w-5 h-5" />
-                          </div>
-                          <div className="min-w-0">
-                            <h3 className="font-semibold text-[15px] text-gray-900 dark:text-white truncate">
-                              {meal.name}
-                            </h3>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                              {meal.calories || 0} kcal
-                              {meal.protein ? ` · ${meal.protein}g protein` : ''}
-                              {meal.time ? ` · ${meal.time}` : ''}
-                            </p>
-                          </div>
+                      <div key={meal.id} className="life-plain-row group">
+                        <div className="min-w-0">
+                          <strong>{meal.name}</strong>
+                          <p className="life-quiet">
+                            {meal.calories || 0} kcal
+                            {meal.protein ? ` · ${meal.protein}g protein` : ''}
+                            {meal.time ? ` · ${meal.time}` : ''}
+                          </p>
                         </div>
 
-                        <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition shrink-0">
+                        <div className="life-row-actions">
                           <button
+                            type="button"
                             onClick={async () => {
                               const newMeal = { ...meal, id: undefined, date: selectedDate };
                               await addMeal(newMeal);
                             }}
-                            className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                            className="life-text-btn"
                             title="Duplicate"
                           >
-                            <Copy className="w-4 h-4" />
+                            Duplicate
                           </button>
                           <button
+                            type="button"
                             onClick={() => {
                               setEditingMeal(meal);
                               setShowForm(true);
                             }}
-                            className="p-1.5 text-gray-400 hover:text-indigo-600 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                            className="life-text-btn"
                             title="Edit"
                           >
-                            <Pencil className="w-4 h-4" />
+                            Edit
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleDeleteMeal(meal.id)}
-                            className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                            className="life-text-btn"
                             title="Delete"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            Delete
                           </button>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <button
-                    onClick={() => {
-                      setEditingMeal(null);
-                      setDefaultMealType(key);
-                      setShowForm(true);
-                    }}
-                    className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 italic"
-                  >
-                    Nothing logged yet — click to add
-                  </button>
+                  <p className="life-quiet">None</p>
                 )}
               </div>
             );
           })}
         </div>
       ) : (
-        <div className="space-y-3">
-          {filteredMeals.length > 0 ? (
-            filteredMeals.map((meal) => (
-              <MealCard
-                key={meal.id}
-                meal={meal}
-                onEdit={() => {
-                  setEditingMeal(meal);
-                  setShowForm(true);
-                }}
-                onDelete={() => handleDeleteMeal(meal.id)}
-                onDuplicate={async () => {
-                  const newMeal = { ...meal, id: undefined, date: selectedDate };
-                  await addMeal(newMeal);
-                }}
-              />
-            ))
+        <div>
+          {filteredMeals.length === 0 ? (
+            <p className="life-quiet">
+              {searchTerm ? 'No meals match this search.' : 'No meals logged this week. Add breakfast, lunch, or dinner for a day.'}
+            </p>
           ) : (
-            <div className="life-panel py-12 text-center text-gray-400 text-sm">
-              No meals logged in this week yet.
-            </div>
+            weekDays.map((day) => {
+              const dayMeals = filteredMeals.filter((meal) => meal.date === day.dateStr);
+              if (dayMeals.length === 0) return null;
+              const label = new Date(day.dateStr + 'T12:00:00').toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric'
+              });
+              return (
+                <section key={day.dateStr} className="life-section">
+                  <div className="life-block-head">
+                    <h2>{label}</h2>
+                    <button
+                      type="button"
+                      className="life-text-btn"
+                      onClick={() => {
+                        setSelectedDate(day.dateStr);
+                        setViewMode('today');
+                      }}
+                    >
+                      Open day
+                    </button>
+                  </div>
+                  {dayMeals.map((meal) => (
+                    <MealCard
+                      key={meal.id}
+                      meal={meal}
+                      onEdit={() => {
+                        setEditingMeal(meal);
+                        setShowForm(true);
+                      }}
+                      onDelete={() => handleDeleteMeal(meal.id)}
+                      onDuplicate={async () => {
+                        const newMeal = { ...meal, id: undefined, date: meal.date };
+                        await addMeal(newMeal);
+                      }}
+                    />
+                  ))}
+                </section>
+              );
+            })
           )}
         </div>
       )}
-    </div>
+    </Screen>
   );
 };
 

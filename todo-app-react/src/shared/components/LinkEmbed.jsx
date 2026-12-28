@@ -58,23 +58,23 @@ const LinkEmbed = ({ onLinkEmbed, className = '' }) => {
   return (
     <div className={`link-embed relative ${className}`}>
       {!showUrlInput ? (
-        <div className="flex items-center gap-1">
+        <div className="life-note-row">
           <button
             type="button"
             onClick={() => setShowUrlInput(true)}
-            className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
+            className="life-text-btn"
             title="Embed clickable link preview"
           >
-            <Link2 size={16} />
+            Link
           </button>
 
           <button
             type="button"
             onClick={handlePaste}
-            className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition"
+            className="life-text-btn"
             title="Paste link from clipboard"
           >
-            <Clipboard size={15} />
+            Paste
           </button>
         </div>
       ) : (
@@ -87,14 +87,14 @@ const LinkEmbed = ({ onLinkEmbed, className = '' }) => {
               if (errorMsg) setErrorMsg('');
             }}
             placeholder="Paste URL (e.g. linear.app)"
-            className="w-52 px-2.5 py-1.5 text-xs border border-gray-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#1A1A1D] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+            className="input-field"
             disabled={isProcessing}
             autoFocus
           />
           <button
             type="submit"
             disabled={!url.trim() || isProcessing}
-            className="px-2.5 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold inline-flex items-center gap-1"
+            className="lw-btn lw-btn-primary lw-btn-small"
           >
             {isProcessing ? <Loader2 size={13} className="animate-spin" /> : 'Embed'}
           </button>
@@ -105,9 +105,9 @@ const LinkEmbed = ({ onLinkEmbed, className = '' }) => {
               setUrl('');
               setErrorMsg('');
             }}
-            className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+            className="life-text-btn"
           >
-            <X size={14} />
+            Cancel
           </button>
           {errorMsg && <span className="text-[11px] text-rose-500">{errorMsg}</span>}
         </form>

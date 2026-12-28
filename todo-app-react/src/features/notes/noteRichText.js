@@ -160,8 +160,12 @@ function inlineMarkdownToHtml(line, images = []) {
   working = working.replace(/(^|[\s(])_([^_]+)_([\s).,!?:;]|$)/g, '$1<em>$2</em>$3');
   working = working.replace(/~~([^~]+)~~/g, '<s>$1</s>');
 
+  // NUL delimiters keep markdown tokens out of the note text.
+  // eslint-disable-next-line no-control-regex
   working = working.replace(/\u0000LINK(\d+)\u0000/g, (_, idx) => linkTokens[Number(idx)] || '');
+  // eslint-disable-next-line no-control-regex
   working = working.replace(/\u0000IMG(\d+)\u0000/g, (_, idx) => imgTokens[Number(idx)] || '');
+  // eslint-disable-next-line no-control-regex
   working = working.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || '');
 
   return working;
